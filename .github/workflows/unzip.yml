@@ -2,6 +2,9 @@ name: Décompresser le projet
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'sweety-business.zip'
 
 permissions:
   contents: write
@@ -22,8 +25,6 @@ jobs:
 
           unzip -q "$f" -d /tmp/x
 
-          # Détecte automatiquement si le ZIP contient
-          # un dossier racine ou directement les fichiers du projet
           dirs=$(find /tmp/x -mindepth 1 -maxdepth 1 -type d | wc -l)
 
           if [ "$dirs" -eq 1 ] && [ "$(find /tmp/x -mindepth 1 -maxdepth 1 -type f | wc -l)" -eq 0 ]; then
@@ -32,7 +33,6 @@ jobs:
             src="/tmp/x"
           fi
 
-          # Copie le projet sans écraser le workflow GitHub
           rsync -a --exclude='.github' "$src/" ./
 
           rm "$f"
