@@ -22,10 +22,12 @@ export default function Home() {
   if (sections.loading || products.loading || categories.loading) return <PageSkeleton />;
   if (sections.error) return <p className="empty">Impossible de charger la boutique.<br /><small>{sections.error.message}</small></p>;
 
-  // Les sections configurées dans l'administration restent prioritaires.
-  if (sections.data?.length) {
-    return <>{sections.data.map((x) => <ConfiguredSection key={x.id} x={x} settings={settings} />)}</>;
-  }
+  // La nouvelle vitrine sneakers est la page d'accueil principale.
+  // On conserve les blocs éditoriaux utiles de l'administration, sans dupliquer
+  // le hero, les catégories et les grilles de produits déjà présents ci-dessous.
+  const editorialSections = (sections.data ?? []).filter((x) =>
+    !['hero_banner', 'categories', 'popular', 'new_arrivals', 'recommendations'].includes(x.type)
+  );
 
   const items = products.data ?? [];
   const cats = categories.data ?? [];
@@ -46,6 +48,8 @@ export default function Home() {
       <div className="sneaker-ticker" aria-label="Univers sneakers">
         <span>FRESH PAIRS</span><i>✳</i><span>STREET CULTURE</span><i>✳</i><span>DAILY ESSENTIALS</span><i>✳</i><span>FRESH PAIRS</span>
       </div>
+
+      {editorialSections.map((x) => <ConfiguredSection key={x.id} x={x} settings={settings} />)}
 
       {cats.length > 0 && <section className="sneaker-section">
         <div className="sneaker-section-head"><div><span className="sneaker-kicker">TROUVE TON UNIVERS</span><h2>Shop par catégorie</h2></div><Link to="/catalogue">Tout voir ↗</Link></div>
