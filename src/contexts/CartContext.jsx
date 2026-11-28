@@ -19,6 +19,7 @@ export function CartProvider({ children }) {
   const setQty = useCallback((key, qty) => setItems((cur) =>
     (qty <= 0 ? cur.filter((i) => i.key !== key) : cur.map((i) => (i.key === key ? { ...i, qty: Math.min(99, qty) } : i)))), []);
   const count = useMemo(() => items.reduce((n, i) => n + i.qty, 0), [items]);
+  const clear = useCallback(() => setItems([]), []);
 
-  return <Ctx.Provider value={{ items, add, setQty, count }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ items, add, setQty, count, clear }}>{children}</Ctx.Provider>;
 }
