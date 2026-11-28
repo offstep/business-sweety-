@@ -1,43 +1,88 @@
-import { lazy, Suspense } from 'react';
-import { HashRouter, Route, Routes } from 'react-router-dom';
-import { SettingsProvider } from './lib/settings';
-import Layout from './components/Layout';
-import Toasts from './components/Toasts';
-import Home from './pages/Home';
-import Catalogue from './pages/Catalogue';
-import Product from './pages/Product';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
-import Confirmation from './pages/Confirmation';
-import Account from './pages/Account';
-import Notifications from './pages/Notifications';
+import { useEffect } from 'react';
+import { HashRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { ShopProvider } from './contexts/ShopContext.jsx';
+import { CartProvider } from './contexts/CartContext.jsx';
+import { FavProvider } from './contexts/FavContext.jsx';
+import ShopLayout from './layouts/ShopLayout.jsx';
+import AdminLayout from './layouts/AdminLayout.jsx';
+import Home from './pages/Home.jsx';
+import Catalogue from './pages/Catalogue.jsx';
+import Product from './pages/Product.jsx';
+import Cart from './pages/Cart.jsx';
+import Account from './pages/Account.jsx';
+import Notifications from './pages/Notifications.jsx';
+import Favorites from './pages/Favorites.jsx';
+import NotFound from './pages/NotFound.jsx';
+import ProductsList from './pages/admin/ProductsList.jsx';
+import ProductEdit from './pages/admin/ProductEdit.jsx';
+import Categories from './pages/admin/Categories.jsx';
+import Settings from './pages/admin/Settings.jsx';
+import Admins from './pages/admin/Admins.jsx';
+import { configured, sb } from './lib/supabase.js';
 
-// L'administration est chargée à part : les clients ne la téléchargent jamais.
-const Admin = lazy(() => import('./pages/admin/Admin'));
+// Après un retour de Google, on ramène la personne sur la page qu'elle avait demandée.
+function AfterLogin() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const { data: sub } = sb.auth.onAuthStateChange((event) => {
+      if (event !== 'SIGNED_IN') return;
+      let to = '';
+      try { to = sessionStorage.getItem('sb_after_login') || ''; sessionStorage.removeItem('sb_after_login'); } catch { /* indisponible */ }
+      if (to) navigate(to, { replace: true });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
+  return null;
+}
 
-// HashRouter : les adresses ressemblent à …/Sweety-/#/catalogue. Indispensable sur GitHub Pages, qui n'a pas de
-// redirection vers index.html : un rafraîchissement sur une sous-page ne donnerait sinon qu'une erreur 404.
+function ScrollTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
 export default function App() {
+  if (!configured) {
+    return (
+      <main className="shop">
+        <p className="empty">
+          Configuration manquante : définis VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY
+          (fichier .env en local, variables du dépôt GitHub en production).
+        </p>
+      </main>
+    );
+  }
   return (
     <HashRouter>
-      <SettingsProvider>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="catalogue" element={<Catalogue />} />
-            <Route path="produit/:slug" element={<Product />} />
-            <Route path="panier" element={<Cart />} />
-            <Route path="checkout" element={<Checkout />} />
-            <Route path="confirmation" element={<Confirmation />} />
-            <Route path="compte" element={<Account />} />
-            <Route path="compte/:mode" element={<Account />} />
-            <Route path="notifications" element={<Notifications />} />
-            <Route path="*" element={<p className="empty">Page introuvable.</p>} />
-          </Route>
-          <Route path="/admin/*" element={<Suspense fallback={<p className="empty">Chargement…</p>}><Admin /></Suspense>} />
-        </Routes>
-        <Toasts />
-      </SettingsProvider>
+      <ShopProvider>
+        <CartProvider>
+         <FavProvider>
+          <ScrollTop />
+          <AfterLogin />
+          <Routes>
+            <Route element={<ShopLayout />}>
+              <Route index element={<Home />} />
+              <Route path="catalogue" element={<Catalogue />} />
+              <Route path="categories/:slug" element={<Catalogue />} />
+              <Route path="produits/:slug" element={<Product />} />
+              <Route path="panier" element={<Cart />} />
+              <Route path="compte" element={<Account />} />
+              <Route path="notifications" element={<Notifications />} />
+              <Route path="favoris" element={<Favorites />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+            <Route path="admin" element={<AdminLayout />}>
+              <Route index element={<ProductsList />} />
+              <Route path="categories" element={<Categories />} />
+              <Route path="reglages" element={<Settings />} />
+              <Route path="administrateurs" element={<Admins />} />
+              <Route path="produits/nouveau" element={<ProductEdit />} />
+              <Route path="produits/:id" element={<ProductEdit />} />
+            </Route>
+          </Routes>
+         </FavProvider>
+        </CartProvider>
+      </ShopProvider>
     </HashRouter>
   );
 }

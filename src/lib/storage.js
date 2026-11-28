@@ -1,7 +1,7 @@
 import { sb } from './supabase.js';
 
 // Nom du bucket Supabase Storage : à vérifier dans ton projet (variable VITE_STORAGE_BUCKET).
-export const BUCKET = import.meta.env.VITE_STORAGE_BUCKET || 'images';
+export const BUCKET = import.meta.env.VITE_STORAGE_BUCKET || 'media';
 
 export async function uploadImage(file, folder) {
   if (!file || !file.size) return null;

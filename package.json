@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "verify": "node scripts/verify.mjs",
+    "build": "node scripts/verify.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -15,7 +16,7 @@
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.4.11"
+    "@vitejs/plugin-react": "^4.3.3",
+    "vite": "^5.4.10"
   }
 }

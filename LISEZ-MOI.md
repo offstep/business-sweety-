@@ -85,3 +85,18 @@ Les couleurs sont des variables (`theme.css`, `palettes.css`) : une palette = un
 ## Reste à faire
 
 Voir la liste dans la conversation : admin Promotions, Sections d'accueil, Notifications, Publicités ; commandes (SQL + pages) ; recherche avancée.
+
+## Connexion Google et administrateurs
+
+**Admin → Administrateurs** : liste des administrateurs, ajout par e-mail, retrait (jamais soi-même, jamais le dernier). Tout passe par les fonctions SQL de la migration 9 ; la personne doit d'abord se connecter une fois sur la boutique.
+
+**Activer « Continuer avec Google »** (une seule fois) :
+1. Google Cloud Console → APIs et services → Identifiants → Créer des identifiants → ID client OAuth → Application Web. URI de redirection autorisée : `https://prwxezelazbaiifpntne.supabase.co/auth/v1/callback`. Copie l'ID client et le code secret.
+2. Supabase → Authentication → Providers → Google : activer, coller l'ID client et le code secret, enregistrer.
+3. Supabase → Authentication → URL Configuration : Site URL = `https://offstep.github.io/business-sweety-/` et ajoute la même adresse dans Redirect URLs.
+
+Si la connexion Google affiche « Database error saving new user », c'est le déclencheur qui crée le profil (il attend probablement un numéro de téléphone) : envoie-le-moi pour l'adapter.
+
+**Recommandé** : exécuter `sql/migration_10_admins_google.sql` : seuls les comptes Google (e-mail vérifié par Google) peuvent devenir administrateurs.
+
+Le bucket Storage est `media` (variable `VITE_STORAGE_BUCKET`, valeur par défaut mise à jour).

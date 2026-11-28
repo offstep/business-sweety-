@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// base './' : le site fonctionne sur GitHub Pages (offstep.github.io/Sweety-/) sans réglage supplémentaire.
+// VITE_BASE = "/nom-du-depot/" sur GitHub Pages (fourni automatiquement par le workflow).
+// Par défaut "./" : chemins relatifs, qui fonctionnent partout avec HashRouter.
 export default defineConfig({
-  base: './',
   plugins: [react()],
+  base: process.env.VITE_BASE || './',
 });

@@ -60,3 +60,14 @@
 .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
 .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
+
+/* ===== Connexion Google ===== */
+.btn-google {
+  width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 18px;
+  border-radius: 999px; border: 1px solid rgba(10, 12, 20, .16); background: #fff; color: var(--ink);
+  font: 700 16px var(--font); cursor: pointer; box-shadow: 0 6px 16px -10px rgba(10, 12, 20, .35);
+}
+.btn-google svg { width: 22px; height: 22px; flex: none; }
+.btn-google:active { background: #f4f6fa; }
+.or { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--ink-muted); font-size: 13px; font-weight: 600; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: rgba(10, 12, 20, .12); }
