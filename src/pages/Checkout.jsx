@@ -1,26 +1,37 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { sb } from '../lib/supabase';
-import { cart, useCart } from '../lib/cart';
-import { computePricing } from '../lib/pricing';
-import { fcfa, normalizePhone, useAsync } from '../lib/utils';
-import { usePromotions } from './Cart';
+import { sb } from '../lib/supabase.js';
+import { useCart } from '../contexts/CartContext.jsx';
+import { computePricing } from '../lib/pricing.js';
+import { fcfa, normalizePhone } from '../lib/helpers.js';
+import { useAsync, must } from '../hooks/useAsync.js';
 
-// Commande sécurisée : le navigateur n'envoie QUE client, zone, code promo et produits/choix.
-// Prix, promotions, livraison, stock et total sont recalculés par la fonction create_order (migration 4).
+// Le serveur recalcule les prix, promotions, frais de livraison et le stock.
 export default function Checkout() {
   const nav = useNavigate();
-  const items = useCart();
-  const promo = usePromotions();
-  const { data: zones } = useAsync(async () => (await sb.from('delivery_zones').select('id, name, fee').eq('is_active', true).order('name')).data ?? []);
+  const { items, clear } = useCart();
+  const { data: rows } = useAsync(
+    () => must(sb.from('promotions').select('*, promotion_products(product_id)').eq('is_active', true)),
+    [],
+  );
+  const promotions = (rows ?? []).map((p) => ({
+    ...p,
+    product_ids: (p.promotion_products ?? []).map((x) => x.product_id),
+  }));
+  const { data: zones } = useAsync(
+    () => must(sb.from('delivery_zones').select('id, name, fee').eq('is_active', true).order('name')),
+    [],
+  );
   const [zoneId, setZoneId] = useState('');
-  const [code, setCode] = useState(() => { try { return sessionStorage.getItem('sb_code') || ''; } catch { return ''; } });
+  const [code, setCode] = useState(() => {
+    try { return sessionStorage.getItem('sb_code') || ''; } catch { return ''; }
+  });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
-  const t = useMemo(() => (promo ? computePricing({ lines: items, promotions: promo.promotions, giftNames: promo.giftNames }) : null), [items, promo]);
+  const t = useMemo(() => computePricing({ lines: items, promotions }), [items, rows]);
   const zone = (zones ?? []).find((z) => z.id === zoneId);
-  const fee = t?.freeShipping ? 0 : (zone?.fee ?? 0);
+  const fee = t.freeShipping ? 0 : (zone?.fee ?? 0);
 
   if (!items.length) {
     return (
@@ -28,7 +39,7 @@ export default function Checkout() {
         <p className="empty">Ton panier est vide.</p><Link className="btn" to="/catalogue">Découvrir les produits</Link></section>
     );
   }
-  if (!t || !zones) return <p className="empty">Chargement…</p>;
+  if (!rows || !zones) return <p className="empty">Chargement…</p>;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -36,19 +47,39 @@ export default function Checkout() {
     const phone = normalizePhone(f.get('phone'));
     if (phone.length < 8 || phone.length > 15) return setErr('Numéro de téléphone invalide.');
     if (!zoneId) return setErr('Choisis ta zone de livraison.');
-    setErr(''); setBusy(true);
+    setErr('');
+    setBusy(true);
     const payload = {
-      customer: { name: String(f.get('name')).trim(), phone, city: String(f.get('city')).trim(), district: String(f.get('district')).trim(), address: String(f.get('address') || '').trim() },
+      customer: {
+        name: String(f.get('name')).trim(),
+        phone,
+        city: String(f.get('city')).trim(),
+        district: String(f.get('district')).trim(),
+        address: String(f.get('address') || '').trim(),
+      },
       zone_id: zoneId,
       code: t.hasAutoPromo ? '' : code.trim(),
-      items: items.map((i) => ({ product_id: i.productId, qty: i.qty, options: i.options || {}, supplements: (i.supplements || []).map((x) => ({ id: x.id, options: x.options || {} })) })),
+      items: items.map((i) => ({
+        product_id: i.productId,
+        qty: i.qty,
+        options: i.options || {},
+        supplements: (i.supplements || []).map((x) => ({ id: x.id, options: x.options || {} })),
+      })),
     };
-    const { data, error } = await sb.rpc('create_order', { p: payload });
-    setBusy(false);
-    if (error) return setErr(error.message || "La commande a échoué. Réessaie dans un instant.");
-    try { sessionStorage.setItem('sb_last_order', JSON.stringify({ ref: data.order_number, phone })); sessionStorage.removeItem('sb_code'); } catch {}
-    cart.clear();
-    nav(`/confirmation?ref=${encodeURIComponent(data.order_number)}`);
+    try {
+      const { data, error } = await sb.rpc('create_order', { p: payload });
+      if (error) throw error;
+      try {
+        sessionStorage.setItem('sb_last_order', JSON.stringify({ ref: data.order_number, phone }));
+        sessionStorage.removeItem('sb_code');
+      } catch {}
+      clear();
+      nav(`/confirmation?ref=${encodeURIComponent(data.order_number)}`);
+    } catch (error) {
+      setErr(error.message || "La commande a échoué. Réessaie dans un instant.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -67,7 +98,6 @@ export default function Checkout() {
           </select>
         </label>
         {t.hasAutoPromo ? null : <label>Code promo (facultatif)<input value={code} onChange={(e) => setCode(e.target.value)} /></label>}
-
         <div className="totals">
           <div><span>Sous-total</span><span>{fcfa(t.subtotal)}</span></div>
           {t.discount ? <div><span>Réduction ({t.discountPromo.name})</span><span>-{fcfa(t.discount)}</span></div> : null}
