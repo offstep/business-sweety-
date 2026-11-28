@@ -1,0 +1,72 @@
+name: Comparer le ZIP Sweety sans modifier le site
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_path:
+        description: "Chemin du ZIP dans la racine du dépôt"
+        required: true
+        default: "sweety-business.zip"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifier et comparer le ZIP
+        id: compare
+        env:
+          ZIP_PATH: ${{ inputs.zip_path }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$ZIP_PATH" ]; then
+            echo "::error::Archive introuvable: $ZIP_PATH. Ajoute le ZIP à la racine de cette branche puis relance le workflow."
+            exit 1
+          fi
+          mkdir -p /tmp/sweety-zip /tmp/sweety-report
+          unzip -q "$ZIP_PATH" -d /tmp/sweety-zip
+          python3 - <<'PY'
+          import os, hashlib
+          from pathlib import Path
+          base = Path(".")
+          extracted = Path("/tmp/sweety-zip")
+          report = Path("/tmp/sweety-report")
+          ignored = {".git", "node_modules", "dist", ".github"}
+          def files(root):
+              out = {}
+              for p in root.rglob("*"):
+                  if p.is_file() and not any(x in ignored for x in p.parts):
+                      out[p.relative_to(root).as_posix()] = p
+              return out
+          current, incoming = files(base), files(extracted)
+          # Si l'archive contient un unique dossier racine, compare son contenu.
+          top = [p for p in extracted.iterdir()]
+          if len(top) == 1 and top[0].is_dir():
+              incoming = {p.relative_to(top[0]).as_posix(): p for p in top[0].rglob("*") if p.is_file() and not any(x in ignored for x in p.parts)}
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          added = sorted(incoming.keys() - current.keys())
+          removed = sorted(current.keys() - incoming.keys())
+          changed = sorted(k for k in incoming.keys() & current.keys() if digest(incoming[k]) != digest(current[k]))
+          lines = ["# Rapport de comparaison Sweety", "", f"- Fichiers dans le dépôt: {len(current)}", f"- Fichiers dans le ZIP: {len(incoming)}", f"- Ajouts: {len(added)}", f"- Modifications: {len(changed)}", f"- Absents du ZIP: {len(removed)}", ""]
+          for title, items in [("Ajouts", added), ("Modifications", changed), ("Absents du ZIP", removed)]:
+              lines += [f"## {title}", *(f"- `{x}`" for x in items), ""]
+          (report / "rapport.md").write_text("\n".join(lines), encoding="utf-8")
+          print("\n".join(lines))
+          PY
+
+      - name: Vérifier que la version actuelle compile
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Publier le rapport
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-comparaison-sweety
+          path: /tmp/sweety-report/rapport.md
+          if-no-files-found: error
