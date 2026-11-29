@@ -8,6 +8,7 @@ export default function ProductForm({ product, categories, images = [], onSaved,
   const p = product ?? { is_active: true, stock: 0, price: 0 };
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [name, setName] = useState(p.name ?? '');
 
   async function submit(e) {
     e.preventDefault();
@@ -17,11 +18,12 @@ export default function ProductForm({ product, categories, images = [], onSaved,
     try {
       const name = String(fd.get('name') || '').trim();
       const price = Number.parseInt(fd.get('price'), 10);
-      const stock = Number.parseInt(fd.get('stock'), 10);
+      const stockRaw = String(fd.get('stock') ?? '').trim();
+      const stock = stockRaw === '' ? 0 : Number.parseInt(stockRaw, 10);
       const th = fd.get('low_stock_threshold');
       if (!name) throw new Error('Le nom est obligatoire.');
       if (!Number.isInteger(price) || price < 0) throw new Error('Prix invalide.');
-      if (!Number.isInteger(stock) || stock < 0) throw new Error('Stock invalide.');
+      if (stockRaw !== '' && (!Number.isInteger(stock) || stock < 0)) throw new Error('Stock invalide.');
       const fields = {
         name,
         description: String(fd.get('description') || '').trim() || null,
@@ -80,11 +82,18 @@ export default function ProductForm({ product, categories, images = [], onSaved,
     <>
       {err && <p className="msg msg--err">{err}</p>}
       <form className="float-card form-col" onSubmit={submit}>
-        <label>Nom<input name="name" defaultValue={p.name} required /></label>
+        <label>Modèle rapide
+          <select defaultValue="" onChange={(e) => { if (e.target.value) setName(e.target.value); }}>
+            <option value="">Choisir un modèle…</option>
+            <option value="Adidas Campus">Adidas Campus</option>
+            <option value="Nike Shox R4">Nike Shox R4</option>
+          </select>
+        </label>
+        <label>Nom<input name="name" value={name} onChange={(e) => setName(e.target.value)} required /></label>
         <label>Description<textarea name="description" rows={5} defaultValue={p.description ?? ''} /></label>
         <div className="two">
           <label>Prix (FCFA)<input name="price" type="number" min="0" step="1" defaultValue={p.price} required /></label>
-          <label>Stock<input name="stock" type="number" min="0" step="1" defaultValue={p.stock} required /></label>
+          <label>Stock (facultatif)<input name="stock" type="number" min="0" step="1" defaultValue={p.stock ?? ''} placeholder="Vide = 0" /></label>
         </div>
         <div className="two">
           <label>Catégorie
