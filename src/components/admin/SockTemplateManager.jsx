@@ -1,0 +1,121 @@
+import { useEffect, useState } from 'react';
+import { sb } from '../../lib/supabase.js';
+
+const csv = (values) => (values || []).join(', ');
+const parse = (value) => value.split(',').map((x) => x.trim()).filter(Boolean);
+
+export default function SockTemplateManager() {
+  const [templates, setTemplates] = useState([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    const { data, error: e } = await sb.from('supplement_templates')
+      .select('id,name,description,price,is_active,supplement_template_option_types(id,name,values,position)')
+      .order('created_at');
+    if (e) throw e;
+    setTemplates(data || []);
+  }
+  useEffect(() => { load().catch((e) => setError(e.message)); }, []);
+
+  async function run(fn) {
+    setBusy(true); setError('');
+    try { await fn(); await load(); }
+    catch (e) { setError(e.message || String(e)); }
+    finally { setBusy(false); }
+  }
+
+  async function create(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const name = String(fd.get('name') || '').trim();
+    const price = Number(fd.get('price'));
+    if (!name || !Number.isInteger(price) || price < 0) { setError('Nom ou prix invalide.'); return; }
+    await run(async () => {
+      const { error: e } = await sb.from('supplement_templates').insert({
+        name, price, description: String(fd.get('description') || '').trim() || null, is_active: true,
+      });
+      if (e) throw e;
+    });
+    form.reset();
+  }
+
+  async function saveTemplate(t, e) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const name = String(fd.get('name') || '').trim();
+    const price = Number(fd.get('price'));
+    if (!name || !Number.isInteger(price) || price < 0) { setError('Nom ou prix invalide.'); return; }
+    await run(async () => {
+      const { error: e } = await sb.from('supplement_templates').update({
+        name, price, description: String(fd.get('description') || '').trim() || null,
+        is_active: fd.get('is_active') === 'on',
+      }).eq('id', t.id);
+      if (e) throw e;
+    });
+  }
+
+  async function saveOptions(t, option, e) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const values = parse(String(fd.get('values') || ''));
+    if (!values.length) { setError('Ajoute au moins une valeur.'); return; }
+    await run(async () => {
+      const { error: e } = await sb.from('supplement_template_option_types').update({ values }).eq('id', option.id);
+      if (e) throw e;
+    });
+  }
+
+  async function addOption(t, e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const name = String(fd.get('name') || '').trim();
+    const values = parse(String(fd.get('values') || ''));
+    if (!name || !values.length) { setError('Indique le nom et les valeurs.'); return; }
+    await run(async () => {
+      const { error: e } = await sb.from('supplement_template_option_types').insert({
+        template_id: t.id, name, values, position: (t.supplement_template_option_types || []).length,
+      });
+      if (e) throw e;
+    });
+    form.reset();
+  }
+
+  return <section className="sock-template-manager">
+    <h2>Modèles réutilisables de chaussettes</h2>
+    <p className="muted">Ces modèles sont proposés automatiquement avec toutes les chaussures, y compris les nouveaux produits. Les changements de prix, couleurs et marques sont répercutés partout.</p>
+    {error && <p className="msg msg--err">{error}</p>}
+    {templates.map((t) => <article className="float-card block" key={t.id}>
+      <form className="form-col" onSubmit={(e) => saveTemplate(t, e)}>
+        <div className="two">
+          <label>Nom<input name="name" defaultValue={t.name} required /></label>
+          <label>Prix (FCFA)<input name="price" type="number" min="0" step="1" defaultValue={t.price} required /></label>
+        </div>
+        <label>Description<input name="description" defaultValue={t.description || ''} /></label>
+        <label className="check"><input name="is_active" type="checkbox" defaultChecked={t.is_active} /> Proposer dans la boutique</label>
+        <button className="btn btn--ghost" disabled={busy}>Enregistrer le modèle</button>
+      </form>
+      <h3>Choix du client</h3>
+      {(t.supplement_template_option_types || []).slice().sort((a,b)=>a.position-b.position).map((o) => <form className="form-inline" key={o.id} onSubmit={(e) => saveOptions(t,o,e)}>
+        <label style={{minWidth:100}}>{o.name}</label>
+        <input name="values" defaultValue={csv(o.values)} required />
+        <button className="btn btn--ghost" disabled={busy}>Enregistrer</button>
+        <button className="link-danger" type="button" disabled={busy} onClick={() => run(async () => { const { error } = await sb.from('supplement_template_option_types').delete().eq('id',o.id); if(error)throw error; })}>Supprimer</button>
+      </form>)}
+      <form className="form-inline" onSubmit={(e) => addOption(t,e)}>
+        <input name="name" placeholder="Nouvelle option (ex. Marque)" required />
+        <input name="values" placeholder="Valeurs séparées par des virgules" required />
+        <button className="btn btn--ghost" disabled={busy}>Ajouter une option</button>
+      </form>
+      <button className="link-danger" type="button" disabled={busy} onClick={() => { if (window.confirm('Supprimer ce modèle de chaussettes de tous les produits ?')) run(async () => { const { error } = await sb.from('supplement_templates').delete().eq('id',t.id); if(error)throw error; }); }}>Supprimer ce modèle</button>
+    </article>)}
+    <form className="float-card form-col block" onSubmit={create}>
+      <h3>Créer un nouveau modèle</h3>
+      <div className="two"><label>Nom<input name="name" placeholder="Ex. Chaussettes sport" required /></label><label>Prix (FCFA)<input name="price" type="number" min="0" step="1" required /></label></div>
+      <label>Description<input name="description" /></label>
+      <button className="btn" disabled={busy}>Créer le modèle</button>
+    </form>
+  </section>;
+}
