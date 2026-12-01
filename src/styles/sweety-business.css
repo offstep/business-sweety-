@@ -71,11 +71,11 @@
 
 
 /* Galerie produit tactile avec défilement horizontal natif et snap doux */
-.sb-product-carousel{position:relative;width:min(100%,440px);margin:0 auto 12px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 18px 42px -24px #18254f66}
-.sb-product-carousel-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.sb-product-carousel{position:relative;width:min(100%,440px);margin:0 auto 12px;border-radius:26px;overflow:hidden;background:transparent;box-shadow:none}
+.sb-product-carousel-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;background:transparent}
 .sb-product-carousel-track::-webkit-scrollbar{display:none}
-.sb-product-slide{flex:0 0 100%;width:100%;aspect-ratio:4/3;display:grid;place-items:center;scroll-snap-align:center;scroll-snap-stop:always;background:#fff}
-.sb-product-slide img{width:100%;height:100%;padding:12px;object-fit:contain;object-position:center;transition:transform .6s cubic-bezier(.2,.75,.25,1)}
+.sb-product-slide{flex:0 0 100%;width:100%;aspect-ratio:4/3;display:grid;place-items:center;scroll-snap-align:center;scroll-snap-stop:always;background:transparent}
+.sb-product-slide img{width:100%;height:100%;padding:5px;object-fit:contain;object-position:center;mix-blend-mode:multiply;filter:drop-shadow(0 24px 18px rgba(18,28,50,.24));transform:translateY(-5px) rotate(-5deg);transition:transform .6s cubic-bezier(.2,.75,.25,1)}
 .sb-gallery-count{position:absolute;right:12px;bottom:12px;padding:7px 11px;border-radius:20px;background:#0b1020b8;color:white;font:600 11px "DM Mono",monospace;backdrop-filter:blur(12px)}
 .sb-product-gallery{display:flex;gap:9px;overflow-x:auto;max-width:min(100%,440px);margin:0 auto 18px;padding:3px 2px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
 .sb-product-gallery button{flex:0 0 66px;width:66px;height:66px;padding:3px;border:1px solid var(--sb-line);border-radius:14px;background:#fff;overflow:hidden;scroll-snap-align:center;transition:transform .25s,border-color .25s}
@@ -94,7 +94,11 @@
 
 /* Sélecteur de couleurs en photos uniquement : aucun nom affiché */
 .sb-color-options{display:flex;flex-wrap:wrap;gap:12px}
-.sb-color-options button{flex:0 0 78px;width:78px;min-width:78px;max-width:78px;height:78px;min-height:78px;padding:4px;border:1.5px solid var(--sb-line);border-radius:18px;background:#fff;display:grid;place-items:center;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.sb-color-options button{flex:0 0 88px;width:88px;min-width:88px;max-width:88px;min-height:96px;height:auto;padding:6px 5px;border:1.5px solid var(--sb-line);border-radius:17px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.sb-color-label{display:block;width:100%;font:700 10px/1.2 "Bricolage Grotesque",system-ui,sans-serif;color:var(--sb-ink);text-align:center;overflow-wrap:anywhere}
+.sb-color-thumb{width:100%;height:64px;flex:0 0 64px;border-radius:11px;background:transparent;display:grid;place-items:center;overflow:hidden}
+.sb-color-thumb img{width:100%;height:100%;object-fit:contain;object-position:center;background:transparent;mix-blend-mode:multiply;filter:drop-shadow(0 5px 5px rgba(18,28,50,.14))}
+.sb-color-thumb i{display:block;width:100%;height:100%;border-radius:9px}
 .sb-color-options button:active{transform:scale(.94)}
 .sb-color-options button.is-selected{border:2px solid var(--sb-blue);background:#fff;box-shadow:0 0 0 4px #2f6bff1c,0 8px 20px -12px #1749bb}
 .sb-color-thumb{width:100%;height:100%;border-radius:13px;background:#fff;display:grid;place-items:center;overflow:hidden}
@@ -110,10 +114,12 @@
 .sb-card-quickadd{width:100%;min-height:38px;margin-top:4px;padding:7px 8px;border:0;border-radius:13px;background:var(--sb-blue);color:#fff;font:700 12px "Bricolage Grotesque",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 7px 15px -9px #1749bb;transition:transform .2s,filter .2s}
 .sb-card-quickadd:active{transform:scale(.96);filter:brightness(.94)}
 .sb-card-quickadd span{font-size:17px;line-height:1}
-.sb-art{background:#fff;border:1px solid #edf0f6;box-shadow:inset 0 0 0 1px #ffffffaa}
-.sb-art img{background:#fff;mix-blend-mode:multiply;filter:drop-shadow(0 7px 7px rgba(18,28,50,.10));}
-.sb-art.has-image{background:linear-gradient(145deg,#fff,#f8f9fc)}
-@media(prefers-color-scheme:dark){.sb-art,.sb-art img{background:#fff}.sb-art.has-image{background:#fff}.sb-card-quickadd{color:#fff}}
+.sb-art{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible;isolation:isolate}
+.sb-art img{background:transparent!important;padding:0;mix-blend-mode:multiply;filter:drop-shadow(0 18px 13px rgba(18,28,50,.22));transform:translateY(-3px) rotate(-6deg);animation:sb-shoe-float 5.8s ease-in-out infinite}
+.sb-art.has-image{background:transparent!important}
+@keyframes sb-shoe-float{0%,100%{transform:translateY(-3px) rotate(-6deg)}50%{transform:translateY(-11px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.sb-art img{animation:none}}
+@media(prefers-color-scheme:dark){.sb-art,.sb-art img,.sb-art.has-image{background:transparent!important}.sb-card-quickadd{color:#fff}}
 
 /* Nouvelle page d'accueil éditoriale SWEETY */
 .sb-home{padding-bottom:32px}
@@ -181,6 +187,10 @@
 .sb-brand-count{font:600 9px "DM Mono",monospace;letter-spacing:.1em;color:var(--sb-soft);white-space:nowrap}
 .sb-brand-strip{display:flex;align-items:center;gap:10px;overflow-x:auto;padding:7px 16px 14px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .sb-brand-strip::-webkit-scrollbar{display:none}
+.sb-brand-word{flex:0 0 auto;min-width:112px;height:58px;padding:0 16px;display:grid;place-items:center;border:1px solid var(--sb-line);border-radius:15px;background:var(--sb-card);color:var(--sb-ink);font-size:15px;font-weight:900;letter-spacing:-.04em;white-space:nowrap;scroll-snap-align:center}
+.sb-brand-word-1,.sb-brand-word-4{font-style:italic;letter-spacing:-.06em}
+.sb-brand-word-2,.sb-brand-word-3{font-family:Georgia,serif;letter-spacing:-.04em}
+.sb-brand-word-5,.sb-brand-word-6,.sb-brand-word-7,.sb-brand-word-8,.sb-brand-word-9{font-family:Georgia,serif;font-weight:700;letter-spacing:-.025em}
 .sb-brand-word{flex:0 0 auto;min-width:112px;height:58px;padding:0 16px;display:grid;place-items:center;border:1px solid var(--sb-line);border-radius:15px;background:var(--sb-card);color:var(--sb-ink);font-size:15px;font-weight:900;letter-spacing:-.04em;white-space:nowrap;scroll-snap-align:center}
 .sb-brand-word-1,.sb-brand-word-4{font-style:italic;letter-spacing:-.06em}
 .sb-brand-word-2,.sb-brand-word-3{font-family:Georgia,serif;letter-spacing:-.04em}
