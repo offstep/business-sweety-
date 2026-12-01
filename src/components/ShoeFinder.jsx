@@ -68,7 +68,7 @@ function allColorValues(products) {
   return [...map.values()].sort((a,b)=>a.label.localeCompare(b.label,'fr'));
 }
 
-export default function ShoeFinder({products=[],categories=[],loading=false,onOpenProduct,onPreorder}) {
+export default function ShoeFinder({products=[],categories=[],loading=false,onOpenProduct,onQuickAdd,onPreorder}) {
   const [style,setStyle] = useState('');
   const [occasion,setOccasion] = useState('');
   const [color,setColor] = useState('');
@@ -137,7 +137,7 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
           <span className="sf-product-image">{imageOf(p)?<img src={imageOf(p)} alt={p.name} loading="lazy"/>:<i>Photo à venir</i>}<small>{size?'POINTURE '+size+' DISPONIBLE':'SÉLECTION SWEETY'}</small></span>
           <span className="sf-product-meta"><b>{p.name}</b><small>{categoryById.get(p.category_id)||'Chaussures'}</small><strong>{money(p.price)}</strong></span>
         </button>
-        <button type="button" className="sf-view-product" onClick={()=>onOpenProduct?.(p)}>Découvrir la paire <span>↗</span></button>
+        <button type="button" className="sf-quick-add" onClick={()=>onQuickAdd?.(p)} aria-label={"Ajouter "+p.name+" au panier"} title="Ajout rapide"><span aria-hidden="true">＋</span></button>
       </article>)}</div>:<div className="sf-empty"><span>⌕</span><h3>{size?'Aucune paire disponible en '+size+' pour ces critères.':'Aucun modèle ne correspond à ces préférences.'}</h3><p>Essaie une autre couleur ou une autre pointure. Tu peux aussi consulter les modèles sur demande.</p></div>}
       {requests.length>0&&<div className="sf-request-area">
         <button type="button" className="sf-request-toggle" onClick={()=>setShowRequests(v=>!v)}><span><b>Un modèle précis te plaît ?</b><small>Découvre les modèles à demander en précommande.</small></span><strong>{showRequests?'−':'+'}</strong></button>
