@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Img from '../Img.jsx';
 import { sb } from '../../lib/supabase.js';
 import { fcfa } from '../../lib/helpers.js';
@@ -6,6 +6,53 @@ import { uploadImage } from '../../lib/storage.js';
 import SockTemplateManager from './SockTemplateManager.jsx';
 
 const text = (fd, k) => String(fd.get(k) || '').trim();
+
+function VariantSizeMatrix({ productId, optionTypes }) {
+  const [rows, setRows] = useState([]);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const colors = optionTypes.find(t => t.name.toLowerCase().includes('couleur'))?.option_values || [];
+  const sizes = optionTypes.find(t => t.name.toLowerCase().includes('pointure'))?.option_values || [];
+  useEffect(() => {
+    let alive = true;
+    sb.from('product_variant_size_availability').select('color_value_id,size_value_id,is_available').eq('product_id', productId)
+      .then(({data,error:e}) => { if (!alive) return; if(e) setError(e.message); setRows(data||[]); });
+    return () => { alive = false; };
+  }, [productId, optionTypes]);
+  async function toggle(color, size, available) {
+    const key = color.id + ':' + size.id;
+    setBusy(key); setError('');
+    const { error:e } = await sb.from('product_variant_size_availability').upsert({
+      product_id: productId, color_value_id: color.id, size_value_id: size.id, is_available: available, updated_at: new Date().toISOString()
+    }, { onConflict: 'color_value_id,size_value_id' });
+    if (e) setError(e.message);
+    else setRows(current => {
+      const found = current.some(x => x.color_value_id===color.id && x.size_value_id===size.id);
+      return found ? current.map(x => x.color_value_id===color.id && x.size_value_id===size.id ? {...x,is_available:available} : x)
+        : [...current,{color_value_id:color.id,size_value_id:size.id,is_available:available}];
+    });
+    setBusy('');
+  }
+  if (!colors.length || !sizes.length) return null;
+  return <section className="float-card block sb-variant-matrix">
+    <h3>Disponibilité des pointures par couleur</h3>
+    <p className="muted">Coche uniquement les pointures réellement disponibles pour chaque couleur. Une couleur peut avoir des pointures différentes des autres.</p>
+    {error && <p className="msg msg--err">{error}</p>}
+    {colors.map(color => <div className="sb-variant-matrix-color" key={color.id}>
+      <strong>{color.label}</strong>
+      <div className="sb-variant-matrix-sizes">{sizes.map(size => {
+        const row = rows.find(x => x.color_value_id===color.id && x.size_value_id===size.id);
+        const available = row ? row.is_available : size.is_available !== false;
+        const key = color.id+':'+size.id;
+        return <label className="check" key={size.id}>
+          <input type="checkbox" checked={available} disabled={busy===key || size.is_available===false}
+            onChange={e=>toggle(color,size,e.target.checked)} />
+          {size.label}
+        </label>;
+      })}</div>
+    </div>)}
+  </section>;
+}
 
 export default function CatalogEditor({ productId, images, optionTypes, supplements, onChange }) {
   const [err, setErr] = useState('');
@@ -54,13 +101,11 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
   const addColor = submit(async (fd) => {
     const label = text(fd, 'color_label');
     const color_hex = text(fd, 'color_hex');
-    const file = fd.get('color_image');
+    const imageId = text(fd, 'image_id');
     if (!label) throw new Error('Le nom de la couleur est obligatoire.');
-    if (!file || !file.size) throw new Error('Ajoute une photo pour cette couleur.');
-    const url = await uploadImage(file, `products/${productId}/colors`);
-    const { count } = await sb.from('product_images').select('*', { count: 'exact', head: true }).eq('product_id', productId);
-    const image = await sb.from('product_images').insert({ product_id: productId, url, alt: label, position: count ?? 0 }).select('id').single();
-    check(image.error);
+    if (!imageId || !images.some((im) => String(im.id) === imageId)) {
+      throw new Error('Choisis une photo déjà présente dans la galerie de ce produit.');
+    }
     const { data: types, error: typesError } = await sb.from('option_types').select('id,name').eq('product_id', productId);
     check(typesError);
     let type = (types || []).find((t) => t.name.toLowerCase().includes('couleur'));
@@ -72,8 +117,9 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
       check((await sb.from('option_types').update({ kind: 'color' }).eq('id', type.id)).error);
     }
     check((await sb.from('option_values').insert({
-      option_type_id: type.id, label, color_hex: /^#[0-9a-f]{6}$/i.test(color_hex) ? color_hex : null,
-      image_id: image.data.id, is_available: true,
+      option_type_id: type.id, label,
+      color_hex: /^#[0-9a-f]{6}$/i.test(color_hex) ? color_hex : null,
+      image_id: imageId, is_available: true,
     })).error);
   });
 
@@ -145,13 +191,21 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
         <button className="btn" type="submit">Créer</button>
       </form>
 
-      <h2>Variantes de couleur des chaussures (avec photos)</h2>
-      <p className="muted">Cette section permet d'ajouter chaque couleur de chaussure avec sa propre photo. Les photos deviennent les vignettes de sélection visibles par les clients.</p>
+      <VariantSizeMatrix productId={productId} optionTypes={optionTypes} />
+
+      <h2>Ajouter une couleur</h2>
+      <p className="muted">Choisis une photo déjà téléversée dans la galerie du produit. Aucune nouvelle image ne sera créée. Les pointures 37 à 46 seront ajoutées automatiquement pour cette couleur ; tu pourras ensuite décocher celles que tu ne proposes pas.</p>
       <form className="float-card form-col block" onSubmit={addColor}>
-        <label>Nom de la couleur<input name="color_label" placeholder="Ex. Noir / Blanc" required /></label>
+        <label>Nom de la couleur<input name="color_label" placeholder="Ex. Noir / Rose" required /></label>
         <label>Teinte (facultatif)<input name="color_hex" type="color" defaultValue="#222222" /></label>
-        <label>Photo de cette couleur<input name="color_image" type="file" accept="image/*" required /></label>
-        <button className="btn" type="submit">Ajouter cette couleur</button>
+        <label>Photo de la galerie
+          <select name="image_id" defaultValue="" required>
+            <option value="">Choisir une photo existante</option>
+            {images.map((im, i) => <option key={im.id} value={im.id}>{im.alt || `Photo ${i + 1}`}</option>)}
+          </select>
+        </label>
+        {images.length > 0 && <div className="chips">{images.map((im, i) => <span className="mini" key={im.id}><Img src={im.url} ratio="img-frame--square" alt={im.alt || `Photo ${i + 1}`} /></span>)}</div>}
+        <button className="btn" type="submit">Associer cette photo à la couleur</button>
       </form>
 
       <SockTemplateManager />
