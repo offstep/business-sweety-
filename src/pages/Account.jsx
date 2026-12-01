@@ -71,7 +71,7 @@ export default function Account() {
           <span className="account-kicker">ESPACE PERSONNEL</span>
           <h1>Ravi de te retrouver.</h1>
           <p>Gère tes informations et retrouve facilement tes commandes et favoris.</p>
-          <div className="account-profile"><strong>{profile?.full_name || session.user.user_metadata?.full_name || session.user.user_metadata?.name || 'Client'}</strong><span>{profile?.phone || (/@clients\\.sweety\\.app$/.test(session.user.email || '') ? '' : session.user.email) || ''}</span></div>
+          <div className="account-profile"><strong>{profile?.full_name || session.user.user_metadata?.full_name || session.user.user_metadata?.name || 'Client'}</strong><span>{profile?.phone || (/@clients\.sweety\.app$/.test(session.user.email || '') ? '' : session.user.email) || ''}</span></div>
           <Link className="account-primary" to="/favoris">Mes favoris</Link>
           {profile?.role === 'admin' && <Link className="account-secondary" to="/admin">Espace administrateur</Link>}
           <button className="account-secondary" onClick={() => sb.auth.signOut()}>Se déconnecter</button>
