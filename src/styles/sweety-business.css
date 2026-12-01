@@ -410,3 +410,5 @@
 /* Accès explicite à la fiche complète depuis chaque aperçu produit */
 .sb-card-fullpage{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:34px;margin-top:4px;padding:0 9px;border:1px solid var(--sb-line);border-radius:10px;background:#f7f9ff;color:#244fbb;font-size:9px;font-weight:800;text-align:left}
 .sb-card-fullpage span{font-size:14px}
+
+.sb-card-fullpage{padding-right:54px}
