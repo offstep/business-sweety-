@@ -124,7 +124,9 @@ export default function SweetyBusiness({ initialTab }) {
     e.preventDefault();
     if(!cartItems.length)return;
     const f=new FormData(e.currentTarget);
-    const customer={name:String(f.get('name')||'').trim(),phone:String(f.get('phone')||'').replace(/\D/g,''),city:String(f.get('city')||'').trim(),district:String(f.get('district')||'').trim(),address:String(f.get('address')||'').trim()};
+    const deliveryTime=String(f.get('delivery_time')||'').trim();
+    const addressNotes=[String(f.get('address')||'').trim(),deliveryTime?'Heure de livraison souhaitée : '+deliveryTime:''].filter(Boolean).join(' · ');
+    const customer={name:String(f.get('name')||'').trim(),phone:String(f.get('phone')||'').replace(/\D/g,''),city:String(f.get('city')||'').trim(),district:String(f.get('district')||'').trim(),address:addressNotes};
     if(customer.phone.length<8||customer.phone.length>15){setMessage('Vérifie le numéro de téléphone.');return}
     if(!zoneId){setMessage('Choisis une zone de livraison.');return}
     setBusy(true);setMessage('');
