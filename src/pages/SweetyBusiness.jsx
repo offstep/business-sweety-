@@ -70,7 +70,7 @@ export default function SweetyBusiness({ initialTab }) {
     (async()=>{
       setLoading(true);
       const [pr,ca,ad,no,st,zo] = await Promise.all([
-        sb.from('products').select('id,name,slug,description,price,category_id,created_at,product_images(id,url,position),option_types(id,name,kind,option_values(id,label,color_hex,image_id,is_available)),product_variant_size_availability(color_value_id,size_value_id,is_available),supplements(id,name,description,price,image_url,is_required,is_active,supplement_option_types(id,name,values,value_images))').eq('is_active',true).order('created_at',{ascending:false}),
+        sb.from('products').select('id,name,slug,description,price,category_id,is_popular,created_at,product_images(id,url,position),option_types(id,name,kind,option_values(id,label,color_hex,image_id,is_available)),product_variant_size_availability(color_value_id,size_value_id,is_available),supplements(id,name,description,price,image_url,is_required,is_active,supplement_option_types(id,name,values,value_images))').eq('is_active',true).order('created_at',{ascending:false}),
         sb.from('categories').select('id,name,slug,image_url').eq('is_active',true).order('position').order('name'),
         sb.from('ads').select('id,business_name,title,description,image_url,cta_label,link_url,format,placement,starts_at,ends_at').eq('is_active',true),
         sb.from('notifications').select('id,title,body,link_url,kind,created_at').eq('is_active',true).order('created_at',{ascending:false}).limit(20),
