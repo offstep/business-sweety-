@@ -27,18 +27,18 @@ export default function SockTemplateManager() {
 
   async function create(e) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const name = String(fd.get('name') || '').trim();
     const price = Number(fd.get('price'));
-    if (!name || !Number.isInteger(price) || price < 0) throw new Error('Nom ou prix invalide.');
+    if (!name || !Number.isInteger(price) || price < 0) { setError('Nom ou prix invalide.'); return; }
     await run(async () => {
       const { error: e } = await sb.from('supplement_templates').insert({
         name, price, description: String(fd.get('description') || '').trim() || null, is_active: true,
       });
       if (e) throw e;
-      e.currentTarget?.reset?.();
     });
-    e.currentTarget.reset();
+    form.reset();
   }
 
   async function saveTemplate(t, e) {
