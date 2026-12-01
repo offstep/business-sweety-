@@ -42,7 +42,7 @@ function StoreRoutes() {
     <Route path="confirmation" element={<SweetyBusiness initialTab="orders"/>}/>
     <Route path="compte" element={<Account/>}/>
     <Route path="notifications" element={<SweetyBusiness initialTab="home"/>}/>
-    <Route path="favoris" element={<SweetyBusiness initialTab="home"/>}/>
+    <Route path="favoris" element={<SweetyBusiness initialTab="fav"/>}/>
     <Route path="*" element={<SweetyBusiness initialTab="home"/>}/>
   </Routes>;
 }
