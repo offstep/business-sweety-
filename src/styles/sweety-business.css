@@ -287,3 +287,24 @@
  .sb-brand-heroes .sb-hero{flex-basis:30%}
 }
 @media(hover:hover){.sb-brand-heroes .sb-hero,.sb-card,.sb-chip{transition:transform .2s ease,box-shadow .2s ease}.sb-brand-heroes .sb-hero:hover,.sb-card:hover{transform:translateY(-3px)}}
+
+
+/* Raffinement accueil et fiche produit — animations légères */
+.sb-home-hero-visual img{animation:sb-hero-arrive 1s cubic-bezier(.2,.7,.2,1) both;transform-origin:center}
+@keyframes sb-hero-arrive{from{opacity:0;transform:translate3d(18px,12px,0) rotate(-18deg) scale(.94)}to{opacity:1;transform:translate3d(0,0,0) rotate(-13deg) scale(1)}}
+.sb-original-home .sb-home-section-head h2{letter-spacing:-.045em}
+.sb-original-home .sb-card{transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.sb-original-home .sb-card:active{transform:scale(.975)}
+.sb-product-carousel{border:1px solid #edf0f6;box-shadow:0 22px 55px -27px #18254f80;isolation:isolate}
+.sb-product-slide{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#f2f5fb 0%,#fff 68%)}
+.sb-product-slide:after{content:"";position:absolute;left:18%;right:18%;bottom:12%;height:9%;border-radius:50%;background:#17264b12;filter:blur(17px);pointer-events:none}
+.sb-product-slide img{position:relative;z-index:1;filter:drop-shadow(0 15px 12px rgba(20,32,62,.13));animation:sb-product-enter .55s cubic-bezier(.2,.75,.25,1) both}
+@keyframes sb-product-enter{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.sb-product-carousel-track{overscroll-behavior-x:contain}
+.sb-panel>small{display:inline-block;margin-top:6px;color:var(--sb-blue);font:700 10px "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.sb-panel>h2{margin-top:8px;margin-bottom:5px;letter-spacing:-.04em}
+.sb-product-price{font-size:28px;letter-spacing:-.035em}
+.sb-option-group{padding:13px 12px;border:1px solid var(--sb-line);border-radius:18px;background:var(--sb-card);box-shadow:0 8px 22px -18px #18254f55}
+.sb-panel>.sb-btn{box-shadow:0 12px 24px -14px #1749bb;transition:transform .2s,box-shadow .2s}
+.sb-panel>.sb-btn:active{transform:translateY(1px) scale(.99)}
+@media(prefers-reduced-motion:reduce){.sb-home-hero-visual img,.sb-product-slide img{animation:none}.sb-original-home .sb-card,.sb-panel>.sb-btn{transition:none}}
