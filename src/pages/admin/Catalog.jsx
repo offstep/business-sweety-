@@ -131,7 +131,6 @@ export function ProductEdit({ id, cat }) {
   const p = data.prod ?? { is_active: true, price: 0, stock: 0, category_id: cat || null };
   const images = sortBy(p.product_images);
   const types = sortBy(p.option_types).map((t) => ({ ...t, values: sortBy(t.option_values, 'position') }));
-  const isColorOptionType = (t) => t?.kind === 'color' || /couleurs?/i.test(t?.name || '');
   const sups = p.supplements ?? [];
 
   const saveProduct = async (f) => {
@@ -187,16 +186,14 @@ export function ProductEdit({ id, cat }) {
           <p className="muted">Pour une couleur, associe une photo : elle s'affichera quand le client la choisit.</p>
           {types.map((t) => (
             <div className="float-card block" key={t.id}>
-              <div className="head"><strong>{t.name} <small className="muted">({isColorOptionType(t) ? 'couleurs' : t.kind === 'select' ? 'menu' : 'boutons'})</small></strong><Del t="option_types" id={t.id} label="Supprimer la variante" onDone={reload} /></div>
+              <div className="head"><strong>{t.name} <small className="muted">({t.kind === 'color' ? 'couleurs' : t.kind === 'select' ? 'menu' : 'boutons'})</small></strong><Del t="option_types" id={t.id} label="Supprimer la variante" onDone={reload} /></div>
               <ul className="chips">
                 {t.values.map((v) => {
                   const im = images.find((i) => i.id === v.image_id);
                   return (
                     <li className="chip" key={v.id}>
                       {v.color_hex ? <i className="dot" style={{ background: v.color_hex }} /> : null}
-                      {im ? <span className="mini"><Thumb u={im.url} /></span> : null}{v.label}
-                      {isColorOptionType(t) ? <select aria-label={"Photo pour la couleur " + v.label} value={v.image_id || ''} onChange={async (e) => { const { error } = await sb.from('option_values').update({ image_id: e.target.value || null }).eq('id', v.id); if (error) { note('Impossible d’associer cette photo : ' + error.message); return; } note('Photo de couleur mise à jour.'); reload(); }}><option value="">Associer une photo</option>{images.map((image, i) => <option key={image.id} value={image.id}>Photo {i + 1}</option>)}</select> : null}
-                      <Del t="option_values" id={v.id} label="×" onDone={reload} />
+                      {im ? <span className="mini"><Thumb u={im.url} /></span> : null}{v.label} <Del t="option_values" id={v.id} label="×" onDone={reload} />
                     </li>
                   );
                 })}
@@ -205,8 +202,8 @@ export function ProductEdit({ id, cat }) {
                 const c = String(f.get('color_hex') || '');
                 return sb.from('option_values').insert({ option_type_id: f.get('type'), label: String(f.get('label')).trim(), color_hex: /^#[0-9a-f]{6}$/i.test(c) ? c : null, image_id: f.get('image_id') || null });
               })}>
-                <input type="hidden" name="type" value={t.id} /><input name="label" placeholder={isColorOptionType(t) ? 'Ex. Noir' : 'Ex. 42'} required />
-                {isColorOptionType(t) ? <>
+                <input type="hidden" name="type" value={t.id} /><input name="label" placeholder={t.kind === 'color' ? 'Ex. Noir' : 'Ex. 42'} required />
+                {t.kind === 'color' ? <>
                   <input name="color_hex" type="color" defaultValue="#000000" />
                   <select name="image_id"><option value="">Photo liée (aucune)</option>{images.map((im, i) => <option key={im.id} value={im.id}>Photo {i + 1}</option>)}</select>
                 </> : null}
