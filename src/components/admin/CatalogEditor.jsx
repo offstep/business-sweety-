@@ -67,6 +67,8 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
       const created = await sb.from('option_types').insert({ product_id: productId, name: 'Couleur', kind: 'color', position: 1 }).select('id').single();
       check(created.error);
       type = created.data;
+    } else {
+      check((await sb.from('option_types').update({ kind: 'color' }).eq('id', type.id)).error);
     }
     check((await sb.from('option_values').insert({
       option_type_id: type.id, label, color_hex: /^#[0-9a-f]{6}$/i.test(color_hex) ? color_hex : null,
