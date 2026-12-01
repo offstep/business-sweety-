@@ -47,3 +47,24 @@
 .sock-option-images label{display:flex;flex-direction:column;gap:6px;max-width:150px;font-size:13px}
 .sock-option-images img{width:100px;height:100px;object-fit:contain;background:#fff;border:1px solid #ddd;border-radius:10px}
 .sock-option-images input{max-width:150px;font-size:11px}
+
+/* Elegant alternatives when a shoe size is unavailable in the selected color */
+.sb-unavailable-card{margin:16px 0;padding:16px;border:1px solid #f1d9b8;border-radius:20px;background:linear-gradient(145deg,#fffaf3,#fff);box-shadow:0 10px 28px rgba(112,75,32,.08);display:flex;flex-direction:column;gap:12px}
+.sb-unavailable-heading{display:flex;align-items:center;gap:11px}
+.sb-unavailable-heading>span{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#fff0d9;color:#a96516;font-weight:800;font-size:18px}
+.sb-unavailable-heading div{display:flex;flex-direction:column;gap:3px}
+.sb-unavailable-heading b{font-size:14px;color:#4a3522}
+.sb-unavailable-heading small,.sb-unavailable-card p{font-size:12px;color:#7d6a57;margin:0}
+.sb-alternative-list{display:flex;flex-direction:column;gap:8px}
+.sb-alternative-list button{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #eee1d1;border-radius:14px;background:#fff;text-align:left;color:#342c26}
+.sb-alternative-list img,.sb-alternative-list i{width:58px;height:58px;flex:0 0 58px;object-fit:contain;border-radius:11px;background:#f8f8f8}
+.sb-alternative-list button>span{display:flex;flex:1;flex-direction:column;gap:4px}
+.sb-alternative-list small{font-size:11px;color:#788071}
+.sb-alternative-list strong{font-size:11px;color:#a66b25;white-space:nowrap}
+.sb-alternative-list strong span{font-size:18px;margin-left:3px}
+.sb-unavailable-dismiss{align-self:flex-start;border:0;background:transparent;color:#76634f;font-size:12px;text-decoration:underline;padding:3px}
+.sb-variant-matrix{margin:16px 0}
+.sb-variant-matrix-color{padding:12px 0;border-top:1px solid #eee;display:flex;flex-direction:column;gap:8px}
+.sb-variant-matrix-sizes{display:flex;flex-wrap:wrap;gap:12px}
+.sb-variant-matrix-sizes label{font-size:13px}
+.sb-variant-matrix-sizes input{accent-color:#24784e}
