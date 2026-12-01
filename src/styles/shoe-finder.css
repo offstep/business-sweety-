@@ -95,3 +95,10 @@
 
 /* Images Finder : taille naturelle, aucun zoom ni recadrage */
 .sf-product-image img{width:auto;height:auto;max-width:100%;max-height:100%;padding:0;object-fit:contain;object-position:center;transform:none;filter:none;animation:none}
+
+
+/* Action panier discrète : icône seule, sans gros bouton texte */
+.sf-product-card{position:relative}
+.sf-quick-add{position:absolute;right:14px;bottom:14px;z-index:3;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#101a38;color:#fff;font-size:24px;line-height:1;box-shadow:0 5px 14px #101a3833}
+.sf-quick-add span{transform:translateY(-1px)}
+.sf-product-open{padding-bottom:42px}
