@@ -5,6 +5,7 @@ import { CartProvider } from './contexts/CartContext.jsx';
 import { FavProvider } from './contexts/FavContext.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
 import SweetyBusiness from './pages/SweetyBusiness.jsx';
+import Account from './pages/Account.jsx';
 import ProductsList from './pages/admin/ProductsList.jsx';
 import ProductEdit from './pages/admin/ProductEdit.jsx';
 import Categories from './pages/admin/Categories.jsx';
@@ -39,7 +40,7 @@ function StoreRoutes() {
     <Route path="panier" element={<SweetyBusiness initialTab="cat"/>}/>
     <Route path="commande" element={<SweetyBusiness initialTab="cat"/>}/>
     <Route path="confirmation" element={<SweetyBusiness initialTab="orders"/>}/>
-    <Route path="compte" element={<SweetyBusiness initialTab="acc"/>}/>
+    <Route path="compte" element={<Account/>}/>
     <Route path="notifications" element={<SweetyBusiness initialTab="home"/>}/>
     <Route path="favoris" element={<SweetyBusiness initialTab="home"/>}/>
     <Route path="*" element={<SweetyBusiness initialTab="home"/>}/>
