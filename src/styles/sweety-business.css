@@ -100,3 +100,17 @@
 .sb-color-thumb{width:100%;height:100%;border-radius:13px;background:#fff;display:grid;place-items:center;overflow:hidden}
 .sb-color-thumb img{width:100%;height:100%;object-fit:contain;object-position:center;background:#fff}
 .sb-color-thumb i{display:block;width:100%;height:100%}
+
+/* Cartes produits : ouverture et ajout rapide séparés, sans boutons imbriqués */
+.sb-card{padding:9px 9px 11px;gap:7px}
+.sb-card-open{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.sb-card-open strong{font-size:16px;line-height:1.2}
+.sb-card-open small{font-size:10px}
+.sb-card-open>b{font-size:17px;margin-top:4px}
+.sb-card-quickadd{width:100%;min-height:38px;margin-top:4px;padding:7px 8px;border:0;border-radius:13px;background:var(--sb-blue);color:#fff;font:700 12px "Bricolage Grotesque",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 7px 15px -9px #1749bb;transition:transform .2s,filter .2s}
+.sb-card-quickadd:active{transform:scale(.96);filter:brightness(.94)}
+.sb-card-quickadd span{font-size:17px;line-height:1}
+.sb-art{background:#fff;border:1px solid #edf0f6;box-shadow:inset 0 0 0 1px #ffffffaa}
+.sb-art img{background:#fff;mix-blend-mode:multiply;filter:drop-shadow(0 7px 7px rgba(18,28,50,.10));}
+.sb-art.has-image{background:linear-gradient(145deg,#fff,#f8f9fc)}
+@media(prefers-color-scheme:dark){.sb-art,.sb-art img{background:#fff}.sb-art.has-image{background:#fff}.sb-card-quickadd{color:#fff}}
