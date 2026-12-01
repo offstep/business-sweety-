@@ -26,7 +26,9 @@ export default function Settings() {
       if (!shop_name) throw new Error('Le nom de la boutique est obligatoire.');
       if (phone && !isValidPhone(phone)) throw new Error('Numéro WhatsApp invalide (avec l\'indicatif du pays, ex. 22507000000).');
       if (!Number.isInteger(threshold) || threshold < 0) throw new Error('Seuil de stock invalide.');
-      const row = { id: 1, shop_name, whatsapp_number: phone, low_stock_threshold: threshold };
+      const delivery_estimate = String(fd.get('delivery_estimate') || '').trim() || 'Délai confirmé après validation de la commande';
+      const pickup_address = String(fd.get('pickup_address') || '').trim();
+      const row = { id: 1, shop_name, whatsapp_number: phone, low_stock_threshold: threshold, delivery_estimate, pickup_address };
       const logo = await uploadImage(fd.get('logo'), 'branding');
       if (logo) row.logo_url = logo;
       const { error: err } = await sb.from('settings').upsert(row);
@@ -48,6 +50,12 @@ export default function Settings() {
         <label>Nom de la boutique<input name="shop_name" defaultValue={s.shop_name ?? 'Sweety Business'} required /></label>
         <label>Numéro WhatsApp (avec l'indicatif, chiffres uniquement)
           <input name="whatsapp_number" type="tel" inputMode="numeric" defaultValue={s.whatsapp_number ?? ''} placeholder="22507000000" />
+        </label>
+        <label>Délais estimés de livraison
+          <input name="delivery_estimate" defaultValue={s.delivery_estimate ?? 'Délai confirmé après validation de la commande'} placeholder="Ex. 24 à 48 heures selon la zone" />
+        </label>
+        <label>Adresse / instructions de retrait sur place
+          <textarea name="pickup_address" rows="3" defaultValue={s.pickup_address ?? ''} placeholder="Adresse exacte ou consignes pour retrouver le point de retrait" />
         </label>
         <label>Seuil « Bientôt épuisé » (par défaut)
           <input name="low_stock_threshold" type="number" min="0" step="1" defaultValue={s.low_stock_threshold ?? 5} required />
