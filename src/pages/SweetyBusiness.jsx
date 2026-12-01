@@ -152,7 +152,7 @@ export default function SweetyBusiness({ initialTab }) {
     finally{setBusy(false)}
   }
 
-  const requestPreorder=(p,size,color)=>wa(['Bonjour SWEETY Business, je souhaite demander une précommande.','Modèle : '+p.name,'Pointure souhaitée : '+(size||'à confirmer'),...(color?['Couleur souhaitée : '+color]:[]),'Pouvez-vous vérifier si cette paire peut être commandée ?'].join('\\n'));
+  const requestPreorder=(p,size,color)=>wa(['Bonjour SWEETY Business, je souhaite demander une précommande.','Modèle : '+p.name,'Pointure souhaitée : '+(size||'à confirmer'),...(color?['Couleur souhaitée : '+color]:[]),'Pouvez-vous vérifier si cette paire peut être commandée ?'].join(String.fromCharCode(10)));
   const openProduct=(p)=>{setSelected(p);setSelectedGalleryImageId(null);setSelectedOptions({});setUnavailableChoice(null);setSelectedSupplements({});setQty(1);setMessage('')};
   const productOptionTypes=(p)=>p?.option_types||[];
   const orderedOptionTypes=productOptionTypes(selected).slice().sort((a,b)=>{
