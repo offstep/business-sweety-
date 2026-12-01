@@ -102,3 +102,14 @@
 .sf-quick-add{position:absolute;right:14px;bottom:14px;z-index:3;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#101a38;color:#fff;font-size:24px;line-height:1;box-shadow:0 5px 14px #101a3833}
 .sf-quick-add span{transform:translateY(-1px)}
 .sf-product-open{padding-bottom:42px}
+
+
+/* Finder : formulaire d'abord, résultats uniquement après validation */
+.sf-form-submit{margin:22px 0 8px;padding:16px;border:1px solid #dce5fa;border-radius:20px;background:linear-gradient(145deg,#f7f9ff,#edf2ff)}
+.sf-form-submit>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 17px;border:0;border-radius:15px;background:#14254d;color:#fff;font-size:13px;font-weight:800;box-shadow:0 9px 20px -12px #14254dbb}
+.sf-form-submit>button b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff20;font-size:19px}
+.sf-form-submit>small{display:block;margin:10px 2px 0;color:#73809b;font-size:10px;text-align:center}
+.sf-results-view{animation:sf-in .3s both}
+.sf-results-back{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 2px 18px}
+.sf-results-back button{padding:9px 12px;border:1px solid var(--sb-line);border-radius:99px;background:var(--sb-card);color:var(--sb-ink);font-size:10px;font-weight:800}
+.sf-results-back span{color:#6387e5;font:700 8px "DM Mono",monospace;letter-spacing:.1em;text-align:right}
