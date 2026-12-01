@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useId } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { sb } from '../lib/supabase.js';
 
@@ -8,9 +8,32 @@ const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(v
 const imageOf = (p) => (p.product_images || []).slice().sort((a,b)=>(a.position||0)-(b.position||0))[0]?.url || '';
 
 const TABS = [
-  ['home','Accueil','⌂'], ['cat','Catalogue','▦'], ['photos','Photos','▧'],
-  ['orders','Commandes','▤'], ['acc','Compte','◉']
+  ['home','Accueil','home'], ['cat','Catalogue','cat'], ['photos','Photos','photos'],
+  ['orders','Commandes','orders'], ['acc','Compte','acc']
 ];
+
+
+const ICONS = {
+home:['#8DBBFF','#2457E6','M4 11l8-7.5 8 7.5v9.5h-5.5v-6h-5v6H4z'],
+cat:['#C7B0FF','#5B3FE0','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+photos:['#FFC09A','#E8542B','M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z'],
+orders:['#7BEBB8','#0F9D63','M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6v1.6H9zM9 12h6v1.6H9z'],
+acc:['#8CE6FF','#1A8FD6','M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6z'],
+bell:['#FFE680','#F0A000','M12 3a6 6 0 016 6v4l2 3H4l2-3V9a6 6 0 016-6zM9.5 19a2.5 2.5 0 005 0z'],
+search:['#B9C6E8','#6F7FB0','M10.5 3a7.5 7.5 0 015.9 12.1l4.1 4.1-1.9 1.9-4.1-4.1A7.5 7.5 0 1110.5 3zm0 3a4.5 4.5 0 100 9 4.5 4.5 0 000-9z'],
+bag:['#FFFFFF','#B8C0D8','M6 9h12l1 12H5zM9.2 9V7a2.8 2.8 0 015.6 0v2h-1.7V7a1.1 1.1 0 00-2.2 0v2z']
+};
+function Icon3D({name}) {
+const uid=useId().replace(/:/g,'');
+const [light,dark,path]=ICONS[name]||ICONS.home;
+return <svg className="sb-3d-icon" viewBox="0 0 24 24" aria-hidden="true">
+<defs><linearGradient id={uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={light}/><stop offset="1" stopColor={dark}/></linearGradient></defs>
+<path d={path} fillRule="evenodd" transform="translate(0 1.3)" fill="#000" opacity=".3"/>
+<path d={path} fillRule="evenodd" fill={"url(#"+uid+")"} stroke={dark} strokeWidth=".5" strokeLinejoin="round"/>
+<path d={path} fillRule="evenodd" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth=".6" transform="translate(-.3 -.35)"/>
+</svg>;
+}
+const SneakerArt=()=><svg className="sb-sneaker-art" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 44c0-8 5-10 11-11l14-17c2-3 6-3 8-1l6 7 20 6c9 3 15 8 15 17v4H4z" fill="#fff"/><rect x="4" y="46" width="112" height="7" rx="3.5" fill="#fff" opacity=".55"/></svg>;
 
 export default function SweetyBusiness({ initialTab }) {
   const location = useLocation();
@@ -102,17 +125,17 @@ export default function SweetyBusiness({ initialTab }) {
 
   const openProduct=(p)=>{setSelected(p);setQty(6);setMessage('')};
   const categoryName=(p)=>categories.find(c=>c.id===p.category_id)?.name||'SWEETY';
-  const productCard=(p)=><button className="sb-card" key={p.id} onClick={()=>openProduct(p)}><span className="sb-art">{imageOf(p)?<img src={imageOf(p)} alt={p.name}/>:<span className="sb-placeholder">S</span>}</span><strong>{p.name}</strong><small>{categoryName(p)}</small><b>{money(p.price)}</b></button>;
+  const productCard=(p)=><button className="sb-card" key={p.id} onClick={()=>openProduct(p)}><span className={"sb-art"+(imageOf(p)?" has-image":"")}><img src={imageOf(p)||undefined} alt={imageOf(p)?p.name:""} loading="lazy" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentElement.classList.remove("has-image")}}/><span className="sb-image-fallback">Photo à ajouter</span></span><strong>{p.name}</strong><small>{categoryName(p)}</small><b>{money(p.price)}</b></button>;
 
   return <div className="sb-app">
     <div className="sb-aur" aria-hidden="true"><i/><i/></div>
-    <header className="sb-top"><button className="sb-icon" onClick={()=>setSheet('notifications')} aria-label="Notifications">♧{notifications.length>0&&<b>{notifications.length}</b>}</button><span className="sb-brand">Sweety<i>.Biz</i></span><div className="sb-actions"><button className="sb-icon" onClick={()=>{setTab('cat');setTimeout(()=>document.getElementById('sb-search')?.focus(),0)}} aria-label="Rechercher">⌕</button><button className="sb-icon" onClick={()=>setSheet('cart')} aria-label="Panier">♧<b>{cartCount}</b></button></div></header>
+    <header className="sb-top"><button className="sb-icon" onClick={()=>setSheet('notifications')} aria-label="Notifications"><Icon3D name="bell"/>{notifications.length>0&&<b>{notifications.length}</b>}</button><span className="sb-brand">Sweety<i>.Biz</i></span><div className="sb-actions"><button className="sb-icon" onClick={()=>{setTab('cat');setTimeout(()=>document.getElementById('sb-search')?.focus(),0)}} aria-label="Rechercher"><Icon3D name="search"/></button><button className="sb-icon" onClick={()=>setSheet('cart')} aria-label="Panier"><Icon3D name="bag"/><b>{cartCount}</b></button></div></header>
     <main className="sb-main">
       {tab==='home'&&<section className="sb-view">
         <div className="sb-count"><h3>Prochain arrivage dans</h3><div>{countdown.map((v,i)=><div key={i}><b>{String(v).padStart(2,'0')}</b><small>{['JOURS','HEURES','MIN','SEC'][i]}</small></div>)}</div></div>
         <div className="sb-welcome">Bienvenue chez Sweety Business</div>
         <h2>Catégories</h2><div className="sb-chips">{categories.map(c=><button key={c.id} className="sb-chip" onClick={()=>{setFilter(c.name);setTab('cat')}}>{c.name}</button>)}</div>
-        <div className="sb-row">{categories.map((c,i)=><button key={c.id} className="sb-hero" style={{background:['#d8232a','#5b6475','#1d4ed8','#b91c1c'][i%4]}} onClick={()=>{setFilter(c.name);setTab('cat')}}><span>Collection</span><strong>{c.name}</strong></button>)}</div>
+        <div className="sb-row">{categories.map((c,i)=><button key={c.id} className="sb-hero" style={{background:['#d8232a','#5b6475','#1d4ed8','#b91c1c'][i%4]}} onClick={()=>{setFilter(c.name);setTab('cat')}}><span>Collection</span><SneakerArt/><strong>{c.name}</strong></button>)}</div>
         <h2>Nouveautés</h2>{loading?<p className="sb-empty">Chargement des produits…</p>:<div className="sb-row">{products.slice(0,8).map(productCard)}</div>}
         {liveAds.length>0&&<><h2>Commerces partenaires</h2><div className="sb-row">{liveAds.map(a=><a className="sb-ad" key={a.id} href={a.link_url||'#'} target={a.link_url?'_blank':undefined} rel="noopener sponsored"><strong>{a.title}</strong><span>{a.business_name}</span>{a.image_url&&<img src={a.image_url} alt=""/>}<small>{a.cta_label||a.description||'Partenaire SWEETY'}</small></a>)}</div></>}
         {error&&<p className="sb-error">{error}</p>}
@@ -122,9 +145,9 @@ export default function SweetyBusiness({ initialTab }) {
       {tab==='orders'&&<section className="sb-view"><h2>Commandes</h2>{orders.length?orders.map((o,i)=><div className="sb-line" key={i}><span><b>Commande {o.ref}</b><small>{o.date} · {o.status}</small></span><strong>{money(o.total)}</strong></div>):<p className="sb-empty">Aucune commande pour le moment. Choisis un produit dans le catalogue.</p>}</section>}
       {tab==='acc'&&<section className="sb-view"><h2>Compte</h2><p className="sb-muted">Ces informations seront ajoutées à tes prochaines commandes.</p><form className="sb-form" onSubmit={e=>{e.preventDefault();setAccount(form);setMessage('Informations enregistrées.')}}><label>Nom<input value={form.name||''} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>Téléphone<input type="tel" value={form.phone||''} onChange={e=>setForm({...form,phone:e.target.value})}/></label><label>Ville<input value={form.city||''} onChange={e=>setForm({...form,city:e.target.value})}/></label><button className="sb-btn sb-primary" type="submit">Enregistrer</button></form></section>}
     </main>
-    <nav className="sb-tabs">{TABS.map(([k,label,icon])=><button key={k} aria-selected={tab===k} onClick={()=>{setTab(k);setMessage('')}}><span>{icon}</span>{label}</button>)}</nav>
+    <nav className="sb-tabs">{TABS.map(([k,label,icon])=><button key={k} aria-selected={tab===k} onClick={()=>{setTab(k);setMessage('')}}><Icon3D name={icon}/>{label}</button>)}</nav>
     {(selected||sheet)&&<div className="sb-sheet"><button className="sb-backdrop" aria-label="Fermer" onClick={()=>{setSelected(null);setSheet('')}}/><div className="sb-panel">
-      {selected&&<><button className="sb-close" onClick={()=>setSelected(null)}>×</button><div className="sb-product-img">{imageOf(selected)?<img src={imageOf(selected)} alt={selected.name}/>:<span>S</span>}</div><small>{categoryName(selected)}</small><h2>{selected.name}</h2><strong className="sb-product-price">{money(selected.price)}</strong>{selected.description&&<p className="sb-muted">{selected.description}</p>}<div className="sb-quantity"><button onClick={()=>setQty(q=>Math.max(6,q-6))}>−</button><b>{qty} article(s)</b><button onClick={()=>setQty(q=>Math.min(96,q+6))}>+</button></div><button className="sb-btn sb-primary" onClick={()=>add(selected,qty)}>Ajouter au panier</button></>}
+      {selected&&<><button className="sb-close" onClick={()=>setSelected(null)}>×</button><div className="sb-product-img">{imageOf(selected)?<img src={imageOf(selected)} alt={selected.name} onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentElement.classList.add("is-empty")}}/>:<span className="sb-image-fallback">Photo à ajouter</span>}</div><small>{categoryName(selected)}</small><h2>{selected.name}</h2><strong className="sb-product-price">{money(selected.price)}</strong>{selected.description&&<p className="sb-muted">{selected.description}</p>}<div className="sb-quantity"><button onClick={()=>setQty(q=>Math.max(6,q-6))}>−</button><b>{qty} article(s)</b><button onClick={()=>setQty(q=>Math.min(96,q+6))}>+</button></div><button className="sb-btn sb-primary" onClick={()=>add(selected,qty)}>Ajouter au panier</button></>}
       {sheet==='cart'&&<><button className="sb-close" onClick={()=>setSheet('')}>×</button><h2>Panier</h2>{cartItems.map(x=><div className="sb-line" key={x.product.id}><span>{x.product.name}<small>{money(x.product.price)}</small><div className="sb-quantity"><button onClick={()=>changeQty(x.product.id,x.qty-1)}>−</button><b>{x.qty}</b><button onClick={()=>changeQty(x.product.id,x.qty+1)}>+</button></div></span><strong>{money(x.product.price*x.qty)}</strong></div>)}{!cartItems.length&&<p className="sb-empty">Votre panier est vide.</p>}{cartItems.length>0&&<><div className="sb-total"><span>Total</span><b>{money(total)}</b></div><button className="sb-btn sb-primary" onClick={()=>{setSheet('checkout');setForm(account)}}>Finaliser la commande</button></>}</>}
       {sheet==='checkout'&&<><button className="sb-close" onClick={()=>setSheet('cart')}>‹</button><h2>Finaliser la commande</h2><form className="sb-form" onSubmit={submitOrder}><label>Nom complet<input name="name" required minLength="2" defaultValue={form.name||account.name||''}/></label><label>Téléphone<input name="phone" type="tel" required defaultValue={form.phone||account.phone||''}/></label><label>Ville<input name="city" required defaultValue={form.city||account.city||''}/></label><label>Quartier<input name="district" required/></label><label>Précisions de livraison<input name="address" /></label><label>Zone de livraison<select value={zoneId} onChange={e=>setZoneId(e.target.value)} required><option value="">Choisir une zone</option>{zones.map(z=><option key={z.id} value={z.id}>{z.name} · {money(z.fee)}</option>)}</select></label><p className="sb-muted">Paiement et confirmation à convenir avec la boutique après l’enregistrement.</p><div className="sb-total"><span>Total produits</span><b>{money(total)}</b></div>{message&&<p className="sb-error">{message}</p>}<button className="sb-btn sb-primary" disabled={busy}>{busy?'Enregistrement…':'Confirmer la commande'}</button></form></>}
       {sheet==='notifications'&&<><button className="sb-close" onClick={()=>setSheet('')}>×</button><h2>Notifications</h2>{notifications.length?notifications.map(n=><div className="sb-line" key={n.id}><span><b>{n.title}</b><small>{n.body}</small></span></div>):<p className="sb-empty">Rien de nouveau pour le moment.</p>}</>}
