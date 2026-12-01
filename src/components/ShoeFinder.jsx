@@ -94,64 +94,44 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
   const chosenSize = size || 'ta pointure';
 
   return <section className="sb-view sf-page">
-    <div className="sf-hero">
-      <div className="sf-hero-top"><span className="sf-kicker">L'EXPÉRIENCE SWEETY</span><span className="sf-step">01 — 04</span></div>
-      <div className="sf-hero-copy">
-        <p className="sf-overline">YOUR STYLE. YOUR SIZE.</p>
-        <h1>Trouve la paire<br/><em>qui te ressemble.</em></h1>
-        <p>Quelques préférences, ta pointure, et SWEETY sélectionne les modèles qui te correspondent.</p>
-      </div>
-      <div className="sf-orbit sf-orbit-one"/><div className="sf-orbit sf-orbit-two"/>
-      <div className="sf-hero-foot"><span>PERSONNALISÉ POUR TOI</span><span>✦ SWEETY FINDER</span></div>
-    </div>
-
-    <div className="sf-intro-row"><div><span className="sf-eyebrow">TA SÉLECTION</span><h2>On commence par toi.</h2></div><button type="button" onClick={reset} className="sf-reset">Réinitialiser ↺</button></div>
-
-    <section className="sf-filter-block">
-      <div className="sf-filter-heading"><span>01</span><div><h3>Quel est ton style ?</h3><p>Choisis l'univers qui te correspond.</p></div></div>
-      <div className="sf-style-grid">
-        {STYLES.map(item=><button type="button" key={item.id} className={'sf-style-card'+(style===item.id?' is-active':'')} aria-pressed={style===item.id} onClick={()=>setStyle(style===item.id?'':item.id)}><span className="sf-style-icon">{item.icon}</span><b>{item.label}</b><i>{style===item.id?'Sélectionné':'Choisir'}</i></button>)}
-      </div>
-    </section>
-
-    <section className="sf-filter-block">
-      <div className="sf-filter-heading"><span>02</span><div><h3>Pour quelle occasion ?</h3><p>On affine selon ton quotidien.</p></div></div>
-      <div className="sf-occasion-list">{OCCASIONS.map(item=><button type="button" key={item.id} className={'sf-pill'+(occasion===item.id?' is-active':'')} aria-pressed={occasion===item.id} onClick={()=>setOccasion(occasion===item.id?'':item.id)}>{item.label}<span>{occasion===item.id?'✓':'＋'}</span></button>)}</div>
-    </section>
-
-    <section className="sf-filter-block">
-      <div className="sf-filter-heading"><span>03</span><div><h3>Une couleur en tête ?</h3><p>Tu peux aussi laisser SWEETY te surprendre.</p></div></div>
-      <div className="sf-color-list"><button type="button" className={'sf-color-choice sf-color-all'+(!color?' is-active':'')} onClick={()=>setColor('')}><span>✦</span>Toutes</button>{colors.map(c=><button type="button" key={c.label} title={c.label} aria-label={'Couleur '+c.label} aria-pressed={color===c.label} className={'sf-color-choice'+(color===c.label?' is-active':'')} onClick={()=>setColor(color===c.label?'':c.label)}><i style={{background:c.hex}}/><span>{c.label}</span></button>)}</div>
-    </section>
-
-    <section className="sf-size-panel">
-      <div className="sf-filter-heading"><span>04</span><div><h3>Ta pointure avant tout.</h3><p>Nous privilégions les modèles disponibles dans ta taille.</p></div></div>
-      <div className="sf-size-grid">{sizes.map(v=><button type="button" key={v} aria-pressed={size===v} className={size===v?'is-active':''} onClick={()=>setSize(size===v?'':v)}>{v}</button>)}</div>
-      <div className="sf-size-note"><span>✓</span> Les résultats tiennent compte des disponibilités par couleur et par pointure renseignées par SWEETY.</div>
-    </section>
-
-    <div className="sf-form-submit"><button type="button" onClick={()=>setShowResults(true)}><span>Voir ma sélection</span><b>→</b></button><small>Ta sélection sera adaptée à tes préférences et à ta pointure.</small></div>
-
-    {showResults&&<section className="sf-results-view"><div className="sf-results-back"><button type="button" onClick={()=>setShowResults(false)}>← Modifier mes préférences</button><span>TA SÉLECTION PERSONNALISÉE</span></div>
-    <div className="sf-results-head"><div><span className="sf-eyebrow">LA SÉLECTION POUR TOI</span><h2>{size?'Les modèles en '+size+'.':'Tes prochaines favorites.'}</h2><p>{filtersCount ? filtersCount+' préférence(s) prise(s) en compte' : 'Une sélection à explorer, sans prise de tête.'}</p></div><span className="sf-result-count">{loading?'…':available.length.toString().padStart(2,'0')}<small>MODÈLES</small></span></div>
-
-    {loading?<div className="sf-loading"><span/><span/><span/></div>:<>
-      {available.length>0?<div className="sf-product-grid">{available.map(({product:p,score})=><article className="sf-product-card" key={p.id}>
-        <button type="button" className="sf-product-open" onClick={()=>onOpenProduct?.(p)} aria-label={'Voir '+p.name}>
-          <span className="sf-product-image">{imageOf(p)?<img src={imageOf(p)} alt={p.name} loading="lazy"/>:<i>Photo à venir</i>}<small>{size?'POINTURE '+size+' DISPONIBLE':'SÉLECTION SWEETY'}</small></span>
-          <span className="sf-product-meta"><b>{p.name}</b><small>{categoryById.get(p.category_id)||'Chaussures'}</small><strong>{money(p.price)}</strong></span>
-        </button>
-        <button type="button" className="sf-quick-add" onClick={()=>onQuickAdd?.(p)} aria-label={"Ajouter "+p.name+" au panier"} title="Ajout rapide"><span aria-hidden="true">＋</span></button>
-      </article>)}</div>:<div className="sf-empty"><span>⌕</span><h3>{size?'Aucune paire disponible en '+size+' pour ces critères.':'Aucun modèle ne correspond à ces préférences.'}</h3><p>Essaie une autre couleur ou une autre pointure. Tu peux aussi consulter les modèles sur demande.</p></div>}
-      {requests.length>0&&<div className="sf-request-area">
-        <button type="button" className="sf-request-toggle" onClick={()=>setShowRequests(v=>!v)}><span><b>Un modèle précis te plaît ?</b><small>Découvre les modèles à demander en précommande.</small></span><strong>{showRequests?'−':'+'}</strong></button>
-        {showRequests&&<div className="sf-product-grid sf-request-grid">{requests.map(({product:p})=><article className="sf-product-card sf-request-card" key={p.id}>
-          <button type="button" className="sf-product-open" onClick={()=>onOpenProduct?.(p)}><span className="sf-product-image">{imageOf(p)?<img src={imageOf(p)} alt={p.name} loading="lazy"/>:<i>Photo à venir</i>}<small>NON DISPONIBLE EN {chosenSize.toUpperCase()}</small></span><span className="sf-product-meta"><b>{p.name}</b><small>{categoryById.get(p.category_id)||'Chaussures'}</small><strong>{money(p.price)}</strong></span></button>
-          <button type="button" className="sf-preorder" onClick={()=>onPreorder?.(p,size,color)}>Demander une précommande <span>↗</span></button>
-        </article>)}</div>}
-      </div>}
-    </>}
-    <div className="sf-footer-note"><span>✦</span><p>Une pointure indisponible ? Nous pouvons étudier une demande de précommande. La confirmation se fait avec l'équipe SWEETY.</p></div>
+    {!showResults ? <form className="sf-form-card" onSubmit={e=>{e.preventDefault();setShowRequests(false);setShowResults(true)}}>
+      <div className="sf-form-heading"><span className="sf-eyebrow">SWEETY · CONSEIL PERSONNALISÉ</span><h1>Trouvons ta prochaine paire.</h1><p>Quelques choix suffisent pour découvrir les modèles qui correspondent à ton style et à ta pointure.</p></div>
+      <section className="sf-filter-block">
+        <div className="sf-filter-heading"><span>01</span><div><h3>Quel est ton style ?</h3><p>Choisis l'univers qui te ressemble.</p></div></div>
+        <div className="sf-style-grid">{STYLES.map(item=><button type="button" key={item.id} className={'sf-style-card'+(style===item.id?' is-active':'')} aria-pressed={style===item.id} onClick={()=>setStyle(style===item.id?'':item.id)}><span className="sf-style-icon">{item.icon}</span><b>{item.label}</b><i>{style===item.id?'Sélectionné':'Choisir'}</i></button>)}</div>
+      </section>
+      <section className="sf-filter-block">
+        <div className="sf-filter-heading"><span>02</span><div><h3>Pour quelle occasion ?</h3><p>On adapte les propositions à ton quotidien.</p></div></div>
+        <div className="sf-occasion-list">{OCCASIONS.map(item=><button type="button" key={item.id} className={'sf-pill'+(occasion===item.id?' is-active':'')} aria-pressed={occasion===item.id} onClick={()=>setOccasion(occasion===item.id?'':item.id)}>{item.label}<span>{occasion===item.id?'✓':'＋'}</span></button>)}</div>
+      </section>
+      <section className="sf-filter-block">
+        <div className="sf-filter-heading"><span>03</span><div><h3>Une couleur en tête ?</h3><p>Tu peux choisir une couleur ou toutes les découvrir.</p></div></div>
+        <div className="sf-color-list"><button type="button" className={'sf-color-choice sf-color-all'+(!color?' is-active':'')} aria-pressed={!color} onClick={()=>setColor('')}><span>✦</span>Toutes</button>{colors.map(c=><button type="button" key={c.label} title={c.label} aria-label={'Couleur '+c.label} aria-pressed={color===c.label} className={'sf-color-choice'+(color===c.label?' is-active':'')} onClick={()=>setColor(color===c.label?'':c.label)}><i style={{background:c.hex}}/><span>{c.label}</span></button>)}</div>
+      </section>
+      <section className="sf-size-panel">
+        <div className="sf-filter-heading"><span>04</span><div><h3>Quelle est ta pointure ?</h3><p>Nous vérifions les disponibilités selon la couleur et la taille.</p></div></div>
+        <div className="sf-size-grid">{sizes.map(v=><button type="button" key={v} aria-pressed={size===v} className={size===v?'is-active':''} onClick={()=>setSize(size===v?'':v)}>{v}</button>)}</div>
+        <div className="sf-size-note"><span>✓</span> Les disponibilités affichées tiennent compte des variantes renseignées par SWEETY.</div>
+      </section>
+      <div className="sf-form-actions"><button type="button" className="sf-reset" onClick={reset}>Réinitialiser</button><button type="submit" className="sf-form-submit">Découvrir ma sélection <b>→</b></button></div>
+    </form> : <section className="sf-results-view">
+      <div className="sf-results-back"><button type="button" onClick={()=>setShowResults(false)}>← Modifier mes préférences</button><span>TA SÉLECTION SWEETY</span></div>
+      <div className="sf-results-head"><div><span className="sf-eyebrow">LA SÉLECTION POUR TOI</span><h2>{size?'Les modèles en '+size+'.':'Tes prochaines favorites.'}</h2><p>{filtersCount ? filtersCount+' préférence(s) prise(s) en compte' : 'Une sélection à explorer.'}</p></div><span className="sf-result-count">{loading?'…':available.length.toString().padStart(2,'0')}<small>MODÈLES</small></span></div>
+      {loading?<div className="sf-loading"><span/><span/><span/></div>:<>
+        {available.length>0?<div className="sf-product-grid">{available.map(({product:p})=><article className="sf-product-card" key={p.id}>
+          <div className="sf-product-open"><span className="sf-product-image">{imageOf(p)?<img src={imageOf(p)} alt={p.name} loading="lazy"/>:<i>Photo à venir</i>}<small>{size?'POINTURE '+size+' DISPONIBLE':'SÉLECTION SWEETY'}</small></span><span className="sf-product-meta"><b>{p.name}</b><small>{categoryById.get(p.category_id)||'Chaussures'}</small><strong>{money(p.price)}</strong></span></div>
+          <button type="button" className="sf-view-product" onClick={()=>onOpenProduct?.(p)}>Voir la fiche produit complète <span>↗</span></button>
+          <button type="button" className="sf-quick-add" onClick={()=>onQuickAdd?.(p)} aria-label={"Ajouter "+p.name+" au panier"} title="Ajout rapide"><span aria-hidden="true">＋</span></button>
+        </article>)}</div>:<div className="sf-empty"><span>⌕</span><h3>{size?'Aucune paire disponible en '+size+' pour ces critères.':'Aucun modèle ne correspond à ces préférences.'}</h3><p>Modifie tes choix ou consulte les modèles disponibles sur demande.</p></div>}
+        {requests.length>0&&<div className="sf-request-area">
+          <button type="button" className="sf-request-toggle" onClick={()=>setShowRequests(v=>!v)}><span><b>Un modèle précis te plaît ?</b><small>Découvre les modèles à demander en précommande.</small></span><strong>{showRequests?'−':'+'}</strong></button>
+          {showRequests&&<div className="sf-product-grid sf-request-grid">{requests.map(({product:p})=><article className="sf-product-card sf-request-card" key={p.id}>
+            <div className="sf-product-open"><span className="sf-product-image">{imageOf(p)?<img src={imageOf(p)} alt={p.name} loading="lazy"/>:<i>Photo à venir</i>}<small>NON DISPONIBLE EN {chosenSize.toUpperCase()}</small></span><span className="sf-product-meta"><b>{p.name}</b><small>{categoryById.get(p.category_id)||'Chaussures'}</small><strong>{money(p.price)}</strong></span></div>
+            <button type="button" className="sf-view-product" onClick={()=>onOpenProduct?.(p)}>Voir la fiche produit complète <span>↗</span></button>
+            <button type="button" className="sf-preorder" onClick={()=>onPreorder?.(p,size,color)}>Demander une précommande <span>↗</span></button>
+          </article>)}</div>}
+        </div>}
+      </>}
     </section>}
   </section>;
 }

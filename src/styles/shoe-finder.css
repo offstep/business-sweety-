@@ -113,3 +113,26 @@
 .sf-results-back{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 2px 18px}
 .sf-results-back button{padding:9px 12px;border:1px solid var(--sb-line);border-radius:99px;background:var(--sb-card);color:var(--sb-ink);font-size:10px;font-weight:800}
 .sf-results-back span{color:#6387e5;font:700 8px "DM Mono",monospace;letter-spacing:.1em;text-align:right}
+
+
+/* Formulaire finder : page dédiée, sobre et sans éléments éditoriaux superflus */
+.sf-form-card{margin:14px 0 26px;padding:20px 16px 18px;border:1px solid var(--sb-line);border-radius:24px;background:var(--sb-card);box-shadow:0 16px 40px -30px #17264d66}
+.sf-form-heading{padding:4px 2px 18px}
+.sf-form-heading h1{margin:9px 0 8px;font-size:clamp(26px,7vw,36px);line-height:1.04;letter-spacing:-.055em;color:var(--sb-ink)}
+.sf-form-heading p{max-width:420px;margin:0;color:var(--sb-soft);font-size:12px;line-height:1.55}
+.sf-form-card .sf-filter-block{padding:17px 0}
+.sf-form-actions{display:flex;align-items:center;gap:10px;margin-top:18px}
+.sf-form-actions .sf-reset{min-height:50px;padding:0 14px}
+.sf-form-actions .sf-form-submit{display:flex;flex:1;align-items:center;justify-content:space-between;gap:12px;min-height:50px;margin:0;padding:0 16px;border:0;border-radius:14px;background:#14254d;color:#fff;font-size:12px;font-weight:800}
+.sf-form-actions .sf-form-submit b{font-size:20px}
+.sf-product-open{display:block;width:100%;padding:8px;border:0;background:none;color:var(--sb-ink);text-align:left}
+.sf-product-image{position:relative;display:flex;justify-content:center;align-items:center;overflow:visible;aspect-ratio:auto;min-height:0;border-radius:13px;background:#fff}
+.sf-product-image img{display:block;width:auto;height:auto;max-width:none;max-height:none;padding:0;object-fit:initial;object-position:initial}
+.sf-product-image small{position:static;align-self:flex-start;margin:6px 0 0;padding:0;background:none;color:var(--sb-soft);font:700 7px "DM Mono",monospace}
+.sf-product-meta{padding:9px 2px 2px}
+.sf-product-card{overflow:visible}
+.sf-product-card .sf-view-product{margin-top:7px}
+
+.sf-product-card .sf-view-product{padding-right:48px}
+
+.sf-product-image{flex-direction:column}
