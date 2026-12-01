@@ -69,7 +69,8 @@ export default function SockTemplateManager() {
 
   async function addOption(t, e) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const name = String(fd.get('name') || '').trim();
     const values = parse(String(fd.get('values') || ''));
     if (!name || !values.length) throw new Error('Indique le nom et les valeurs.');
@@ -79,7 +80,7 @@ export default function SockTemplateManager() {
       });
       if (e) throw e;
     });
-    e.currentTarget.reset();
+    form.reset();
   }
 
   return <section className="sock-template-manager">
