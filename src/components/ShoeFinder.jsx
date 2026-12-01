@@ -152,6 +152,6 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
       </div>}
     </>}
     <div className="sf-footer-note"><span>✦</span><p>Une pointure indisponible ? Nous pouvons étudier une demande de précommande. La confirmation se fait avec l'équipe SWEETY.</p></div>
-    </section>
+    </section>}
   </section>;
 }
