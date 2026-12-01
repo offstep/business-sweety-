@@ -3,6 +3,7 @@ import Img from '../Img.jsx';
 import { sb } from '../../lib/supabase.js';
 import { fcfa } from '../../lib/helpers.js';
 import { uploadImage } from '../../lib/storage.js';
+import SockTemplateManager from './SockTemplateManager.jsx';
 
 const text = (fd, k) => String(fd.get(k) || '').trim();
 
@@ -152,6 +153,8 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
         <label>Photo de cette couleur<input name="color_image" type="file" accept="image/*" required /></label>
         <button className="btn" type="submit">Ajouter cette couleur</button>
       </form>
+
+      <SockTemplateManager />
 
       <h2>Suppléments</h2>
       <p className="muted">Accessoires proposés avec ce produit : leur prix s'ajoute au total.</p>
