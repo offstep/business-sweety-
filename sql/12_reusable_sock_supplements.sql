@@ -36,7 +36,7 @@ grant select on public.supplement_templates,public.supplement_template_option_ty
 grant insert,update,delete on public.supplement_templates,public.supplement_template_option_types to authenticated;
 
 create or replace function public.sync_supplement_template_to_products()
-returns trigger language plpgsql security definer set search_path=public as $$
+returns trigger language plpgsql security invoker set search_path=public as $$
 declare p record;
 begin
   if tg_op='DELETE' then
@@ -59,7 +59,7 @@ create trigger sync_supplement_template_to_products after insert or update or de
 for each row execute function public.sync_supplement_template_to_products();
 
 create or replace function public.sync_supplement_template_option_to_products()
-returns trigger language plpgsql security definer set search_path=public as $$
+returns trigger language plpgsql security invoker set search_path=public as $$
 declare s record;
 begin
   if tg_op='DELETE' then
@@ -78,7 +78,7 @@ create trigger sync_supplement_template_option_to_products after insert or updat
 for each row execute function public.sync_supplement_template_option_to_products();
 
 create or replace function public.copy_supplement_templates_to_new_product()
-returns trigger language plpgsql security definer set search_path=public as $$
+returns trigger language plpgsql security invoker set search_path=public as $$
 declare t record; s_id uuid; o record;
 begin
   for t in select * from public.supplement_templates where is_active loop
