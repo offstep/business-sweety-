@@ -20,69 +20,40 @@ import Settings from './pages/admin/Settings.jsx';
 import Admins from './pages/admin/Admins.jsx';
 import { configured, sb } from './lib/supabase.js';
 
-// Après un retour de Google, on ramène la personne sur la page qu'elle avait demandée.
-function AfterLogin() {
-  const navigate = useNavigate();
-  useEffect(() => {
-    const { data: sub } = sb.auth.onAuthStateChange((event) => {
-      if (event !== 'SIGNED_IN') return;
-      let to = '';
-      try { to = sessionStorage.getItem('sb_after_login') || ''; sessionStorage.removeItem('sb_after_login'); } catch { /* indisponible */ }
-      if (to) navigate(to, { replace: true });
+function SessionBridge(){
+  const navigate=useNavigate();
+  useEffect(()=>{
+    const {data}=sb.auth.onAuthStateChange((event)=>{
+      if(event!=='SIGNED_IN') return;
+      try{const target=sessionStorage.getItem('sw_after_login');if(target){sessionStorage.removeItem('sw_after_login');navigate(target,{replace:true});}}catch{}
     });
-    return () => sub.subscription.unsubscribe();
-  }, [navigate]);
+    return()=>data.subscription.unsubscribe();
+  },[navigate]);
   return null;
 }
-
-function ScrollTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+function ScrollManager(){
+  const {pathname}=useLocation();
+  useEffect(()=>window.scrollTo({top:0,behavior:'instant'}),[pathname]);
   return null;
 }
-
-export default function App() {
-  if (!configured) {
-    return (
-      <main className="shop">
-        <p className="empty">
-          Configuration manquante : définis VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY
-          (fichier .env en local, variables du dépôt GitHub en production).
-        </p>
-      </main>
-    );
-  }
-  return (
-    <HashRouter>
-      <ShopProvider>
-        <CartProvider>
-         <FavProvider>
-          <ScrollTop />
-          <AfterLogin />
-          <Routes>
-            <Route element={<ShopLayout />}>
-              <Route index element={<Home />} />
-              <Route path="catalogue" element={<Catalogue />} />
-              <Route path="categories/:slug" element={<Catalogue />} />
-              <Route path="produits/:slug" element={<Product />} />
-              <Route path="panier" element={<Cart />} />
-              <Route path="compte" element={<Account />} />
-              <Route path="notifications" element={<Notifications />} />
-              <Route path="favoris" element={<Favorites />} />
-              <Route path="*" element={<NotFound />} />
-            </Route>
-            <Route path="admin" element={<AdminLayout />}>
-              <Route index element={<ProductsList />} />
-              <Route path="categories" element={<Categories />} />
-              <Route path="reglages" element={<Settings />} />
-              <Route path="administrateurs" element={<Admins />} />
-              <Route path="produits/nouveau" element={<ProductEdit />} />
-              <Route path="produits/:id" element={<ProductEdit />} />
-            </Route>
-          </Routes>
-         </FavProvider>
-        </CartProvider>
-      </ShopProvider>
-    </HashRouter>
-  );
+function OfflineShowcase(){
+  return <div className="offline-app"><div className="offline-noise"/>
+    <header className="offline-nav"><span className="wordmark">SWEETY<span>®</span></span><span className="status">STORE SYSTEM / PREVIEW</span></header>
+    <main className="offline-main"><div className="offline-copy"><span className="eyebrow">SNEAKERS / 2026</span>
+      <h1>BUILT<br/><em>TO MOVE.</em></h1>
+      <p>La nouvelle interface SWEETY est prête. Connecte le bon projet Supabase pour activer catalogue, panier, comptes et administration.</p>
+      <a href="https://github.com/offstep/business-sweety-" className="offline-btn">Ouvrir le projet ↗</a>
+    </div><div className="offline-art" aria-hidden="true"><div className="art-ring ring-a"/><div className="art-ring ring-b"/><div className="art-shoe">S</div><div className="art-label">SWEETY<br/>STUDIO 01</div></div></main>
+    <footer className="offline-footer"><span>GRAPHITE / AQUA / WHITE</span><span>NEW SYSTEM</span></footer>
+  </div>;
+}
+function StoreRoutes(){
+ return <Routes>
+  <Route element={<ShopLayout/>}><Route index element={<Home/>}/><Route path="catalogue" element={<Catalogue/>}/><Route path="categories/:slug" element={<Catalogue/>}/><Route path="produits/:slug" element={<Product/>}/><Route path="panier" element={<Cart/>}/><Route path="compte" element={<Account/>}/><Route path="notifications" element={<Notifications/>}/><Route path="favoris" element={<Favorites/>}/><Route path="*" element={<NotFound/>}/></Route>
+  <Route path="admin" element={<AdminLayout/>}><Route index element={<ProductsList/>}/><Route path="categories" element={<Categories/>}/><Route path="reglages" element={<Settings/>}/><Route path="administrateurs" element={<Admins/>}/><Route path="produits/nouveau" element={<ProductEdit/>}/><Route path="produits/:id" element={<ProductEdit/>}/></Route>
+ </Routes>;
+}
+export default function App(){
+ if(!configured) return <OfflineShowcase/>;
+ return <HashRouter><ShopProvider><CartProvider><FavProvider><ScrollManager/><SessionBridge/><StoreRoutes/></FavProvider></CartProvider></ShopProvider></HashRouter>;
 }
