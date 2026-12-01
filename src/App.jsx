@@ -18,8 +18,8 @@ import ProductEdit from './pages/admin/ProductEdit.jsx';
 import Categories from './pages/admin/Categories.jsx';
 import Settings from './pages/admin/Settings.jsx';
 import Admins from './pages/admin/Admins.jsx';
-import Sales from './pages/admin/Sales.jsx';
-import Content from './pages/admin/Content.jsx';
+import { Orders as Sales } from './pages/admin/Sales.jsx';
+import { Home as Content } from './pages/admin/Content.jsx';
 import { configured, sb } from './lib/supabase.js';
 
 function SessionBridge() {
