@@ -4,6 +4,7 @@
 .sf-hero:before{content:"";position:absolute;z-index:-1;right:-74px;top:64px;width:270px;height:270px;border:1px solid #8db3ff55;border-radius:50%;box-shadow:0 0 0 25px #8db3ff0c,0 0 0 52px #8db3ff08}
 .sf-hero-top,.sf-hero-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;font:700 9px "DM Mono",monospace;letter-spacing:.13em;color:#a9c2ff}
 .sf-step{color:#ffffff80}
+.sf-kicker{font:700 9px "DM Mono",monospace;letter-spacing:.13em;color:#a9c2ff}
 .sf-hero-copy{position:relative;z-index:2;max-width:420px;padding:26px 0}
 .sf-overline,.sf-eyebrow{font:700 9px "DM Mono",monospace;letter-spacing:.16em;color:#6387e5}
 .sf-overline{color:#9ab9ff}
@@ -16,7 +17,7 @@
 .sf-hero-foot{font-size:8px;color:#ffffff70}
 .sf-intro-row{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:0 3px 18px}
 .sf-intro-row h2,.sf-results-head h2{font-size:25px;line-height:1.05;letter-spacing:-.05em;margin:6px 0 0}
-.sf-reset{border:1px solid var(--sb-line);border-radius:99px;padding:8px 12px;background:var(--sb-card);color:var(--sb-soft);font:700 10px inherit}
+.sf-reset{border:1px solid var(--sb-line);border-radius:99px;padding:8px 12px;background:var(--sb-card);color:var(--sb-soft);font:700 10px system-ui,sans-serif}
 .sf-filter-block{padding:18px 0 20px;border-top:1px solid var(--sb-line)}
 .sf-filter-heading{display:flex;align-items:flex-start;gap:12px;margin:0 2px 14px}
 .sf-filter-heading>span{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#e8efff;color:#315fce;font:700 10px "DM Mono",monospace}
