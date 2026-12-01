@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { sb } from '../../lib/supabase.js';
+import { uploadImage } from '../../lib/storage.js';
 
 const csv = (values) => (values || []).join(', ');
 const parse = (value) => value.split(',').map((x) => x.trim()).filter(Boolean);
@@ -11,7 +12,7 @@ export default function SockTemplateManager() {
 
   async function load() {
     const { data, error: e } = await sb.from('supplement_templates')
-      .select('id,name,description,price,is_active,supplement_template_option_types(id,name,values,position)')
+      .select('id,name,description,price,is_active,supplement_template_option_types(id,name,values,value_images,position)')
       .order('created_at');
     if (e) throw e;
     setTemplates(data || []);
@@ -58,11 +59,21 @@ export default function SockTemplateManager() {
 
   async function saveOptions(t, option, e) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const values = parse(String(fd.get('values') || ''));
     if (!values.length) { setError('Ajoute au moins une valeur.'); return; }
     await run(async () => {
-      const { error: e } = await sb.from('supplement_template_option_types').update({ values }).eq('id', option.id);
+      const value_images = { ...(option.value_images || {}) };
+      for (let i = 0; i < values.length; i++) {
+        const file = fd.get('image_' + i);
+        if (file && file.size) {
+          value_images[values[i]] = await uploadImage(file, 'supplements/colors');
+        }
+      }
+      Object.keys(value_images).forEach((key) => { if (!values.includes(key)) delete value_images[key]; });
+      const { error: e } = await sb.from('supplement_template_option_types')
+        .update({ values, value_images }).eq('id', option.id);
       if (e) throw e;
     });
   }
@@ -76,7 +87,7 @@ export default function SockTemplateManager() {
     if (!name || !values.length) { setError('Indique le nom et les valeurs.'); return; }
     await run(async () => {
       const { error: e } = await sb.from('supplement_template_option_types').insert({
-        template_id: t.id, name, values, position: (t.supplement_template_option_types || []).length,
+        template_id: t.id, name, values, value_images: {}, position: (t.supplement_template_option_types || []).length,
       });
       if (e) throw e;
     });
@@ -85,7 +96,7 @@ export default function SockTemplateManager() {
 
   return <section className="sock-template-manager">
     <h2>Modèles réutilisables de chaussettes</h2>
-    <p className="muted">Ces modèles sont proposés automatiquement avec toutes les chaussures, y compris les nouveaux produits. Les changements de prix, couleurs et marques sont répercutés partout.</p>
+    <p className="muted">Les prix, couleurs, marques et photos sont partagés automatiquement entre les chaussures et les nouveaux produits.</p>
     {error && <p className="msg msg--err">{error}</p>}
     {templates.map((t) => <article className="float-card block" key={t.id}>
       <form className="form-col" onSubmit={(e) => saveTemplate(t, e)}>
@@ -97,12 +108,17 @@ export default function SockTemplateManager() {
         <label className="check"><input name="is_active" type="checkbox" defaultChecked={t.is_active} /> Proposer dans la boutique</label>
         <button className="btn btn--ghost" disabled={busy}>Enregistrer le modèle</button>
       </form>
-      <h3>Choix du client</h3>
-      {(t.supplement_template_option_types || []).slice().sort((a,b)=>a.position-b.position).map((o) => <form className="form-inline" key={o.id} onSubmit={(e) => saveOptions(t,o,e)}>
-        <label style={{minWidth:100}}>{o.name}</label>
-        <input name="values" defaultValue={csv(o.values)} required />
-        <button className="btn btn--ghost" disabled={busy}>Enregistrer</button>
-        <button className="link-danger" type="button" disabled={busy} onClick={() => run(async () => { const { error } = await sb.from('supplement_template_option_types').delete().eq('id',o.id); if(error)throw error; })}>Supprimer</button>
+      <h3>Choix du client et photos par valeur</h3>
+      {(t.supplement_template_option_types || []).slice().sort((a,b)=>a.position-b.position).map((o) => <form className="sock-option-editor" key={o.id} onSubmit={(e) => saveOptions(t,o,e)}>
+        <label>{o.name}<input name="values" defaultValue={csv(o.values)} required /></label>
+        <p className="muted">Sépare les valeurs par des virgules. Ajoute une photo pour chaque couleur ci-dessous.</p>
+        <div className="sock-option-images">{(o.values || []).map((v,i) => <label key={v}>
+          <span>{v}</span>
+          {o.value_images?.[v] && <img src={o.value_images[v]} alt={'Chaussettes '+v} />}
+          <input type="file" name={'image_'+i} accept="image/*" />
+        </label>)}</div>
+        <button className="btn btn--ghost" disabled={busy}>Enregistrer valeurs et photos</button>
+        <button className="link-danger" type="button" disabled={busy} onClick={() => run(async () => { const { error } = await sb.from('supplement_template_option_types').delete().eq('id',o.id); if(error)throw error; })}>Supprimer cette option</button>
       </form>)}
       <form className="form-inline" onSubmit={(e) => addOption(t,e)}>
         <input name="name" placeholder="Nouvelle option (ex. Marque)" required />

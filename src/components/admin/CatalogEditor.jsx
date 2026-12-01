@@ -145,8 +145,8 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
         <button className="btn" type="submit">Créer</button>
       </form>
 
-      <h2>Couleurs des chaussures</h2>
-      <p className="muted">Ajoute chaque couleur avec sa photo. La boutique affichera ces photos comme choix visuels pour le client.</p>
+      <h2>Variantes de couleur des chaussures (avec photos)</h2>
+      <p className="muted">Cette section permet d'ajouter chaque couleur de chaussure avec sa propre photo. Les photos deviennent les vignettes de sélection visibles par les clients.</p>
       <form className="float-card form-col block" onSubmit={addColor}>
         <label>Nom de la couleur<input name="color_label" placeholder="Ex. Noir / Blanc" required /></label>
         <label>Teinte (facultatif)<input name="color_hex" type="color" defaultValue="#222222" /></label>
