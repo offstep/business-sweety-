@@ -35,6 +35,7 @@ function StoreRoutes() {
   return <Routes>
     <Route path="/" element={<SweetyBusiness initialTab="home"/>}/>
     <Route path="catalogue" element={<SweetyBusiness initialTab="cat"/>}/>
+    <Route path="finder" element={<SweetyBusiness initialTab="photos"/>}/>
     <Route path="categories/:slug" element={<SweetyBusiness initialTab="cat"/>}/>
     <Route path="produits/:slug" element={<SweetyBusiness initialTab="cat"/>}/>
     <Route path="panier" element={<SweetyBusiness initialTab="cat"/>}/>
