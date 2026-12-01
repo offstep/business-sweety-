@@ -92,3 +92,6 @@
 @media(prefers-color-scheme:dark){.sf-style-card,.sf-pill,.sf-product-card,.sf-request-toggle{background:#151c33;color:#eef1f8}.sf-style-card.is-active{background:#1b2d55}.sf-size-panel{background:#111a31;border-color:#29395e;color:#eef1f8}.sf-size-grid button{background:#151c33;color:#e5ebfa;border-color:#35415f}.sf-size-grid button.is-active{background:#315fce}.sf-color-choice i{border-color:#151c33}.sf-footer-note{background:#172443;color:#c3d0ec}.sf-view-product{background:#182746;color:#a9c4ff}.sf-product-image{background:#fff}}
 
 .sb-preorder-inline{display:block;width:100%;min-height:42px;margin:12px 0 7px;padding:0 14px;border:0;border-radius:13px;background:#101a38;color:#fff;font:800 12px system-ui,sans-serif;box-shadow:0 8px 18px #101a3822}
+
+/* Images Finder : taille naturelle, aucun zoom ni recadrage */
+.sf-product-image img{width:auto;height:auto;max-width:100%;max-height:100%;padding:0;object-fit:contain;object-position:center;transform:none;filter:none;animation:none}
