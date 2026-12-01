@@ -41,6 +41,41 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
     })).error);
   });
 
+  const toggleAvailability = (value) => async (e) => {
+    const is_available = e.target.checked;
+    setErr('');
+    try {
+      check((await sb.from('option_values').update({ is_available }).eq('id', value.id)).error);
+      onChange();
+    } catch (x) { fail(x); }
+  };
+
+  const addColor = submit(async (fd) => {
+    const label = text(fd, 'color_label');
+    const color_hex = text(fd, 'color_hex');
+    const file = fd.get('color_image');
+    if (!label) throw new Error('Le nom de la couleur est obligatoire.');
+    if (!file || !file.size) throw new Error('Ajoute une photo pour cette couleur.');
+    const url = await uploadImage(file, `products/${productId}/colors`);
+    const { count } = await sb.from('product_images').select('*', { count: 'exact', head: true }).eq('product_id', productId);
+    const image = await sb.from('product_images').insert({ product_id: productId, url, alt: label, position: count ?? 0 }).select('id').single();
+    check(image.error);
+    const { data: types, error: typesError } = await sb.from('option_types').select('id,name').eq('product_id', productId);
+    check(typesError);
+    let type = (types || []).find((t) => t.name.toLowerCase().includes('couleur'));
+    if (!type) {
+      const created = await sb.from('option_types').insert({ product_id: productId, name: 'Couleur', kind: 'color', position: 1 }).select('id').single();
+      check(created.error);
+      type = created.data;
+    } else {
+      check((await sb.from('option_types').update({ kind: 'color' }).eq('id', type.id)).error);
+    }
+    check((await sb.from('option_values').insert({
+      option_type_id: type.id, label, color_hex: /^#[0-9a-f]{6}$/i.test(color_hex) ? color_hex : null,
+      image_id: image.data.id, is_available: true,
+    })).error);
+  });
+
   // ---------- Suppléments ----------
   const addSupplement = submit(async (fd) => {
     const name = text(fd, 'name');
@@ -81,6 +116,7 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
                   {v.color_hex && <i className="dot" style={{ background: v.color_hex }} />}
                   {im && <span className="mini"><Img src={im.url} ratio="img-frame--square" alt={v.label} /></span>}
                   {v.label}
+                  {t.name.toLowerCase().includes('pointure') && <label className="check" style={{display:'inline-flex',gap:6,marginLeft:8,fontSize:12}}><input type="checkbox" checked={v.is_available !== false} onChange={toggleAvailability(v)} /> Proposée</label>}
                   <button className="link-danger" onClick={remove('option_values', v.id)} aria-label={`Retirer ${v.label}`}>×</button>
                 </li>
               );
@@ -106,6 +142,15 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
           <option value="color">Couleurs</option><option value="button">Boutons</option><option value="select">Menu déroulant</option>
         </select>
         <button className="btn" type="submit">Créer</button>
+      </form>
+
+      <h2>Couleurs des chaussures</h2>
+      <p className="muted">Ajoute chaque couleur avec sa photo. La boutique affichera ces photos comme choix visuels pour le client.</p>
+      <form className="float-card form-col block" onSubmit={addColor}>
+        <label>Nom de la couleur<input name="color_label" placeholder="Ex. Noir / Blanc" required /></label>
+        <label>Teinte (facultatif)<input name="color_hex" type="color" defaultValue="#222222" /></label>
+        <label>Photo de cette couleur<input name="color_image" type="file" accept="image/*" required /></label>
+        <button className="btn" type="submit">Ajouter cette couleur</button>
       </form>
 
       <h2>Suppléments</h2>
