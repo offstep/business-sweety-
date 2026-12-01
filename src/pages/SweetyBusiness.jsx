@@ -134,7 +134,7 @@ export default function SweetyBusiness({ initialTab }) {
     if(!customer.name||customer.name.length<2||!customer.city){setMessage('Vérifie ton nom et ta ville.');return}
     if(fulfillment==='delivery'&&!customer.district){setMessage('Indique ton quartier pour la livraison.');return}
     if(!zoneId){setMessage(fulfillment==='pickup'?'Le retrait sur place doit être configuré dans les réglages.':'Choisis une zone de livraison.');return}
-    setBusy(true);setMessage('');
+    setBusy(true);setMessage('');setOrderWhatsappUrl('');
     const payload={customer,zone_id:zoneId,code:'',items:cartItems.map(x=>({product_id:x.product.id,qty:x.qty,options:x.options||{},supplements:(x.supplements||[]).map(s=>({id:s.id,options:s.options||{}}))}))};
     try{
       const {data,error}=await sb.rpc('create_order',{p:payload});
