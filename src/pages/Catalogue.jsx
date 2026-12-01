@@ -13,22 +13,28 @@ export default function Catalogue() {
   const [sp, setSp] = useSearchParams();
   const term = (sp.get('q') || '').replace(/[%_,()]/g, ' ').trim().slice(0, 60);
   const catSlug = params.slug || sp.get('cat') || '';
+  const sort = sp.get('sort') || 'recent';
 
   const { data, error, loading } = useAsync(async () => {
     const cats = await must(sb.from('categories').select('id, name, slug').eq('is_active', true).order('position').order('name'));
     const cat = catSlug ? cats.find((c) => c.slug === catSlug) ?? null : null;
     if (catSlug && !cat) return { cats, cat: null, products: [] };
-    let q = sb.from('products').select(CARD_COLS).eq('is_active', true).order('created_at', { ascending: false }).limit(60);
+    let q = sb.from('products').select(CARD_COLS).eq('is_active', true).limit(60);
+    if (sort === 'price_asc') q = q.order('price', { ascending: true });
+    else if (sort === 'price_desc') q = q.order('price', { ascending: false });
+    else if (sort === 'name_asc') q = q.order('name', { ascending: true });
+    else q = q.order('created_at', { ascending: false });
     if (cat) q = q.eq('category_id', cat.id);
     if (term) q = q.ilike('name', `%${term}%`);
     return { cats, cat, products: await must(q) };
-  }, [catSlug, term]);
+  }, [catSlug, term, sort]);
 
   const onSubmit = (e) => {
     e.preventDefault();
     const v = String(new FormData(e.currentTarget).get('q') || '').trim();
     const next = new URLSearchParams();
     if (v) next.set('q', v);
+    if (sort !== 'recent') next.set('sort', sort);
     setSp(next);
   };
 
@@ -48,6 +54,19 @@ export default function Catalogue() {
           {data.cats.map((c) => <Link key={c.id} className="chip-link" to={`/categories/${encodeURIComponent(c.slug)}`}>{c.name}</Link>)}
         </div>
       )}
+      <div className="field" style={{ maxWidth: 320, margin: '16px 0' }}>
+        <label htmlFor="catalogue-sort">Trier les produits</label>
+        <select id="catalogue-sort" value={sort} onChange={(e) => {
+          const next = new URLSearchParams(sp);
+          if (e.target.value === 'recent') next.delete('sort'); else next.set('sort', e.target.value);
+          setSp(next);
+        }}>
+          <option value="recent">Les plus récents</option>
+          <option value="price_asc">Prix : croissant</option>
+          <option value="price_desc">Prix : décroissant</option>
+          <option value="name_asc">Nom : A à Z</option>
+        </select>
+      </div>
       <div className="pgrid">{data.products.map((p) => <ProductCard key={p.id} p={p} s={s} />)}</div>
       {!data.products.length && (
         <p className="empty">

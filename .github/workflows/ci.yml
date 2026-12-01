@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - redesign/launch-ready
+      - phase-2/storefront-core\n      - phase-2/sweety-biz-html
 permissions:
   contents: read
 jobs:

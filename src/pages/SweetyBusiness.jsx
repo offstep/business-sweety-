@@ -1,0 +1,135 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { sb } from '../lib/supabase.js';
+
+const money = (n) => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
+const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; } };
+const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+const imageOf = (p) => (p.product_images || []).slice().sort((a,b)=>(a.position||0)-(b.position||0))[0]?.url || '';
+
+const TABS = [
+  ['home','Accueil','⌂'], ['cat','Catalogue','▦'], ['photos','Photos','▧'],
+  ['orders','Commandes','▤'], ['acc','Compte','◉']
+];
+
+export default function SweetyBusiness({ initialTab }) {
+  const location = useLocation();
+  const [tab,setTab] = useState(initialTab || (location.pathname.includes('catalogue') ? 'cat' : 'home'));
+  const [products,setProducts] = useState([]);
+  const [categories,setCategories] = useState([]);
+  const [ads,setAds] = useState([]);
+  const [notifications,setNotifications] = useState([]);
+  const [settings,setSettings] = useState({shop_name:'Sweety Business',whatsapp_number:''});
+  const [loading,setLoading] = useState(true);
+  const [error,setError] = useState('');
+  const [cart,setCart] = useState(()=>read('sweety_biz_cart',{}));
+  const [orders,setOrders] = useState(()=>read('sweety_biz_orders',[]));
+  const [account,setAccount] = useState(()=>read('sweety_biz_account',{name:'',phone:'',city:''}));
+  const [search,setSearch] = useState('');
+  const [filter,setFilter] = useState('Tout');
+  const [selected,setSelected] = useState(null);
+  const [qty,setQty] = useState(6);
+  const [sheet,setSheet] = useState('');
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState('');
+  const [form,setForm] = useState(()=>read('sweety_biz_account',{name:'',phone:'',city:''}));
+  const [zoneId,setZoneId] = useState('');
+  const [zones,setZones] = useState([]);
+  const [countdown,setCountdown] = useState([0,0,0,0]);
+
+  useEffect(()=>{
+    let alive=true;
+    (async()=>{
+      setLoading(true);
+      const [pr,ca,ad,no,st,zo] = await Promise.all([
+        sb.from('products').select('id,name,slug,description,price,category_id,created_at,product_images(url,position)').eq('is_active',true).order('created_at',{ascending:false}),
+        sb.from('categories').select('id,name,slug,image_url').eq('is_active',true).order('position').order('name'),
+        sb.from('ads').select('id,business_name,title,description,image_url,cta_label,link_url,format,placement,starts_at,ends_at').eq('is_active',true),
+        sb.from('notifications').select('id,title,body,link_url,kind,created_at').eq('is_active',true).order('created_at',{ascending:false}).limit(20),
+        sb.from('settings').select('shop_name,whatsapp_number').eq('id',1).maybeSingle(),
+        sb.from('delivery_zones').select('id,name,fee').eq('is_active',true).order('name')
+      ]);
+      if(!alive)return;
+      if(pr.error) setError(pr.error.message);
+      setProducts(pr.data||[]); setCategories(ca.data||[]);
+      const now=Date.now();
+      setAds((ad.data||[]).filter(x=>(!x.starts_at||new Date(x.starts_at).getTime()<=now)&&(!x.ends_at||new Date(x.ends_at).getTime()>=now)));
+      setNotifications(no.data||[]);
+      if(st.data)setSettings(st.data);
+      setZones(zo.data||[]);
+      setLoading(false);
+    })().catch(e=>{if(alive){setError(e.message||'Erreur de chargement');setLoading(false)}});
+    return()=>{alive=false};
+  },[]);
+
+  useEffect(()=>{write('sweety_biz_cart',cart)},[cart]);
+  useEffect(()=>{write('sweety_biz_orders',orders)},[orders]);
+  useEffect(()=>{write('sweety_biz_account',account)},[account]);
+  useEffect(()=>{const end=new Date('2026-12-17T18:00:00+01:00').getTime();const tick=()=>{let s=Math.max(0,Math.floor((end-Date.now())/1000));setCountdown([Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60])};tick();const id=setInterval(tick,1000);return()=>clearInterval(id)},[]);
+
+  const cartItems=useMemo(()=>Object.entries(cart).map(([id,q])=>({product:products.find(p=>p.id===id),qty:q})).filter(x=>x.product),[cart,products]);
+  const cartCount=cartItems.reduce((n,x)=>n+x.qty,0);
+  const total=cartItems.reduce((n,x)=>n+Number(x.product.price||0)*x.qty,0);
+  const liveProducts=products.filter(p=>(filter==='Tout'||(categories.find(c=>c.id===p.category_id)?.name===filter))&&((p.name||'').toLowerCase().includes(search.toLowerCase())));
+  const liveAds=ads.filter(a=>['accueil','home','homepage'].includes((a.placement||'').toLowerCase())||a.format==='hero_banner'||a.format==='small_panel');
+  const add=(p,n=1)=>{setCart(c=>({...c,[p.id]:Math.min(99,(c[p.id]||0)+n)}));setSelected(null);setSheet('');setMessage('Article ajouté au panier.')};
+  const changeQty=(id,n)=>setCart(c=>{const next={...c};if(n<6)delete next[id];else next[id]=Math.min(96,Math.ceil(n/6)*6);return next});
+  const wa=(text)=>{const number=String(settings.whatsapp_number||'').replace(/\D/g,'');if(!number){setMessage('Le numéro WhatsApp de la boutique doit être configuré dans les réglages.');return;}window.open('https://wa.me/'+number+'?text='+encodeURIComponent(text),'_blank','noopener');};
+  const orderMessage=(ref)=>'Bonjour Sweety Business, ma commande '+ref+' vient d’être enregistrée.\n'+cartItems.map(x=>x.product.name+' × '+x.qty+' — '+money(x.product.price*x.qty)).join('\n')+'\nTotal : '+money(total)+'\nNom : '+account.name+'\nTéléphone : '+account.phone+'\nVille : '+account.city;
+
+  async function submitOrder(e){
+    e.preventDefault();
+    if(!cartItems.length)return;
+    const f=new FormData(e.currentTarget);
+    const customer={name:String(f.get('name')||'').trim(),phone:String(f.get('phone')||'').replace(/\D/g,''),city:String(f.get('city')||'').trim(),district:String(f.get('district')||'').trim(),address:String(f.get('address')||'').trim()};
+    if(customer.phone.length<8||customer.phone.length>15){setMessage('Vérifie le numéro de téléphone.');return}
+    if(!zoneId){setMessage('Choisis une zone de livraison.');return}
+    setBusy(true);setMessage('');
+    const payload={customer,zone_id:zoneId,code:'',items:cartItems.map(x=>({product_id:x.product.id,qty:x.qty,options:{},supplements:[]}))};
+    try{
+      const {data,error}=await sb.rpc('create_order',{p:payload});
+      if(error)throw error;
+      const ref=data?.order_number||'Commande enregistrée';
+      setAccount({name:customer.name,phone:customer.phone,city:customer.city});
+      setOrders(o=>[{ref,date:new Date().toLocaleDateString('fr-FR'),total:data?.total??total,status:'Envoyée'},...o]);
+      setCart({});setSheet('');setTab('orders');
+      const number=String(settings.whatsapp_number||'').replace(/\D/g,'');
+      if(number)window.open('https://wa.me/'+number+'?text='+encodeURIComponent('Bonjour, ma commande '+ref+' a été enregistrée sur le site SWEETY. Merci de me confirmer la suite.'),'_blank','noopener');
+      setMessage('Commande enregistrée avec succès : '+ref);
+    }catch(err){setMessage(err.message||'Impossible d’enregistrer la commande. Réessaie.')}
+    finally{setBusy(false)}
+  }
+
+  const openProduct=(p)=>{setSelected(p);setQty(6);setMessage('')};
+  const categoryName=(p)=>categories.find(c=>c.id===p.category_id)?.name||'SWEETY';
+  const productCard=(p)=><button className="sb-card" key={p.id} onClick={()=>openProduct(p)}><span className="sb-art">{imageOf(p)?<img src={imageOf(p)} alt={p.name}/>:<span className="sb-placeholder">S</span>}</span><strong>{p.name}</strong><small>{categoryName(p)}</small><b>{money(p.price)}</b></button>;
+
+  return <div className="sb-app">
+    <div className="sb-aur" aria-hidden="true"><i/><i/></div>
+    <header className="sb-top"><button className="sb-icon" onClick={()=>setSheet('notifications')} aria-label="Notifications">♧{notifications.length>0&&<b>{notifications.length}</b>}</button><span className="sb-brand">Sweety<i>.Biz</i></span><div className="sb-actions"><button className="sb-icon" onClick={()=>{setTab('cat');setTimeout(()=>document.getElementById('sb-search')?.focus(),0)}} aria-label="Rechercher">⌕</button><button className="sb-icon" onClick={()=>setSheet('cart')} aria-label="Panier">♧<b>{cartCount}</b></button></div></header>
+    <main className="sb-main">
+      {tab==='home'&&<section className="sb-view">
+        <div className="sb-count"><h3>Prochain arrivage dans</h3><div>{countdown.map((v,i)=><div key={i}><b>{String(v).padStart(2,'0')}</b><small>{['JOURS','HEURES','MIN','SEC'][i]}</small></div>)}</div></div>
+        <div className="sb-welcome">Bienvenue chez Sweety Business</div>
+        <h2>Catégories</h2><div className="sb-chips">{categories.map(c=><button key={c.id} className="sb-chip" onClick={()=>{setFilter(c.name);setTab('cat')}}>{c.name}</button>)}</div>
+        <div className="sb-row">{categories.map((c,i)=><button key={c.id} className="sb-hero" style={{background:['#d8232a','#5b6475','#1d4ed8','#b91c1c'][i%4]}} onClick={()=>{setFilter(c.name);setTab('cat')}}><span>Collection</span><strong>{c.name}</strong></button>)}</div>
+        <h2>Nouveautés</h2>{loading?<p className="sb-empty">Chargement des produits…</p>:<div className="sb-row">{products.slice(0,8).map(productCard)}</div>}
+        {liveAds.length>0&&<><h2>Commerces partenaires</h2><div className="sb-row">{liveAds.map(a=><a className="sb-ad" key={a.id} href={a.link_url||'#'} target={a.link_url?'_blank':undefined} rel="noopener sponsored"><strong>{a.title}</strong><span>{a.business_name}</span>{a.image_url&&<img src={a.image_url} alt=""/>}<small>{a.cta_label||a.description||'Partenaire SWEETY'}</small></a>)}</div></>}
+        {error&&<p className="sb-error">{error}</p>}
+      </section>}
+      {tab==='cat'&&<section className="sb-view"><h2>Catalogue</h2><input id="sb-search" className="sb-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Chercher un modèle ou une marque"/><div className="sb-chips"><button className="sb-chip" onClick={()=>setFilter('Tout')}>Tout</button>{categories.map(c=><button key={c.id} className="sb-chip" onClick={()=>setFilter(c.name)}>{c.name}</button>)}</div><div className="sb-grid">{liveProducts.map(productCard)}</div>{!loading&&!liveProducts.length&&<p className="sb-empty">Aucun produit trouvé.</p>}</section>}
+      {tab==='photos'&&<section className="sb-view"><h2>Photos</h2><div className="sb-grid">{products.filter(p=>imageOf(p)).map(productCard)}</div>{!products.some(p=>imageOf(p))&&<p className="sb-empty">Les photos des modèles apparaîtront ici dès qu’elles seront ajoutées.</p>}</section>}
+      {tab==='orders'&&<section className="sb-view"><h2>Commandes</h2>{orders.length?orders.map((o,i)=><div className="sb-line" key={i}><span><b>Commande {o.ref}</b><small>{o.date} · {o.status}</small></span><strong>{money(o.total)}</strong></div>):<p className="sb-empty">Aucune commande pour le moment. Choisis un produit dans le catalogue.</p>}</section>}
+      {tab==='acc'&&<section className="sb-view"><h2>Compte</h2><p className="sb-muted">Ces informations seront ajoutées à tes prochaines commandes.</p><form className="sb-form" onSubmit={e=>{e.preventDefault();setAccount(form);setMessage('Informations enregistrées.')}}><label>Nom<input value={form.name||''} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>Téléphone<input type="tel" value={form.phone||''} onChange={e=>setForm({...form,phone:e.target.value})}/></label><label>Ville<input value={form.city||''} onChange={e=>setForm({...form,city:e.target.value})}/></label><button className="sb-btn sb-primary" type="submit">Enregistrer</button></form></section>}
+    </main>
+    <nav className="sb-tabs">{TABS.map(([k,label,icon])=><button key={k} aria-selected={tab===k} onClick={()=>{setTab(k);setMessage('')}}><span>{icon}</span>{label}</button>)}</nav>
+    {(selected||sheet)&&<div className="sb-sheet"><button className="sb-backdrop" aria-label="Fermer" onClick={()=>{setSelected(null);setSheet('')}}/><div className="sb-panel">
+      {selected&&<><button className="sb-close" onClick={()=>setSelected(null)}>×</button><div className="sb-product-img">{imageOf(selected)?<img src={imageOf(selected)} alt={selected.name}/>:<span>S</span>}</div><small>{categoryName(selected)}</small><h2>{selected.name}</h2><strong className="sb-product-price">{money(selected.price)}</strong>{selected.description&&<p className="sb-muted">{selected.description}</p>}<div className="sb-quantity"><button onClick={()=>setQty(q=>Math.max(6,q-6))}>−</button><b>{qty} article(s)</b><button onClick={()=>setQty(q=>Math.min(96,q+6))}>+</button></div><button className="sb-btn sb-primary" onClick={()=>add(selected,qty)}>Ajouter au panier</button></>}
+      {sheet==='cart'&&<><button className="sb-close" onClick={()=>setSheet('')}>×</button><h2>Panier</h2>{cartItems.map(x=><div className="sb-line" key={x.product.id}><span>{x.product.name}<small>{money(x.product.price)}</small><div className="sb-quantity"><button onClick={()=>changeQty(x.product.id,x.qty-1)}>−</button><b>{x.qty}</b><button onClick={()=>changeQty(x.product.id,x.qty+1)}>+</button></div></span><strong>{money(x.product.price*x.qty)}</strong></div>)}{!cartItems.length&&<p className="sb-empty">Votre panier est vide.</p>}{cartItems.length>0&&<><div className="sb-total"><span>Total</span><b>{money(total)}</b></div><button className="sb-btn sb-primary" onClick={()=>{setSheet('checkout');setForm(account)}}>Finaliser la commande</button></>}</>}
+      {sheet==='checkout'&&<><button className="sb-close" onClick={()=>setSheet('cart')}>‹</button><h2>Finaliser la commande</h2><form className="sb-form" onSubmit={submitOrder}><label>Nom complet<input name="name" required minLength="2" defaultValue={form.name||account.name||''}/></label><label>Téléphone<input name="phone" type="tel" required defaultValue={form.phone||account.phone||''}/></label><label>Ville<input name="city" required defaultValue={form.city||account.city||''}/></label><label>Quartier<input name="district" required/></label><label>Précisions de livraison<input name="address" /></label><label>Zone de livraison<select value={zoneId} onChange={e=>setZoneId(e.target.value)} required><option value="">Choisir une zone</option>{zones.map(z=><option key={z.id} value={z.id}>{z.name} · {money(z.fee)}</option>)}</select></label><p className="sb-muted">Paiement et confirmation à convenir avec la boutique après l’enregistrement.</p><div className="sb-total"><span>Total produits</span><b>{money(total)}</b></div>{message&&<p className="sb-error">{message}</p>}<button className="sb-btn sb-primary" disabled={busy}>{busy?'Enregistrement…':'Confirmer la commande'}</button></form></>}
+      {sheet==='notifications'&&<><button className="sb-close" onClick={()=>setSheet('')}>×</button><h2>Notifications</h2>{notifications.length?notifications.map(n=><div className="sb-line" key={n.id}><span><b>{n.title}</b><small>{n.body}</small></span></div>):<p className="sb-empty">Rien de nouveau pour le moment.</p>}</>}
+    </div></div>}
+    {message&&!sheet&&<button className="sb-toast" onClick={()=>setMessage('')}>{message} ×</button>}
+    <footer className="sb-footer"><Link to="/admin">Administration</Link><span>© SWEETY Business</span></footer>
+  </div>;
+}
