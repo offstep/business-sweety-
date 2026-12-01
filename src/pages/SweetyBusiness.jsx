@@ -63,6 +63,7 @@ export default function SweetyBusiness({ initialTab }) {
   const [selected,setSelected] = useState(null);
   const [selectedGalleryImageId,setSelectedGalleryImageId] = useState(null);
   const selectedGalleryTrackRef = useRef(null);
+  const productReturnPath = useRef('/catalogue');
   const [selectedOptions,setSelectedOptions] = useState({});
   const [unavailableChoice,setUnavailableChoice] = useState(null);
   const [selectedSupplements,setSelectedSupplements] = useState({});
@@ -125,7 +126,7 @@ export default function SweetyBusiness({ initialTab }) {
   });
   const liveAds=ads.filter(a=>['accueil','home','homepage'].includes((a.placement||'').toLowerCase())||a.format==='hero_banner'||a.format==='small_panel');
   const featuredBrands=[['Puma','#D8232A'],['New Balance','#5B6475'],['Asics','#1D4ED8'],['Jordan','#B91C1C'],['Nike','#1B2A5C'],['Numeris','#23232B'],['Saucony','#18794E'],['Timberland','#8A5A32'],['Rick Owens','#292929'],['Balenciaga','#565656'],['Dior','#23385C']];
-  const add=(p,n=1,options={},supplements=[])=>{const stableOptions=Object.fromEntries(Object.entries(options).sort(([a],[b])=>a.localeCompare(b)));const stableSupplements=supplements.slice().sort((a,b)=>a.id.localeCompare(b.id));const key=p.id+'::'+JSON.stringify(stableOptions)+'::'+JSON.stringify(stableSupplements);setCart(c=>({...c,[key]:{productId:p.id,qty:Math.min(99,((c[key]?.qty)||0)+n),options,supplements:stableSupplements}}));setSelected(null);setSelectedOptions({});setSelectedSupplements({});setSheet('');setMessage('Article ajouté au panier.')};
+  const add=(p,n=1,options={},supplements=[])=>{const stableOptions=Object.fromEntries(Object.entries(options).sort(([a],[b])=>a.localeCompare(b)));const stableSupplements=supplements.slice().sort((a,b)=>a.id.localeCompare(b.id));const key=p.id+'::'+JSON.stringify(stableOptions)+'::'+JSON.stringify(stableSupplements);setCart(c=>({...c,[key]:{productId:p.id,qty:Math.min(99,((c[key]?.qty)||0)+n),options,supplements:stableSupplements}}));setSelected(null);setSelectedOptions({});setSelectedSupplements({});setSheet('');if(location.pathname.startsWith('/produits/'))navigate(productReturnPath.current||'/catalogue');setMessage('Article ajouté au panier.')};
   const changeQty=(key,n)=>setCart(c=>{const next={...c};if(n<1)delete next[key];else next[key]={...(typeof next[key]==='number'?{productId:key,options:{}}:next[key]),qty:Math.min(99,Math.floor(n))};return next});
   const whatsappUrl=(text)=>{const number=String(settings.whatsapp_number||'').replace(/\D/g,'');return number?'https://wa.me/'+number+'?text='+encodeURIComponent(text):'';};
   const wa=(text)=>{const url=whatsappUrl(text);if(!url){setMessage('Le numéro WhatsApp de la boutique doit être configuré dans les réglages.');return;}window.open(url,'_blank','noopener');};
@@ -159,8 +160,8 @@ export default function SweetyBusiness({ initialTab }) {
   }
 
   const requestPreorder=(p,size,color)=>wa(['Bonjour SWEETY Business, je souhaite demander une précommande.','Modèle : '+p.name,'Pointure souhaitée : '+(size||'à confirmer'),...(color?['Couleur souhaitée : '+color]:[]),'Pouvez-vous vérifier si cette paire peut être commandée ?'].join(String.fromCharCode(10)));
-  const openProduct=(p)=>{setSelected(p);setSelectedGalleryImageId(null);setSelectedOptions({});setUnavailableChoice(null);setSelectedSupplements({});setQty(1);setMessage('');if(p.slug)navigate('/produits/'+encodeURIComponent(p.slug));};
-  const closeProduct=()=>{setSelected(null);if(location.pathname.startsWith('/produits/'))navigate('/catalogue')};
+  const openProduct=(p)=>{if(!location.pathname.startsWith('/produits/'))productReturnPath.current=location.pathname||'/catalogue';setSelected(p);setSelectedGalleryImageId(null);setSelectedOptions({});setUnavailableChoice(null);setSelectedSupplements({});setQty(1);setMessage('');if(p.slug)navigate('/produits/'+encodeURIComponent(p.slug));};
+  const closeProduct=()=>{setSelected(null);if(location.pathname.startsWith('/produits/'))navigate(productReturnPath.current||'/catalogue')};
   useEffect(()=>{if(!location.pathname.startsWith('/produits/'))return;const slug=decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'');const product=products.find(p=>p.slug===slug);if(product&&selected?.id!==product.id){setSelected(product);setSelectedGalleryImageId(null);setSelectedOptions({});setUnavailableChoice(null);setSelectedSupplements({});setQty(1);}},[location.pathname,products]);
   const productOptionTypes=(p)=>p?.option_types||[];
   const orderedOptionTypes=productOptionTypes(selected).slice().sort((a,b)=>{
