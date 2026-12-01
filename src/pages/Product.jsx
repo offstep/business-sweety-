@@ -9,7 +9,7 @@ import { sb } from '../lib/supabase.js';
 import { useShop } from '../contexts/ShopContext.jsx';
 import { useCart } from '../contexts/CartContext.jsx';
 import { useAsync, must } from '../hooks/useAsync.js';
-import { CARD_COLS, fcfa, isLow, safe, sortBy, waLink } from '../lib/helpers.js';
+import { CARD_COLS, fcfa, safe, sortBy, waLink } from '../lib/helpers.js';
 
 export default function Product() {
   const { slug } = useParams();
@@ -39,16 +39,12 @@ function ProductView({ p, s }) {
   const [idx, setIdx] = useState(0);
   const [added, setAdded] = useState(false);
 
-  const low = isLow(p, s);
-  const inStock = p.stock > 0;
-
   const chosen = () => types.map((t) => ({ name: t.name, label: t.values.find((v) => v.id === sel[t.id])?.label })).filter((o) => o.label);
   const chosenSups = () => sups.filter((x) => supSel[x.id].on).map((x) => ({
     id: x.id, name: x.name, price: x.price,
     options: Object.fromEntries((x.supplement_option_types || []).map((o) => [o.name, supSel[x.id].opts[o.id]]).filter(([, v]) => v)),
   }));
   const problem = () => {
-    if (!inStock) return 'Ce produit est bientôt épuisé.';
     const t = types.find((x) => !sel[x.id]);
     if (t) return `Choisis : ${t.name}`;
     for (const x of sups.filter((y) => supSel[y.id].on)) {
@@ -108,7 +104,7 @@ function ProductView({ p, s }) {
         {video}
         <div className="title-row"><h1 className="sec-title">{p.name}</h1><FavButton id={p.id} name={p.name} inline /></div>
         <div className="price big-price">{fcfa(p.price)}</div>
-        <div className={`stock ${low ? 'stock--low' : 'stock--ok'}`}>{low ? 'Bientôt épuisé' : 'En stock'}</div>
+        <div className="stock stock--ok">Disponible à la commande</div>
         {p.description && <p style={{ whiteSpace: 'pre-line' }}>{p.description}</p>}
 
         {types.map((t) => (
