@@ -74,7 +74,6 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
   const [color,setColor] = useState('');
   const [size,setSize] = useState('');
   const [showRequests,setShowRequests] = useState(false);
-  const [expanded,setExpanded] = useState(false);
 
   const sizes = useMemo(()=>allSizeLabels(products),[products]);
   const colors = useMemo(()=>allColorValues(products),[products]);
