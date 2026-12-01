@@ -85,7 +85,8 @@ export default function Cart() {
         <div className="grand"><span>Total</span><span>{fcfa(t.total)}</span></div>
       </div>
       <div className="actions">
-        <button className="btn wa" onClick={order}>Commander sur WhatsApp</button>
+        <Link className="btn" to="/commande">Finaliser ma commande</Link>
+        <button className="btn btn--ghost wa" onClick={order}>Commander sur WhatsApp</button>
         <button className="btn" disabled>Payer en ligne (bientôt disponible)</button>
       </div>
     </section>
