@@ -6,6 +6,7 @@ on:
     branches:
       - redesign/launch-ready
       - phase-2/storefront-core\n      - phase-2/sweety-biz-html
+      - fix/3d-icons-product-images
 permissions:
   contents: read
 jobs:
