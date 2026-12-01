@@ -94,7 +94,7 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
   const chosenSize = size || 'ta pointure';
 
   return <section className="sb-view sf-page">
-    {!showResults ? <div className="sf-form-card">
+    {!showResults ? <form className="sf-form-card" onSubmit={e=>{e.preventDefault();setShowRequests(false);setShowResults(true)}}>
       <div className="sf-form-heading"><span className="sf-eyebrow">SWEETY · CONSEIL PERSONNALISÉ</span><h1>Trouvons ta prochaine paire.</h1><p>Quelques choix suffisent pour découvrir les modèles qui correspondent à ton style et à ta pointure.</p></div>
       <section className="sf-filter-block">
         <div className="sf-filter-heading"><span>01</span><div><h3>Quel est ton style ?</h3><p>Choisis l'univers qui te ressemble.</p></div></div>
@@ -113,8 +113,8 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
         <div className="sf-size-grid">{sizes.map(v=><button type="button" key={v} aria-pressed={size===v} className={size===v?'is-active':''} onClick={()=>setSize(size===v?'':v)}>{v}</button>)}</div>
         <div className="sf-size-note"><span>✓</span> Les disponibilités affichées tiennent compte des variantes renseignées par SWEETY.</div>
       </section>
-      <div className="sf-form-actions"><button type="button" className="sf-reset" onClick={reset}>Réinitialiser</button><button type="button" className="sf-form-submit" onClick={()=>{setShowRequests(false);setShowResults(true)}}>Découvrir ma sélection <b>→</b></button></div>
-    </div> : <section className="sf-results-view">
+      <div className="sf-form-actions"><button type="button" className="sf-reset" onClick={reset}>Réinitialiser</button><button type="submit" className="sf-form-submit">Découvrir ma sélection <b>→</b></button></div>
+    </form> : <section className="sf-results-view">
       <div className="sf-results-back"><button type="button" onClick={()=>setShowResults(false)}>← Modifier mes préférences</button><span>TA SÉLECTION SWEETY</span></div>
       <div className="sf-results-head"><div><span className="sf-eyebrow">LA SÉLECTION POUR TOI</span><h2>{size?'Les modèles en '+size+'.':'Tes prochaines favorites.'}</h2><p>{filtersCount ? filtersCount+' préférence(s) prise(s) en compte' : 'Une sélection à explorer.'}</p></div><span className="sf-result-count">{loading?'…':available.length.toString().padStart(2,'0')}<small>MODÈLES</small></span></div>
       {loading?<div className="sf-loading"><span/><span/><span/></div>:<>
