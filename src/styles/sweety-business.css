@@ -348,3 +348,54 @@
 .sb-cart-remove{padding:5px 0;border:0;background:transparent;color:#c23d52;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .sb-cart-line .sb-quantity{margin:0}
 @media(max-width:360px){.sb-checkout-progress{gap:4px;padding:11px 7px}.sb-checkout-progress>div{min-width:43px}.sb-checkout-progress span{font-size:8px}}
+
+
+/* SWEETY — barre d'avantages promotionnels illustrée */
+.sb-promo-progress{margin:16px 0;padding:16px;border:1px solid #dce5f7;border-radius:20px;background:linear-gradient(145deg,#f8faff,#eef3ff);color:#172343;box-shadow:0 10px 26px -20px #233c7560}
+.sb-promo-heading{display:flex;align-items:center;gap:11px;padding-bottom:12px;border-bottom:1px solid #dce5f7}
+.sb-promo-heading-icon,.sb-promo-type-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #dce5f7;border-radius:13px;background:#fff;color:#315fc7}
+.sb-promo-heading-icon svg,.sb-promo-type-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sb-promo-heading>span:last-child,.sb-promo-item-head>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.sb-promo-heading small{font:800 9px "DM Mono",monospace;letter-spacing:.12em;color:#315fc7}
+.sb-promo-heading b{font-size:12px;line-height:1.35}
+.sb-promo-item{padding-top:13px;margin-top:12px;border-top:1px solid #dce5f7}
+.sb-promo-item:first-of-type{border-top:0}
+.sb-promo-item-head{display:flex;align-items:center;gap:10px}
+.sb-promo-item-head b{font-size:12px}
+.sb-promo-item-head small{font-size:10px;line-height:1.4;color:#53617f}
+.sb-promo-status{flex:none;display:grid;place-items:center;min-width:38px;height:30px;padding:0 7px;border-radius:99px;background:#e2eaff;color:#315fc7;font-size:10px;font-weight:900}
+.sb-promo-status.is-achieved{background:#e1f5e9;color:#16804b;font-size:15px}
+.sb-promo-track{height:9px;border-radius:99px;background:#dce4f7;overflow:hidden;margin:10px 0 6px}
+.sb-promo-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9bb7ff,#315fc7);transition:width .35s ease}
+.sb-promo-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#66738f;font-size:9px}
+.sb-promo-foot b{color:#315fc7}
+/* Galerie produit : l'image entière reste dans son cadre, sans débordement ni découpe CSS */
+.sb-sheet.is-product-page .sb-product-carousel{width:100%;max-width:440px}
+.sb-sheet.is-product-page .sb-product-carousel-track{width:100%;align-items:stretch}
+.sb-sheet.is-product-page .sb-product-slide{width:100%;min-width:100%;height:clamp(260px,68vw,440px);min-height:0;aspect-ratio:auto;overflow:hidden;padding:14px;box-sizing:border-box}
+.sb-sheet.is-product-page .sb-product-slide img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;padding:0!important;object-fit:contain!important;object-position:center!important}
+@media(prefers-reduced-motion:reduce){.sb-promo-track i{transition:none}}
+
+
+/* Panier SWEETY — mise en page épurée et suppression discrète */
+.sb-panel.is-cart-panel{padding:calc(25px + env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px));background:#f7f9fe}
+.sb-panel.is-cart-panel h2{font-size:29px;letter-spacing:-.045em;margin:0 52px 5px 0}
+.sb-panel.is-cart-panel>.sb-close{width:38px;height:38px;border:1px solid #e5eaf4;background:#fff;color:#182342;font-size:23px;box-shadow:0 5px 16px #18254f12}
+.sb-cart-intro{margin:0 0 18px;color:#73809b;font-size:12px;line-height:1.5}
+.sb-cart-line{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-areas:"photo info" "photo price";align-items:start;column-gap:13px;row-gap:7px;margin:0 0 11px;padding:14px 40px 14px 12px;border:1px solid #e7ebf4;border-radius:19px;background:#fff;box-shadow:0 7px 20px -18px #17264f55}
+.sb-cart-line .sb-cart-thumb{grid-area:photo;align-self:center;width:76px;height:76px;max-width:76px;max-height:76px;border:0;border-radius:14px;background:#f7f8fc;padding:5px}
+.sb-cart-line .sb-cart-info{grid-area:info;gap:4px;align-self:center}
+.sb-cart-product-name{font-size:13px;line-height:1.35;font-weight:800;color:#172343}
+.sb-cart-line .sb-cart-info small{font-size:10px;line-height:1.4;color:#77829a}
+.sb-cart-line>strong{grid-area:price;justify-self:start;padding:0;font-size:13px;font-weight:900;color:#172343}
+.sb-cart-controls{margin-top:6px}
+.sb-cart-line .sb-quantity{display:flex;align-items:center;gap:0;margin:0;border:1px solid #e6eaf2;border-radius:12px;overflow:hidden;background:#fff}
+.sb-cart-line .sb-quantity button{width:32px;height:30px;border:0;border-radius:0;background:#fff;color:#273653;font-size:18px}
+.sb-cart-line .sb-quantity b{min-width:27px;text-align:center;font-size:11px;color:#172343}
+.sb-cart-remove{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:27px;height:27px;padding:0;border:1px solid #edf0f6;border-radius:50%;background:#f8f9fc;color:#74809a;font-size:19px;font-weight:500;line-height:1;text-decoration:none;transition:background .18s,color .18s,transform .18s}
+.sb-cart-remove:active{transform:scale(.92);background:#feecef;color:#b52d48}
+.sb-panel.is-cart-panel .sb-promo-progress{margin:18px 0;padding:15px;border-radius:19px;background:linear-gradient(145deg,#fff,#f0f4ff);border-color:#e3e9f7;box-shadow:0 8px 24px -20px #233c7560}
+.sb-panel.is-cart-panel .sb-total{margin:18px 0 14px;padding:15px 2px 0;border-top:1px solid #e2e7f1;font-size:17px}
+.sb-panel.is-cart-panel .sb-total b{font-size:22px;letter-spacing:-.03em}
+.sb-panel.is-cart-panel>.sb-btn{min-height:54px;border-radius:17px;box-shadow:0 9px 18px -12px #2f6bffb0}
+@media(max-width:380px){.sb-cart-line{grid-template-columns:64px minmax(0,1fr);column-gap:10px;padding-left:9px}.sb-cart-line .sb-cart-thumb{width:64px;height:64px}}

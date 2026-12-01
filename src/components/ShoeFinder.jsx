@@ -74,6 +74,7 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
   const [color,setColor] = useState('');
   const [size,setSize] = useState('');
   const [showRequests,setShowRequests] = useState(false);
+  const [showResults,setShowResults] = useState(false);
 
   const sizes = useMemo(()=>allSizeLabels(products),[products]);
   const colors = useMemo(()=>allColorValues(products),[products]);
@@ -89,7 +90,7 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
   const available = ranked.filter(x=>x.available);
   const requests = ranked.filter(x=>!x.available);
   const filtersCount = [style,occasion,color,size].filter(Boolean).length;
-  const reset = ()=>{setStyle('');setOccasion('');setColor('');setSize('');setShowRequests(false)};
+  const reset = ()=>{setStyle('');setOccasion('');setColor('');setSize('');setShowRequests(false);setShowResults(false)};
   const chosenSize = size || 'ta pointure';
 
   return <section className="sb-view sf-page">
@@ -129,6 +130,9 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
       <div className="sf-size-note"><span>✓</span> Les résultats tiennent compte des disponibilités par couleur et par pointure renseignées par SWEETY.</div>
     </section>
 
+    <div className="sf-form-submit"><button type="button" onClick={()=>setShowResults(true)}><span>Voir ma sélection</span><b>→</b></button><small>Ta sélection sera adaptée à tes préférences et à ta pointure.</small></div>
+
+    {showResults&&<section className="sf-results-view"><div className="sf-results-back"><button type="button" onClick={()=>setShowResults(false)}>← Modifier mes préférences</button><span>TA SÉLECTION PERSONNALISÉE</span></div>
     <div className="sf-results-head"><div><span className="sf-eyebrow">LA SÉLECTION POUR TOI</span><h2>{size?'Les modèles en '+size+'.':'Tes prochaines favorites.'}</h2><p>{filtersCount ? filtersCount+' préférence(s) prise(s) en compte' : 'Une sélection à explorer, sans prise de tête.'}</p></div><span className="sf-result-count">{loading?'…':available.length.toString().padStart(2,'0')}<small>MODÈLES</small></span></div>
 
     {loading?<div className="sf-loading"><span/><span/><span/></div>:<>
@@ -148,5 +152,6 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
       </div>}
     </>}
     <div className="sf-footer-note"><span>✦</span><p>Une pointure indisponible ? Nous pouvons étudier une demande de précommande. La confirmation se fait avec l'équipe SWEETY.</p></div>
+    </section>}
   </section>;
 }
