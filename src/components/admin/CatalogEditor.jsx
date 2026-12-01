@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Img from '../Img.jsx';
 import { sb } from '../../lib/supabase.js';
 import { fcfa } from '../../lib/helpers.js';
@@ -6,6 +6,53 @@ import { uploadImage } from '../../lib/storage.js';
 import SockTemplateManager from './SockTemplateManager.jsx';
 
 const text = (fd, k) => String(fd.get(k) || '').trim();
+
+function VariantSizeMatrix({ productId, optionTypes }) {
+  const [rows, setRows] = useState([]);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const colors = optionTypes.find(t => t.name.toLowerCase().includes('couleur'))?.option_values || [];
+  const sizes = optionTypes.find(t => t.name.toLowerCase().includes('pointure'))?.option_values || [];
+  useEffect(() => {
+    let alive = true;
+    sb.from('product_variant_size_availability').select('color_value_id,size_value_id,is_available').eq('product_id', productId)
+      .then(({data,error:e}) => { if (!alive) return; if(e) setError(e.message); setRows(data||[]); });
+    return () => { alive = false; };
+  }, [productId, optionTypes]);
+  async function toggle(color, size, available) {
+    const key = color.id + ':' + size.id;
+    setBusy(key); setError('');
+    const { error:e } = await sb.from('product_variant_size_availability').upsert({
+      product_id: productId, color_value_id: color.id, size_value_id: size.id, is_available: available, updated_at: new Date().toISOString()
+    }, { onConflict: 'color_value_id,size_value_id' });
+    if (e) setError(e.message);
+    else setRows(current => {
+      const found = current.some(x => x.color_value_id===color.id && x.size_value_id===size.id);
+      return found ? current.map(x => x.color_value_id===color.id && x.size_value_id===size.id ? {...x,is_available:available} : x)
+        : [...current,{color_value_id:color.id,size_value_id:size.id,is_available:available}];
+    });
+    setBusy('');
+  }
+  if (!colors.length || !sizes.length) return null;
+  return <section className="float-card block sb-variant-matrix">
+    <h3>Disponibilité des pointures par couleur</h3>
+    <p className="muted">Coche uniquement les pointures réellement disponibles pour chaque couleur. Une couleur peut avoir des pointures différentes des autres.</p>
+    {error && <p className="msg msg--err">{error}</p>}
+    {colors.map(color => <div className="sb-variant-matrix-color" key={color.id}>
+      <strong>{color.label}</strong>
+      <div className="sb-variant-matrix-sizes">{sizes.map(size => {
+        const row = rows.find(x => x.color_value_id===color.id && x.size_value_id===size.id);
+        const available = row ? row.is_available : size.is_available !== false;
+        const key = color.id+':'+size.id;
+        return <label className="check" key={size.id}>
+          <input type="checkbox" checked={available} disabled={busy===key || size.is_available===false}
+            onChange={e=>toggle(color,size,e.target.checked)} />
+          {size.label}
+        </label>;
+      })}</div>
+    </div>)}
+  </section>;
+}
 
 export default function CatalogEditor({ productId, images, optionTypes, supplements, onChange }) {
   const [err, setErr] = useState('');
@@ -144,6 +191,8 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
         </select>
         <button className="btn" type="submit">Créer</button>
       </form>
+
+      <VariantSizeMatrix productId={productId} optionTypes={optionTypes} />
 
       <h2>Variantes de couleur des chaussures (avec photos)</h2>
       <p className="muted">Cette section permet d'ajouter chaque couleur de chaussure avec sa propre photo. Les photos deviennent les vignettes de sélection visibles par les clients.</p>
