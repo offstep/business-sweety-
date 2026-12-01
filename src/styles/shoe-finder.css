@@ -134,3 +134,5 @@
 .sf-product-card .sf-view-product{margin-top:7px}
 
 .sf-product-card .sf-view-product{padding-right:48px}
+
+.sf-product-image{flex-direction:column}
