@@ -28,7 +28,7 @@ export default function SweetyBusiness({ initialTab }) {
   const [search,setSearch] = useState('');
   const [filter,setFilter] = useState('Tout');
   const [selected,setSelected] = useState(null);
-  const [qty,setQty] = useState(1);
+  const [qty,setQty] = useState(6);
   const [sheet,setSheet] = useState('');
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
@@ -73,7 +73,7 @@ export default function SweetyBusiness({ initialTab }) {
   const liveProducts=products.filter(p=>(filter==='Tout'||(categories.find(c=>c.id===p.category_id)?.name===filter))&&((p.name||'').toLowerCase().includes(search.toLowerCase())));
   const liveAds=ads.filter(a=>['accueil','home','homepage'].includes((a.placement||'').toLowerCase())||a.format==='hero_banner'||a.format==='small_panel');
   const add=(p,n=1)=>{setCart(c=>({...c,[p.id]:Math.min(99,(c[p.id]||0)+n)}));setSelected(null);setSheet('');setMessage('Article ajouté au panier.')};
-  const changeQty=(id,n)=>setCart(c=>{const next={...c};if(n<=0)delete next[id];else next[id]=Math.min(99,n);return next});
+  const changeQty=(id,n)=>setCart(c=>{const next={...c};if(n<6)delete next[id];else next[id]=Math.min(96,Math.ceil(n/6)*6);return next});
   const wa=(text)=>{const number=String(settings.whatsapp_number||'').replace(/\D/g,'');if(!number){setMessage('Le numéro WhatsApp de la boutique doit être configuré dans les réglages.');return;}window.open('https://wa.me/'+number+'?text='+encodeURIComponent(text),'_blank','noopener');};
   const orderMessage=(ref)=>'Bonjour Sweety Business, ma commande '+ref+' vient d’être enregistrée.\n'+cartItems.map(x=>x.product.name+' × '+x.qty+' — '+money(x.product.price*x.qty)).join('\n')+'\nTotal : '+money(total)+'\nNom : '+account.name+'\nTéléphone : '+account.phone+'\nVille : '+account.city;
 
@@ -100,7 +100,7 @@ export default function SweetyBusiness({ initialTab }) {
     finally{setBusy(false)}
   }
 
-  const openProduct=(p)=>{setSelected(p);setQty(1);setMessage('')};
+  const openProduct=(p)=>{setSelected(p);setQty(6);setMessage('')};
   const categoryName=(p)=>categories.find(c=>c.id===p.category_id)?.name||'SWEETY';
   const productCard=(p)=><button className="sb-card" key={p.id} onClick={()=>openProduct(p)}><span className="sb-art">{imageOf(p)?<img src={imageOf(p)} alt={p.name}/>:<span className="sb-placeholder">S</span>}</span><strong>{p.name}</strong><small>{categoryName(p)}</small><b>{money(p.price)}</b></button>;
 
@@ -124,7 +124,7 @@ export default function SweetyBusiness({ initialTab }) {
     </main>
     <nav className="sb-tabs">{TABS.map(([k,label,icon])=><button key={k} aria-selected={tab===k} onClick={()=>{setTab(k);setMessage('')}}><span>{icon}</span>{label}</button>)}</nav>
     {(selected||sheet)&&<div className="sb-sheet"><button className="sb-backdrop" aria-label="Fermer" onClick={()=>{setSelected(null);setSheet('')}}/><div className="sb-panel">
-      {selected&&<><button className="sb-close" onClick={()=>setSelected(null)}>×</button><div className="sb-product-img">{imageOf(selected)?<img src={imageOf(selected)} alt={selected.name}/>:<span>S</span>}</div><small>{categoryName(selected)}</small><h2>{selected.name}</h2><strong className="sb-product-price">{money(selected.price)}</strong>{selected.description&&<p className="sb-muted">{selected.description}</p>}<div className="sb-quantity"><button onClick={()=>setQty(q=>Math.max(1,q-1))}>−</button><b>{qty} article(s)</b><button onClick={()=>setQty(q=>Math.min(99,q+1))}>+</button></div><button className="sb-btn sb-primary" onClick={()=>add(selected,qty)}>Ajouter au panier</button></>}
+      {selected&&<><button className="sb-close" onClick={()=>setSelected(null)}>×</button><div className="sb-product-img">{imageOf(selected)?<img src={imageOf(selected)} alt={selected.name}/>:<span>S</span>}</div><small>{categoryName(selected)}</small><h2>{selected.name}</h2><strong className="sb-product-price">{money(selected.price)}</strong>{selected.description&&<p className="sb-muted">{selected.description}</p>}<div className="sb-quantity"><button onClick={()=>setQty(q=>Math.max(6,q-6))}>−</button><b>{qty} article(s)</b><button onClick={()=>setQty(q=>Math.min(96,q+6))}>+</button></div><button className="sb-btn sb-primary" onClick={()=>add(selected,qty)}>Ajouter au panier</button></>}
       {sheet==='cart'&&<><button className="sb-close" onClick={()=>setSheet('')}>×</button><h2>Panier</h2>{cartItems.map(x=><div className="sb-line" key={x.product.id}><span>{x.product.name}<small>{money(x.product.price)}</small><div className="sb-quantity"><button onClick={()=>changeQty(x.product.id,x.qty-1)}>−</button><b>{x.qty}</b><button onClick={()=>changeQty(x.product.id,x.qty+1)}>+</button></div></span><strong>{money(x.product.price*x.qty)}</strong></div>)}{!cartItems.length&&<p className="sb-empty">Votre panier est vide.</p>}{cartItems.length>0&&<><div className="sb-total"><span>Total</span><b>{money(total)}</b></div><button className="sb-btn sb-primary" onClick={()=>{setSheet('checkout');setForm(account)}}>Finaliser la commande</button></>}</>}
       {sheet==='checkout'&&<><button className="sb-close" onClick={()=>setSheet('cart')}>‹</button><h2>Finaliser la commande</h2><form className="sb-form" onSubmit={submitOrder}><label>Nom complet<input name="name" required minLength="2" defaultValue={form.name||account.name||''}/></label><label>Téléphone<input name="phone" type="tel" required defaultValue={form.phone||account.phone||''}/></label><label>Ville<input name="city" required defaultValue={form.city||account.city||''}/></label><label>Quartier<input name="district" required/></label><label>Précisions de livraison<input name="address" /></label><label>Zone de livraison<select value={zoneId} onChange={e=>setZoneId(e.target.value)} required><option value="">Choisir une zone</option>{zones.map(z=><option key={z.id} value={z.id}>{z.name} · {money(z.fee)}</option>)}</select></label><p className="sb-muted">Paiement et confirmation à convenir avec la boutique après l’enregistrement.</p><div className="sb-total"><span>Total produits</span><b>{money(total)}</b></div>{message&&<p className="sb-error">{message}</p>}<button className="sb-btn sb-primary" disabled={busy}>{busy?'Enregistrement…':'Confirmer la commande'}</button></form></>}
       {sheet==='notifications'&&<><button className="sb-close" onClick={()=>setSheet('')}>×</button><h2>Notifications</h2>{notifications.length?notifications.map(n=><div className="sb-line" key={n.id}><span><b>{n.title}</b><small>{n.body}</small></span></div>):<p className="sb-empty">Rien de nouveau pour le moment.</p>}</>}
