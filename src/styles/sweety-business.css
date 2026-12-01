@@ -33,3 +33,17 @@
 .sb-supplement-option select{min-width:55%;max-width:65%;height:42px;border:1px solid var(--sb-line);border-radius:12px;background:var(--sb-bg);color:var(--sb-ink);padding:0 10px;font:inherit}
 .sb-line span>small{display:block}
 @media(prefers-color-scheme:dark){.sb-supplements{background:#151c33}.sb-supplement-option select{background:#0b1020}}
+
+/* Visual sock color choices and admin image manager */
+.sb-supplement-choice{margin:12px 0 0 32px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.sb-sock-color-options{display:flex;flex-wrap:wrap;gap:9px}
+.sb-sock-color-options button{min-width:76px;max-width:104px;padding:7px;border:1px solid var(--sb-line);border-radius:13px;background:var(--sb-bg);color:var(--sb-ink);display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;font-size:12px}
+.sb-sock-color-options button.is-selected{border:2px solid var(--sb-blue);background:#edf3ff;color:#1749bb}
+.sb-sock-color-options img{width:64px;height:64px;object-fit:contain;border-radius:9px;background:#fff}
+.sock-dot{display:block;width:42px;height:42px;border-radius:50%;border:1px solid #999;background:#ddd}
+.sock-dot--blanc,.sock-dot--blanc{background:#fff}.sock-dot--noir{background:#171717}.sock-dot--gris{background:#999}
+.sock-option-editor{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-top:1px solid var(--line,#ddd)}
+.sock-option-images{display:flex;flex-wrap:wrap;gap:12px}
+.sock-option-images label{display:flex;flex-direction:column;gap:6px;max-width:150px;font-size:13px}
+.sock-option-images img{width:100px;height:100px;object-fit:contain;background:#fff;border:1px solid #ddd;border-radius:10px}
+.sock-option-images input{max-width:150px;font-size:11px}
