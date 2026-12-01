@@ -46,7 +46,7 @@ export default function SockTemplateManager() {
     const fd = new FormData(e.currentTarget);
     const name = String(fd.get('name') || '').trim();
     const price = Number(fd.get('price'));
-    if (!name || !Number.isInteger(price) || price < 0) throw new Error('Nom ou prix invalide.');
+    if (!name || !Number.isInteger(price) || price < 0) { setError('Nom ou prix invalide.'); return; }
     await run(async () => {
       const { error: e } = await sb.from('supplement_templates').update({
         name, price, description: String(fd.get('description') || '').trim() || null,
@@ -60,7 +60,7 @@ export default function SockTemplateManager() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const values = parse(String(fd.get('values') || ''));
-    if (!values.length) throw new Error('Ajoute au moins une valeur.');
+    if (!values.length) { setError('Ajoute au moins une valeur.'); return; }
     await run(async () => {
       const { error: e } = await sb.from('supplement_template_option_types').update({ values }).eq('id', option.id);
       if (e) throw e;
@@ -73,7 +73,7 @@ export default function SockTemplateManager() {
     const fd = new FormData(form);
     const name = String(fd.get('name') || '').trim();
     const values = parse(String(fd.get('values') || ''));
-    if (!name || !values.length) throw new Error('Indique le nom et les valeurs.');
+    if (!name || !values.length) { setError('Indique le nom et les valeurs.'); return; }
     await run(async () => {
       const { error: e } = await sb.from('supplement_template_option_types').insert({
         template_id: t.id, name, values, position: (t.supplement_template_option_types || []).length,
