@@ -6,7 +6,7 @@ import { computePricing } from '../lib/pricing.js';
 import { fcfa, normalizePhone } from '../lib/helpers.js';
 import { useAsync, must } from '../hooks/useAsync.js';
 
-// Le serveur recalcule les prix, promotions, frais de livraison et le stock.
+// Le serveur recalcule les prix, promotions et frais de livraison.
 export default function Checkout() {
   const nav = useNavigate();
   const { items, clear } = useCart();
@@ -105,7 +105,7 @@ export default function Checkout() {
           <div><span>Livraison</span><span>{!zone && !t.freeShipping ? 'Selon la zone' : fee ? fcfa(fee) : 'Offerte'}</span></div>
           <div className="grand"><span>Total</span><span>{fcfa(t.total + fee)}</span></div>
         </div>
-        <p className="muted">Le total final est confirmé à l'enregistrement de la commande (prix, promotions et stock vérifiés).</p>
+        <p className="muted">Le total final est recalculé à l'enregistrement de la commande.</p>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Envoi…' : 'Confirmer la commande'}</button>
         <Link className="btn btn--ghost" to="/panier">Retour au panier</Link>
       </form>
