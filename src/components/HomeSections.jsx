@@ -47,6 +47,7 @@ function Slider({ x, ratio, products = [], onQuickAdd, onOpenProduct, editorial 
   return (
     <Sec extra={editorial ? 'sw-image-slider sw-lookbook-section' : 'sw-image-slider'}>
       <Title>{x.title}</Title>
+      {editorial && x.config?.text ? <p className="sw-lookbook-intro">{x.config.text}</p> : null}
       <div className="carousel">
         {imgs.map((i, n) => {
           const product = products.find(p => p.id === i.product_id);
