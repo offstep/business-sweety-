@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Img from './Img.jsx';
 import ProductCard from './ProductCard.jsx';
@@ -7,15 +8,15 @@ import { useAsync, must } from '../hooks/useAsync.js';
 import { CARD_COLS, safe, toRoute } from '../lib/helpers.js';
 
 const Title = ({ children }) => (children ? <h2 className="sec-title">{children}</h2> : null);
-const Sec = ({ children }) => <section className="float-section">{children}</section>;
+const Sec = ({ children, extra = '' }) => <section className={`float-section sw-home-section ${extra}`}>{children}</section>;
 const Cta = ({ c }) => (c.button_label && toRoute(c.link_url) ? <SmartLink className="btn" to={c.link_url}>{c.button_label}</SmartLink> : null);
 
-function Grid({ title, list, s, large }) {
+function Grid({ title, list, s, large, carousel }) {
   if (!list?.length) return null;
   return (
-    <Sec>
+    <Sec extra={carousel ? 'sw-products-section' : ''}>
       <Title>{title}</Title>
-      <div className={`pgrid${large ? ' pgrid--large' : ''}`}>{list.map((p) => <ProductCard key={p.id} p={p} s={s} large={large} />)}</div>
+      <div className={`pgrid${large ? ' pgrid--large' : ''}${carousel ? ' sw-product-carousel' : ''}`}>{list.map((p) => <ProductCard key={p.id} p={p} s={s || {}} large={large} />)}</div>
     </Sec>
   );
 }
@@ -27,14 +28,24 @@ function Products({ x, s, def, filter, shuffle = false }) {
     const list = await must(q.order('created_at', { ascending: false }).limit(shuffle ? 24 : 8));
     return shuffle ? [...list].sort(() => Math.random() - 0.5).slice(0, 8) : list;
   }, []);
-  return <Grid title={x.title || def} list={data} s={s} large={x.config?.layout === 'large'} />;
+  return <Grid title={x.title || def} list={data} s={s} large={x.config?.layout === 'large'} carousel={x.config?.layout === 'carousel'} />;
+}
+
+function Spotlight({ x, s }) {
+  const id = x.config?.product_id;
+  const { data } = useAsync(async () => id ? must(sb.from('products').select(CARD_COLS).eq('id', id).eq('is_active', true).maybeSingle()) : null, [id]);
+  if (!data) return null;
+  return <Sec extra="sw-spotlight">
+    <div className="sw-spotlight-copy"><span className="sw-kicker">SÉLECTION SWEETY</span><Title>{x.title || 'Le coup de cœur'}</Title><p>Une pièce choisie pour compléter ton style.</p><Link className="btn" to={`/produits/${encodeURIComponent(data.slug)}`}>Découvrir le produit</Link></div>
+    <div className="sw-spotlight-product"><ProductCard p={data} s={s || {}} large /></div>
+  </Sec>;
 }
 
 function Slider({ x, ratio }) {
   const imgs = (x.config?.images ?? []).filter((i) => safe(i.url));
   if (!imgs.length) return null;
   return (
-    <Sec>
+    <Sec extra="sw-image-slider">
       <Title>{x.title}</Title>
       <div className="carousel">
         {imgs.map((i, n) => {
@@ -49,16 +60,14 @@ function Slider({ x, ratio }) {
 function Hero({ x }) {
   const c = x.config ?? {};
   if (!safe(c.image_url)) {
-    return (
-      <section className="hero hero--plain float-card">
-        {c.title && <h2>{c.title}</h2>}{c.subtitle && <p>{c.subtitle}</p>}<Cta c={c} />
-      </section>
-    );
+    return <section className="sw-home-hero sw-home-hero--plain">
+      <div><span className="sw-kicker">SWEETY BUSINESS</span>{c.title && <h1>{c.title}</h1>}{c.subtitle && <p>{c.subtitle}</p>}<Cta c={c} /></div>
+    </section>;
   }
   return (
-    <section className="hero float-card">
-      <Img src={c.image_url} ratio="img-frame--banner" alt={c.title ?? ''} eager />
-      <div className="hero-cap">{c.title && <h2>{c.title}</h2>}{c.subtitle && <p>{c.subtitle}</p>}<Cta c={c} /></div>
+    <section className="sw-home-hero">
+      <Img src={c.image_url} ratio="sw-hero-frame" alt={c.title ?? ''} eager />
+      <div className="sw-home-hero-copy"><span className="sw-kicker">SWEETY BUSINESS</span>{c.title && <h1>{c.title}</h1>}{c.subtitle && <p>{c.subtitle}</p>}<Cta c={c} /></div>
     </section>
   );
 }
@@ -67,74 +76,79 @@ function Pill({ x }) {
   const c = x.config ?? {};
   const t = c.title || c.text;
   if (!t) return null;
-  return toRoute(c.link_url)
-    ? <SmartLink className="pill-banner" to={c.link_url}>{t}</SmartLink>
-    : <div className="pill-banner">{t}</div>;
+  return <Sec extra="sw-pill-section">{toRoute(c.link_url) ? <SmartLink className="sw-pill" to={c.link_url}>{t}<span>Découvrir ↗</span></SmartLink> : <div className="sw-pill">{t}</div>}</Sec>;
 }
 
 function Categories({ x }) {
   const { data } = useAsync(() => must(sb.from('categories').select('id, name, slug, image_url').eq('is_active', true).order('position').order('name')), []);
   if (!data?.length) return null;
   const href = (k) => `/categories/${encodeURIComponent(k.slug)}`;
-  return (
-    <Sec>
-      <Title>{x.title || 'Catégories'}</Title>
-      {x.config?.style === 'chips' ? (
-        <div className="chips">{data.map((k) => <Link key={k.id} className="chip-link" to={href(k)}>{k.name}</Link>)}</div>
-      ) : (
-        <div className="carousel carousel--cats">
-          {data.map((k) => (
-            <Link key={k.id} className="catlink" to={href(k)}>
-              <Img src={k.image_url} ratio="img-frame--square" extra="round float-img" alt={k.name} />{k.name}
-            </Link>
-          ))}
-        </div>
-      )}
-    </Sec>
-  );
+  return <Sec extra="sw-categories-section">
+    <Title>{x.title || 'Explorer les catégories'}</Title>
+    {x.config?.style === 'chips' ? <div className="chips">{data.map((k) => <Link key={k.id} className="chip-link" to={href(k)}>{k.name}</Link>)}</div> :
+      <div className="sw-category-grid">{data.map((k) => <Link key={k.id} className="sw-category-card" to={href(k)}><Img src={k.image_url} ratio="img-frame--square" alt={k.name} extra="float-img" /><strong>{k.name}</strong><span>Explorer <b>↗</b></span></Link>)}</div>}
+  </Sec>;
 }
 
 function Promotions({ x }) {
-  const { data } = useAsync(() => must(sb.from('promotions').select('id, name').eq('is_active', true)), []);
+  const { data } = useAsync(() => must(sb.from('promotions').select('id, name, type, threshold, threshold_kind, discount_percent').eq('is_active', true)), []);
   if (!data?.length) return null;
-  return (
-    <Sec>
-      <Title>{x.title || 'Promotions'}</Title>
-      <div className="carousel">{data.map((p) => <div key={p.id} className="float-card promo-tile"><strong>{p.name}</strong></div>)}</div>
-    </Sec>
-  );
+  return <Sec extra="sw-promotions-section">
+    <Title>{x.title || 'Les offres du moment'}</Title>
+    <div className="sw-promo-grid">{data.map((p) => <article key={p.id} className="sw-promo-card"><span>OFFRE SWEETY</span><strong>{p.name}</strong><small>Ajoute tes articles au panier pour profiter de cette offre si ses conditions sont remplies.</small><Link to="/catalogue">Voir le catalogue ↗</Link></article>)}</div>
+  </Sec>;
 }
 
 function PartnerAds({ x }) {
   const { data } = useAsync(() => must(sb.from('ads').select('id, business_name, title, description, image_url, cta_label, link_url').eq('is_active', true)), []);
   if (!data?.length) return null;
-  return (
-    <Sec>
-      <Title>{x.title || 'Nos partenaires'}</Title>
-      <div className="carousel">
-        {data.map((a) => (
-          <article key={a.id} className="float-card ad">
-            <small className="ad-tag">Publicité · {a.business_name}</small>
-            <Img src={a.image_url} ratio="img-frame--wide" alt={a.title} />
-            <div className="pcard-body"><strong>{a.title}</strong><span className="muted">{a.description}</span></div>
-            {a.cta_label && toRoute(a.link_url) && (
-              <SmartLink className="btn btn--ghost ad-btn" to={a.link_url} target="_blank" rel="noopener sponsored">{a.cta_label}</SmartLink>
-            )}
-          </article>
-        ))}
-      </div>
-    </Sec>
-  );
+  return <Sec extra="sw-partners-section">
+    <Title>{x.title || 'Nos partenaires'}</Title>
+    <div className="sw-partner-grid">{data.map((a) => <article key={a.id} className="sw-partner-card">
+      <small>PARTENAIRE · {a.business_name}</small><Img src={a.image_url} ratio="img-frame--wide" alt={a.title} />
+      <div><strong>{a.title}</strong><p>{a.description}</p>{a.cta_label && toRoute(a.link_url) && <SmartLink className="btn btn--ghost" to={a.link_url} target="_blank" rel="noopener sponsored">{a.cta_label}</SmartLink>}</div>
+    </article>)}</div>
+  </Sec>;
 }
 
 function TextImage({ x }) {
   const c = x.config ?? {};
-  return (
-    <section className="float-section textimg">
-      <Img src={c.image_url} ratio="img-frame--wide" extra="float-img" alt={c.title ?? ''} />
-      <div>{c.title && <h2 className="sec-title">{c.title}</h2>}<p className="muted">{c.text}</p><Cta c={c} /></div>
-    </section>
-  );
+  if (!safe(c.image_url) && !c.text && !c.title) return null;
+  return <Sec extra="sw-text-image">
+    {safe(c.image_url) && <Img src={c.image_url} ratio="img-frame--wide" extra="float-img" alt={c.title ?? ''} />}
+    <div>{c.title && <h2 className="sec-title">{c.title}</h2>}<p>{c.text}</p><Cta c={c} /></div>
+  </Sec>;
+}
+
+function Marquee({ x }) {
+  const lines = String(x.config?.text || '').split('\n').map(v => v.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  return <div className="sw-marquee" aria-label={lines.join(' · ')}><div>{[...lines, ...lines].map((line, i) => <span key={i}>{line}<i>✦</i></span>)}</div></div>;
+}
+
+function Features({ x }) {
+  const items = String(x.config?.text || '').split('\n').map(line => line.split('|').map(v => v.trim())).filter(v => v[0]);
+  if (!items.length) return null;
+  return <Sec extra="sw-features-section"><Title>{x.title || 'Pourquoi choisir Sweety ?'}</Title><div className="sw-features-grid">{items.map(([title, desc], i) => <article key={i}><span>{['01','02','03','04'][i % 4]}</span><strong>{title}</strong>{desc && <p>{desc}</p>}</article>)}</div></Sec>;
+}
+
+function Countdown({ x }) {
+  const end = x.config?.ends_at ? new Date(x.config.ends_at).getTime() : 0;
+  const [left, setLeft] = useState(Math.max(0, end - Date.now()));
+  useEffect(() => { if (!end) return; const id = setInterval(() => setLeft(Math.max(0, end - Date.now())), 1000); return () => clearInterval(id); }, [end]);
+  if (!end || left <= 0) return null;
+  const days = Math.floor(left / 86400000), hours = Math.floor(left % 86400000 / 3600000), mins = Math.floor(left % 3600000 / 60000), secs = Math.floor(left % 60000 / 1000);
+  return <Sec extra="sw-countdown-section"><div><span className="sw-kicker">TEMPS LIMITÉ</span><Title>{x.title || x.config?.title || 'Offre spéciale'}</Title><p>{x.config?.subtitle}</p><Cta c={x.config || {}} /></div><div className="sw-countdown">{[[days,'JOURS'],[hours,'HEURES'],[mins,'MIN'],[secs,'SEC']].map(([n,l]) => <span key={l}><b>{String(n).padStart(2,'0')}</b><small>{l}</small></span>)}</div></Sec>;
+}
+
+function Collage({ x }) {
+  const imgs = (x.config?.images || []).filter(i => safe(i.url));
+  if (!imgs.length) return null;
+  return <Sec extra="sw-collage-section"><Title>{x.title}</Title><div className="sw-collage">{imgs.slice(0,4).map((im,i)=><div key={i}><Img src={im.url} ratio="img-frame--wide" alt={im.alt || ''}/></div>)}</div></Sec>;
+}
+
+function AdInvite({ x }) {
+  return <section className="sw-ad-invite"><div><span className="sw-kicker">ESPACE PARTENAIRE</span><h2>{x.title || 'Faites connaître votre commerce'}</h2><p>Présentez votre activité à la communauté Sweety Business grâce à un espace publicitaire dédié.</p></div><a className="btn" href="mailto:sweetybusiness@outlook.fr?subject=Publicit%C3%A9%20sur%20Sweety%20Business">Proposer ma publicité ↗</a></section>;
 }
 
 export default function Section({ x, s }) {
@@ -142,15 +156,21 @@ export default function Section({ x, s }) {
   switch (x.type) {
     case 'hero_banner': return <Hero x={x} />;
     case 'custom_banner': return safe(c.image_url) ? <Hero x={x} /> : <Pill x={x} />;
-    case 'image_slider':
+    case 'image_slider': return <Slider x={x} ratio="img-frame--wide" />;
     case 'carousel': return <Slider x={x} ratio="img-frame--wide" />;
     case 'categories': return <Categories x={x} />;
-    case 'popular': return <Products x={x} s={s} def="Produits populaires" filter={(q) => q.eq('is_popular', true)} />;
-    case 'new_arrivals': return <Products x={x} s={s} def="Nouveautés" />;
-    case 'recommendations': return <Products x={x} s={s} def="Recommandations" shuffle />;
+    case 'popular': return <Products x={x} s={s} def="Les plus appréciés" filter={(q) => q.eq('is_popular', true)} />;
+    case 'new_arrivals': return <Products x={x} s={s} def="Les nouveautés" />;
+    case 'recommendations': return <Products x={x} s={s} def="À découvrir" shuffle />;
     case 'promotions': return <Promotions x={x} />;
     case 'partner_ads': return <PartnerAds x={x} />;
     case 'text_image': return <TextImage x={x} />;
+    case 'marquee': return <Marquee x={x} />;
+    case 'countdown': return <Countdown x={x} />;
+    case 'features': return <Features x={x} />;
+    case 'collage': return <Collage x={x} />;
+    case 'spotlight': return <Spotlight x={x} s={s} />;
+    case 'ad_invite': return <AdInvite x={x} />;
     default: return null;
   }
 }
