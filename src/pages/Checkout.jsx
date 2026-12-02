@@ -70,6 +70,11 @@ export default function Checkout() {
       const { data, error } = await sb.rpc('create_order', { p: payload });
       if (error) throw error;
       try {
+        let analyticsSession = sessionStorage.getItem('sw_analytics_session');
+        if (!analyticsSession) { analyticsSession = crypto.randomUUID(); sessionStorage.setItem('sw_analytics_session', analyticsSession); }
+        await sb.from('store_analytics_events').insert({ session_id: analyticsSession, event_type: 'checkout_completed', page: 'checkout', cart_items: items.reduce((n, item) => n + item.qty, 0) });
+      } catch { /* Le suivi statistique ne doit jamais bloquer une commande. */ }
+      try {
         sessionStorage.setItem('sb_last_order', JSON.stringify({ ref: data.order_number, phone }));
         sessionStorage.removeItem('sb_code');
       } catch {}
