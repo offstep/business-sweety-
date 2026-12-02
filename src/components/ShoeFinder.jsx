@@ -125,8 +125,7 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
         {requests.length>0&&<div className="sf-request-area">
           <button type="button" className="sf-request-toggle" onClick={()=>setShowRequests(v=>!v)}><span><b>Un modèle précis te plaît ?</b><small>Découvre les modèles à demander en précommande.</small></span><strong>{showRequests?'−':'+'}</strong></button>
           {showRequests&&<div className="sf-product-grid sf-request-grid">{requests.map(({product:p})=><article className="sf-product-card sf-request-card" key={p.id}>
-            <button type="button" className="sf-product-open" onClick={()=>onOpenProduct?.(p)} aria-label={"Voir "+p.name}><span className="sf-product-image">{imageOf(p)?<img src={imageOf(p)} alt={p.name} loading="lazy"/>:<i>Photo à venir</i>}<small>NON DISPONIBLE EN {chosenSize.toUpperCase()}</small></span><span className="sf-product-meta"><b>{p.name}</b><small>{categoryById.get(p.category_id)||'Chaussures'}</small><strong>{money(p.price)}</strong></span></div>
-            <button type="button" className="sf-view-product" onClick={()=>onOpenProduct?.(p)}>Voir la fiche produit complète <span>↗</span></button>
+            <button type="button" className="sf-product-open" onClick={()=>onOpenProduct?.(p)} aria-label={"Voir "+p.name}><span className="sf-product-image">{imageOf(p)?<img src={imageOf(p)} alt={p.name} loading="lazy"/>:<i>Photo à venir</i>}<small>NON DISPONIBLE EN {chosenSize.toUpperCase()}</small></span><span className="sf-product-meta"><b>{p.name}</b><small>{categoryById.get(p.category_id)||'Chaussures'}</small><strong>{money(p.price)}</strong></span></button>
             <button type="button" className="sf-preorder" onClick={()=>onPreorder?.(p,size,color)}>Demander une précommande <span>↗</span></button>
           </article>)}</div>}
         </div>}
