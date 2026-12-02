@@ -8,7 +8,7 @@ if (!fs.existsSync(htmlPath)) throw new Error('public/storefront.html est manqua
 if (!fs.existsSync(configPath)) throw new Error('public/storefront-config.js est manquant');
 
 const html = fs.readFileSync(htmlPath, 'utf8');
-const modules = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+const modules = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter((m) => /type=["']module["']/.test(m[1]) && !/src=/.test(m[1]));
 if (modules.length !== 1) throw new Error('La boutique doit contenir exactement un module JavaScript intégré.');
 
