@@ -41,11 +41,11 @@ function Spotlight({ x, s }) {
   </Sec>;
 }
 
-function Slider({ x, ratio, products = [], onQuickAdd, onOpenProduct }) {
+function Slider({ x, ratio, products = [], onQuickAdd, onOpenProduct, editorial = false }) {
   const imgs = (x.config?.images ?? []).filter((i) => safe(i.url));
   if (!imgs.length) return null;
   return (
-    <Sec extra="sw-image-slider">
+    <Sec extra={editorial ? 'sw-image-slider sw-lookbook-section' : 'sw-image-slider'}>
       <Title>{x.title}</Title>
       <div className="carousel">
         {imgs.map((i, n) => {
@@ -180,6 +180,7 @@ export default function Section({ x, s, products = [], onQuickAdd, onOpenProduct
     case 'custom_banner': return safe(c.image_url) ? <Hero x={x} /> : <Pill x={x} />;
     case 'image_slider': return <Slider x={x} ratio="img-frame--wide" products={products} onQuickAdd={onQuickAdd} onOpenProduct={onOpenProduct} />;
     case 'carousel': return <Slider x={x} ratio="img-frame--wide" products={products} onQuickAdd={onQuickAdd} onOpenProduct={onOpenProduct} />;
+    case 'lookbook': return <Slider x={x} ratio="img-frame--wide" products={products} onQuickAdd={onQuickAdd} onOpenProduct={onOpenProduct} editorial />;
     case 'categories': return <Categories x={x} />;
     case 'popular': return <Products x={x} s={s} def="Les plus appréciés" filter={(q) => q.eq('is_popular', true)} />;
     case 'new_arrivals': return <Products x={x} s={s} def="Les nouveautés" />;
