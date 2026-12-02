@@ -1,4 +1,5 @@
 import { HashRouter, Route, Routes } from 'react-router-dom';
+import StorefrontFrame from './components/StorefrontFrame.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
 import ProductsList from './pages/admin/ProductsList.jsx';
 import ProductEdit from './pages/admin/ProductEdit.jsx';
@@ -9,17 +10,6 @@ import { Orders as Sales } from './pages/admin/Sales.jsx';
 import { Home as Content } from './pages/admin/Content.jsx';
 import Analytics from './pages/admin/Analytics.jsx';
 
-function StoreRebuildNotice() {
-  return (
-    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center', fontFamily: 'system-ui, sans-serif', color: '#172033' }}>
-      <section>
-        <p style={{ letterSpacing: '.2em', fontSize: 12 }}>SWEETY STORE</p>
-        <h1 style={{ fontSize: 'clamp(32px, 7vw, 56px)' }}>Nouvelle expérience en préparation.</h1>
-        <p>Notre boutique revient bientôt.</p>
-      </section>
-    </main>
-  );
-}
 
 export default function App() {
   return (
@@ -36,7 +26,7 @@ export default function App() {
           <Route path="reglages" element={<Settings />} />
           <Route path="administrateurs" element={<Admins />} />
         </Route>
-        <Route path="*" element={<StoreRebuildNotice />} />
+        <Route path="*" element={<StorefrontFrame />} />
       </Routes>
     </HashRouter>
   );
