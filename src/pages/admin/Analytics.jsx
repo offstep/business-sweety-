@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { sb } from '../../lib/supabase';
 import { Loading } from './common';
@@ -16,7 +16,7 @@ export default function Analytics() {
   const [days, setDays] = useState(30);
   const [version, setVersion] = useState(0);
   const [state, setState] = useState({ loading: true, events: [], orders: [], error: '' });
-  useMemo(() => {
+  useEffect(() => {
     let live = true;
     const since = new Date(Date.now() - days * 86400000).toISOString();
     setState((s) => ({ ...s, loading: true, error: '' }));
