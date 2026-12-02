@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useId, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { sb } from '../lib/supabase.js';
 import ShoeFinder from '../components/ShoeFinder.jsx';
+import HomeSection from '../components/HomeSections.jsx';
 
 const money = (n) => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; } };
@@ -48,6 +49,7 @@ export default function SweetyBusiness({ initialTab }) {
   const [tab,setTab] = useState(initialTab || (location.pathname.includes('catalogue') ? 'cat' : 'home'));
   const [products,setProducts] = useState([]);
   const [categories,setCategories] = useState([]);
+  const [homeSections,setHomeSections] = useState([]);
   const [ads,setAds] = useState([]);
   const [notifications,setNotifications] = useState([]);
   const [settings,setSettings] = useState({shop_name:'Sweety Business',whatsapp_number:''});
@@ -82,18 +84,19 @@ export default function SweetyBusiness({ initialTab }) {
     let alive=true;
     (async()=>{
       setLoading(true);
-      const [pr,ca,ad,no,st,zo,pm] = await Promise.all([
+      const [pr,ca,ad,no,st,zo,pm,hs] = await Promise.all([
         sb.from('products').select('id,name,slug,description,price,category_id,is_popular,created_at,product_images(id,url,position),option_types(id,name,kind,option_values(id,label,color_hex,image_id,is_available)),product_variant_size_availability(color_value_id,size_value_id,is_available),supplements(id,name,description,price,image_url,is_required,is_active,supplement_option_types(id,name,values,value_images))').eq('is_active',true).order('created_at',{ascending:false}),
         sb.from('categories').select('id,name,slug,image_url').eq('is_active',true).order('position').order('name'),
         sb.from('ads').select('id,business_name,title,description,image_url,cta_label,link_url,format,placement,starts_at,ends_at').eq('is_active',true),
         sb.from('notifications').select('id,title,body,link_url,kind,created_at').eq('is_active',true).order('created_at',{ascending:false}).limit(20),
         sb.from('settings').select('shop_name,whatsapp_number,delivery_estimate,pickup_address,address').eq('id',1).maybeSingle(),
         sb.from('delivery_zones').select('id,name,fee,is_pickup').eq('is_active',true).order('name'),
-        sb.from('promotions').select('id,name,type,threshold_kind,threshold,discount_percent,gift_product_id,applies_to_all,starts_at,ends_at,promotion_products(product_id),gift:products!promotions_gift_product_id_fkey(id,name,price,product_images(url,position))').eq('is_active',true)
+        sb.from('promotions').select('id,name,type,threshold_kind,threshold,discount_percent,gift_product_id,applies_to_all,starts_at,ends_at,promotion_products(product_id),gift:products!promotions_gift_product_id_fkey(id,name,price,product_images(url,position))').eq('is_active',true),
+        sb.from('home_sections').select('id,type,title,config,position,is_visible').eq('is_visible',true).order('position')
       ]);
       if(!alive)return;
       if(pr.error) setError(pr.error.message);
-      setProducts(pr.data||[]); setCategories(ca.data||[]);
+      setProducts(pr.data||[]); setCategories(ca.data||[]); setHomeSections(hs.data||[]);
       const now=Date.now();
       setAds((ad.data||[]).filter(x=>(!x.starts_at||new Date(x.starts_at).getTime()<=now)&&(!x.ends_at||new Date(x.ends_at).getTime()>=now)));
       setNotifications(no.data||[]);
@@ -194,23 +197,7 @@ export default function SweetyBusiness({ initialTab }) {
     <div className="sb-aur" aria-hidden="true"><i/><i/></div>
     <header className="sb-top"><button className="sb-icon" onClick={()=>setSheet('notifications')} aria-label="Notifications"><Icon3D name="bell"/>{notifications.length>0&&<b>{notifications.length}</b>}</button><span className="sb-brand">Sweety<i>.Biz</i></span><div className="sb-actions"><button className="sb-icon" onClick={()=>{setTab('cat');setTimeout(()=>document.getElementById('sb-search')?.focus(),0)}} aria-label="Rechercher"><Icon3D name="search"/></button><button className="sb-icon" onClick={()=>setSheet('cart')} aria-label="Panier"><Icon3D name="bag"/><b>{cartCount}</b></button></div></header>
     <main className="sb-main">
-      {tab==='home'&&<section className="sb-view sb-home sb-original-home">
-        <div className="sb-count">
-          <h3>Prochain arrivage dans</h3>
-          <div>{countdown.map((value,i)=><div key={i}><b>{String(value).padStart(2,'0')}</b><small>{['JOURS','HEURES','MIN','SEC'][i]}</small></div>)}</div>
-        </div>
-        <div className="sb-welcome">Bienvenue chez Sweety Business</div>
-        <h2>Nouveautés</h2>
-        {loading?<p className="sb-empty">Chargement des produits…</p>:<div className="sb-row sb-home-product-row">{products.slice(0,8).map(productCard)}</div>}
-        {categories.map(category=>{const items=products.filter(p=>p.category_id===category.id);return items.length?<section className="sb-original-line" key={category.id}><h2>{category.name}</h2><div className="sb-grid">{items.slice(0,4).map(productCard)}</div></section>:null})}
-        <h2>Commerces partenaires</h2>
-        <div className="sb-row sb-partner-row">
-          {liveAds.length?liveAds.map(ad=><a className="sb-ad" key={ad.id} href={ad.link_url||'#'} target={ad.link_url?'_blank':undefined} rel="noopener sponsored">{ad.image_url&&<img src={ad.image_url} alt=""/>}<strong>{ad.title}</strong><span>{ad.business_name}</span><small>{ad.cta_label||ad.description||'Partenaire SWEETY'}</small></a>):<><div className="sb-ad big"><h3>Votre commerce en grand ici</h3><span>Bannière · Espace partenaire</span></div><div className="sb-ad"><h3>Espace partenaire</h3><span>Encart · Partenaire SWEETY</span></div><div className="sb-ad"><h3>Espace partenaire</h3><span>Encart · Partenaire SWEETY</span></div></>}
-        </div>
-        <div className="sb-pad"><button type="button" className="sb-btn sb-primary sb-partner-cta" onClick={()=>wa('Bonjour, je souhaite réserver un espace publicitaire sur Sweety Business.')}>Réserver un espace pub</button></div>
-        <section className="sb-original-contact"><span className="sb-eyebrow">BESOIN D'UN RENSEIGNEMENT ?</span><h2>Contact SWEETY</h2><a href="mailto:sweetybusiness@outlook.fr">sweetybusiness@outlook.fr ↗</a></section>
-        {error&&<p className="sb-error">{error}</p>}
-      </section>}
+      {tab==='home'&&<section className="sb-view sb-home sb-original-home"><div className="sw-home-sections">{loading?<p className="sb-empty">Chargement de la boutique…</p>:homeSections.map(section=><HomeSection key={section.id} x={section} s={settings}/>)}</div>{error&&<p className="sb-error">{error}</p>}</section>}}
             {tab==='cat'&&<section className="sb-view"><h2>Catalogue</h2><input id="sb-search" className="sb-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Chercher un modèle ou une marque"/><div className="sb-chips"><button className={"sb-chip"+(filter==='Tout'?" is-active":"")} onClick={()=>setFilter('Tout')}>Tout</button>{categories.map(c=><button key={c.id} className={"sb-chip"+(filter===c.name?" is-active":"")} onClick={()=>setFilter(c.name)}>{c.name}</button>)}</div><div className="sb-grid">{liveProducts.map(productCard)}</div>{!loading&&!liveProducts.length&&<p className="sb-empty">Aucun produit trouvé.</p>}</section>}
       {tab==='fav'&&<section className="sb-view"><h2>Mes favoris ♡</h2><p className="sb-muted">Retrouve ici les modèles que tu souhaites garder de côté.</p><div className="sb-grid">{products.filter(p=>favorites.includes(p.id)).map(productCard)}</div>{!products.some(p=>favorites.includes(p.id))&&<p className="sb-empty">Aucun favori pour le moment. Appuie sur le cœur d’un modèle pour le sauvegarder.</p>}</section>}
       {tab==='photos'&&<ShoeFinder products={products} categories={categories} loading={loading} onOpenProduct={openProduct} onQuickAdd={quickAdd} onPreorder={requestPreorder}/> }
