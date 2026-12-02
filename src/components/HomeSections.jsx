@@ -147,6 +147,25 @@ function Collage({ x }) {
   return <Sec extra="sw-collage-section"><Title>{x.title}</Title><div className="sw-collage">{imgs.slice(0,4).map((im,i)=><div key={i}><Img src={im.url} ratio="img-frame--wide" alt={im.alt || ''}/></div>)}</div></Sec>;
 }
 
+function RichText({ x }) {
+  const c=x.config||{};
+  return <Sec extra="sw-rich-text"><span className="sw-kicker">{c.eyebrow||'L’UNIVERS SWEETY'}</span><Title>{x.title||c.title||'Le style commence ici.'}</Title>{c.text&&<p>{c.text}</p>}<Cta c={c}/></Sec>;
+}
+function MultiColumn({ x }) {
+  const items=String(x.config?.text||'').split('\n').map(v=>v.split('|').map(t=>t.trim())).filter(v=>v[0]);
+  if(!items.length)return null;
+  return <Sec extra="sw-multicolumn"><Title>{x.title||'L’expérience SWEETY'}</Title><div className="sw-multicolumn-grid">{items.slice(0,4).map(([title,desc],i)=><article key={i}><span>0{i+1}</span><b>{title}</b>{desc&&<p>{desc}</p>}</article>)}</div></Sec>;
+}
+function Testimonials({ x }) {
+  const items=String(x.config?.text||'').split('\n').map(v=>v.split('|').map(t=>t.trim())).filter(v=>v[1]);
+  if(!items.length)return null;
+  return <Sec extra="sw-testimonials"><Title>{x.title||'Elles parlent de SWEETY'}</Title><div className="sw-testimonial-row">{items.slice(0,6).map(([name,quote,detail],i)=><blockquote key={i}><span aria-hidden="true">“</span><p>{quote}</p><b>{name||'Cliente SWEETY'}</b>{detail&&<small>{detail}</small>}</blockquote>)}</div></Sec>;
+}
+function VideoSection({ x }) {
+  const url=x.config?.video_url;
+  if(!safe(url))return null;
+  return <Sec extra="sw-video-section"><Title>{x.title||'Dans l’univers SWEETY'}</Title><video controls playsInline preload="metadata" poster={safe(x.config?.image_url)?x.config.image_url:undefined}><source src={url}/></video>{x.config?.text&&<p>{x.config.text}</p>}</Sec>;
+}
 function AdInvite({ x }) {
   return <section className="sw-ad-invite"><div><span className="sw-kicker">ESPACE PARTENAIRE</span><h2>{x.title || 'Faites connaître votre commerce'}</h2><p>Présentez votre activité à la communauté Sweety Business grâce à un espace publicitaire dédié.</p></div><a className="btn" href="mailto:sweetybusiness@outlook.fr?subject=Publicit%C3%A9%20sur%20Sweety%20Business">Proposer ma publicité ↗</a></section>;
 }
@@ -170,6 +189,13 @@ export default function Section({ x, s }) {
     case 'features': return <Features x={x} />;
     case 'collage': return <Collage x={x} />;
     case 'spotlight': return <Spotlight x={x} s={s} />;
+    case 'rich_text': return <RichText x={x} />;
+    case 'multicolumn': return <MultiColumn x={x} />;
+    case 'testimonials': return <Testimonials x={x} />;
+    case 'video': return <VideoSection x={x} />;
+    case 'collection_list': return <Categories x={x} />;
+    case 'image_with_text': return <TextImage x={x} />;
+    case 'featured_collection': return <Products x={x} s={s} def="La collection à découvrir" filter={(q) => x.config?.category_id ? q.eq('category_id',x.config.category_id) : q} />;
     case 'ad_invite': return <AdInvite x={x} />;
     default: return null;
   }
