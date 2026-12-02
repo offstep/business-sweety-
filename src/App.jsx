@@ -24,6 +24,7 @@ import { Orders as Sales } from './pages/admin/Sales.jsx';
 import { Home as Content } from './pages/admin/Content.jsx';
 import Analytics from './pages/admin/Analytics.jsx';
 import { configured, sb } from './lib/supabase.js';
+import { trackPageView, trackStoreEvent } from './lib/analytics.js';
 
 function SessionBridge() {
   const navigate = useNavigate();
@@ -45,7 +46,16 @@ function SessionBridge() {
 
 function ScrollManager() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    trackPageView(pathname);
+  }, [pathname]);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') trackStoreEvent('heartbeat', window.location.hash.split('?')[0] || '/', 0, 30);
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
   return null;
 }
 
