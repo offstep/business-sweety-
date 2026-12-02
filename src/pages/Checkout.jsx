@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { sb } from '../lib/supabase.js';
 import { useCart } from '../contexts/CartContext.jsx';
 import { computePricing } from '../lib/pricing.js';
 import { fcfa, normalizePhone } from '../lib/helpers.js';
 import { useAsync, must } from '../hooks/useAsync.js';
+import { trackStoreEvent } from '../lib/analytics.js';
 
 // Le serveur recalcule les prix, promotions et frais de livraison.
 export default function Checkout() {
@@ -28,6 +29,10 @@ export default function Checkout() {
   });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+
+  useEffect(() => {
+    if (items.length) trackStoreEvent('checkout_started', '/commande', items.reduce((n, item) => n + item.qty, 0));
+  }, []);
 
   const t = useMemo(() => computePricing({ lines: items, promotions }), [items, rows]);
   const zone = (zones ?? []).find((z) => z.id === zoneId);
