@@ -4,8 +4,17 @@ import { ShopProvider } from './contexts/ShopContext.jsx';
 import { CartProvider } from './contexts/CartContext.jsx';
 import { FavProvider } from './contexts/FavContext.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
-import SweetyStore from './pages/SweetyStore.jsx';
+import ShopLayout from './layouts/ShopLayout.jsx';
+import Home from './pages/Home.jsx';
+import Catalogue from './pages/Catalogue.jsx';
+import Product from './pages/Product.jsx';
+import Finder from './pages/Finder.jsx';
+import Cart from './pages/Cart.jsx';
+import Checkout from './pages/Checkout.jsx';
+import Confirmation from './pages/Confirmation.jsx';
 import Account from './pages/Account.jsx';
+import Notifications from './pages/Notifications.jsx';
+import Favorites from './pages/Favorites.jsx';
 import ProductsList from './pages/admin/ProductsList.jsx';
 import ProductEdit from './pages/admin/ProductEdit.jsx';
 import Categories from './pages/admin/Categories.jsx';
@@ -21,34 +30,70 @@ function SessionBridge() {
   useEffect(() => {
     const { data } = sb.auth.onAuthStateChange((event) => {
       if (event !== 'SIGNED_IN') return;
-      try { const target = sessionStorage.getItem('sw_after_login'); if (target) { sessionStorage.removeItem('sw_after_login'); navigate(target, { replace: true }); } } catch {}
+      try {
+        const target = sessionStorage.getItem('sw_after_login');
+        if (target) {
+          sessionStorage.removeItem('sw_after_login');
+          navigate(target, { replace: true });
+        }
+      } catch {}
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);
   return null;
 }
+
 function ScrollManager() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
   return null;
 }
+
 function StoreRoutes() {
   return <Routes>
-    <Route path="/" element={<SweetyStore/>}/>
-    <Route path="catalogue" element={<SweetyStore/>}/>
-    <Route path="finder" element={<SweetyStore/>}/>
-    <Route path="categories/:slug" element={<SweetyStore/>}/>
-    <Route path="produits/:slug" element={<SweetyStore/>}/>
-    <Route path="panier" element={<SweetyStore/>}/>
-    <Route path="commande" element={<SweetyStore/>}/>
-    <Route path="confirmation" element={<SweetyStore/>}/>
-    <Route path="compte" element={<Account/>}/>
-    <Route path="notifications" element={<SweetyStore/>}/>
-    <Route path="favoris" element={<SweetyStore/>}/>
-    <Route path="*" element={<SweetyStore/>}/>
+    <Route element={<ShopLayout />}>
+      <Route index element={<Home />} />
+      <Route path="catalogue" element={<Catalogue />} />
+      <Route path="finder" element={<Finder />} />
+      <Route path="categories/:slug" element={<Catalogue />} />
+      <Route path="produits/:slug" element={<Product />} />
+      <Route path="panier" element={<Cart />} />
+      <Route path="commande" element={<Checkout />} />
+      <Route path="confirmation" element={<Confirmation />} />
+      <Route path="compte" element={<Account />} />
+      <Route path="notifications" element={<Notifications />} />
+      <Route path="favoris" element={<Favorites />} />
+      <Route path="*" element={<Home />} />
+    </Route>
   </Routes>;
 }
+
 export default function App() {
   if (!configured) return <div className="empty">Configuration Supabase manquante.</div>;
-  return <HashRouter><ShopProvider><CartProvider><FavProvider><ScrollManager/><SessionBridge/><Routes><Route path="/*" element={<StoreRoutes/>}/><Route path="/admin" element={<AdminLayout/>}><Route index element={<ProductsList/>}/><Route path="dashboard" element={<Analytics/>}/><Route path="produits/nouveau" element={<ProductEdit/>}/><Route path="produits/:id" element={<ProductEdit/>}/><Route path="ventes" element={<Sales/>}/><Route path="contenu" element={<Content/>}/><Route path="categories" element={<Categories/>}/><Route path="reglages" element={<Settings/>}/><Route path="administrateurs" element={<Admins/>}/></Route></Routes></FavProvider></CartProvider></ShopProvider></HashRouter>;
+  return (
+    <HashRouter>
+      <ShopProvider>
+        <CartProvider>
+          <FavProvider>
+            <ScrollManager />
+            <SessionBridge />
+            <Routes>
+              <Route path="/*" element={<StoreRoutes />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<ProductsList />} />
+                <Route path="dashboard" element={<Analytics />} />
+                <Route path="produits/nouveau" element={<ProductEdit />} />
+                <Route path="produits/:id" element={<ProductEdit />} />
+                <Route path="ventes" element={<Sales />} />
+                <Route path="contenu" element={<Content />} />
+                <Route path="categories" element={<Categories />} />
+                <Route path="reglages" element={<Settings />} />
+                <Route path="administrateurs" element={<Admins />} />
+              </Route>
+            </Routes>
+          </FavProvider>
+        </CartProvider>
+      </ShopProvider>
+    </HashRouter>
+  );
 }
