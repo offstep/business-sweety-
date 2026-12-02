@@ -115,7 +115,7 @@ const cfg=window.SWEETY_SUPABASE_CONFIG;
 if(!cfg?.url||!cfg?.publishableKey)throw new Error("Configuration Supabase manquante");
 window.__sweetySb=createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const {useState,useEffect,useContext,createContext}=React,html=htm.bind(React.createElement),X=createContext();
-const F=n=>n.toLocaleString('fr-FR')+' FCFA',COL={Noir:'#1b1b1d',Blanc:'#f3efe8',Rose:'#e7a6b8',Beige:'#cbb596',Bleu:'#3b5b8c'},SZ=[36,37,38,39,40,41,42];
+const F=n=>n.toLocaleString('fr-FR')+' FCFA',COL={Noir:'#1b1b1d',Blanc:'#f3efe8',Rose:'#e7a6b8',Beige:'#cbb596',Bleu:'#3b5b8c'};
 /* Données d’exemple : remplacer P et A par les requêtes Supabase (produits, variantes couleur/pointure, accessoires). */
 let P=[], A=[];
 let STY=[], CATS=[], SZ=[], NOW=new Date();
