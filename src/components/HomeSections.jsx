@@ -41,18 +41,41 @@ function Spotlight({ x, s }) {
   </Sec>;
 }
 
-function Slider({ x, ratio }) {
+function Slider({ x, ratio, products = [], onQuickAdd, onOpenProduct, editorial = false }) {
+  const [drawerProduct, setDrawerProduct] = useState(null);
+  const [openDrawerPanel, setOpenDrawerPanel] = useState('details');
   const imgs = (x.config?.images ?? []).filter((i) => safe(i.url));
   if (!imgs.length) return null;
   return (
-    <Sec extra="sw-image-slider">
+    <Sec extra={editorial ? 'sw-image-slider sw-lookbook-section' : 'sw-image-slider'}>
       <Title>{x.title}</Title>
+      {editorial && x.config?.text ? <p className="sw-lookbook-intro">{x.config.text}</p> : null}
       <div className="carousel">
         {imgs.map((i, n) => {
-          const el = <Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" />;
-          return toRoute(i.link) ? <SmartLink key={n} to={i.link}>{el}</SmartLink> : <div key={n}>{el}</div>;
+          const product = products.find(p => p.id === i.product_id);
+          return <article className={'sw-gallery-card' + (product ? ' has-product' : '')} key={n}>
+            {product ? <button type="button" className="sw-gallery-image" onClick={() => { setDrawerProduct({ product, image: i.url }); setOpenDrawerPanel('details'); }} aria-label={'Découvrir ' + product.name}><Img src={i.url} ratio={ratio} alt={i.alt || product.name} extra="float-img" /></button> : toRoute(i.link) ? <SmartLink to={i.link}><Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" /></SmartLink> : <Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" />}
+            {product && <><div className="sw-gallery-product"><b>{product.name}</b><small>{Number(product.price || 0).toLocaleString('fr-FR')} FCFA</small></div><button type="button" className="sw-gallery-cart" onClick={() => onQuickAdd?.(product)} aria-label={'Ajouter ' + product.name + ' au panier'} title="Ajouter au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L21 9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button></>}
+          </article>;
         })}
       </div>
+      {drawerProduct && <div className="sw-lookbook-drawer-layer" role="presentation">
+        <button type="button" className="sw-lookbook-drawer-backdrop" aria-label="Fermer le tiroir" onClick={() => setDrawerProduct(null)} />
+        <aside className="sw-lookbook-drawer" role="dialog" aria-modal="true" aria-label={'Découvrir ' + drawerProduct.product.name}>
+          <div className="sw-lookbook-drawer-grip" />
+          <header className="sw-lookbook-drawer-head"><span>SWEETY SELECT · LE LOOKBOOK</span><button type="button" onClick={() => setDrawerProduct(null)} aria-label="Fermer">×</button></header>
+          <div className="sw-lookbook-drawer-visual"><Img src={drawerProduct.image} ratio="img-frame--wide" alt={drawerProduct.product.name} /></div>
+          <div className="sw-lookbook-drawer-body"><small className="sw-lookbook-drawer-kicker">LA SÉLECTION SWEETY</small><h2>{drawerProduct.product.name}</h2><strong>{Number(drawerProduct.product.price || 0).toLocaleString('fr-FR')} FCFA</strong>
+            <p className="sw-lookbook-drawer-lead">Une silhouette qui affirme ton style. Explore les détails de cette sélection et trouve la paire qui te ressemble.</p>
+            <div className="sw-lookbook-drawer-accordions">
+              <section className={openDrawerPanel==='details'?'is-open':''}><button type="button" onClick={() => setOpenDrawerPanel(openDrawerPanel==='details'?'': 'details')}>Le modèle <span>{openDrawerPanel==='details'?'−':'+'}</span></button>{openDrawerPanel==='details'&&<p>{drawerProduct.product.description || 'Une paire sélectionnée avec soin par SWEETY. Un modèle à découvrir dans ses moindres détails.'}</p>}</section>
+              <section className={openDrawerPanel==='sizes'?'is-open':''}><button type="button" onClick={() => setOpenDrawerPanel(openDrawerPanel==='sizes'?'':'sizes')}>Couleurs & pointures <span>{openDrawerPanel==='sizes'?'−':'+'}</span></button>{openDrawerPanel==='sizes'&&<div className="sw-lookbook-drawer-options">{(drawerProduct.product.option_types||[]).map(t=><div key={t.id}><b>{t.name}</b><span>{(t.option_values||[]).map(v=>v.label).join(' · ') || 'À confirmer en boutique'}</span></div>)}</div>}</section>
+              <section className={openDrawerPanel==='service'?'is-open':''}><button type="button" onClick={() => setOpenDrawerPanel(openDrawerPanel==='service'?'':'service')}>L’expérience SWEETY <span>{openDrawerPanel==='service'?'−':'+'}</span></button>{openDrawerPanel==='service'&&<p>Conseils personnalisés, commande simple et accompagnement pour choisir la bonne pointure. Les modalités de livraison sont précisées lors de la commande.</p>}</section>
+            </div>
+            <div className="sw-lookbook-drawer-actions"><button type="button" className="sw-lookbook-drawer-secondary" onClick={() => { onQuickAdd?.(drawerProduct.product); setDrawerProduct(null); }}>Ajouter au panier</button><button type="button" className="sw-lookbook-drawer-primary" onClick={() => { const p=drawerProduct.product; setDrawerProduct(null); onOpenProduct?.(p); }}>Voir la fiche produit <span>↗</span></button></div>
+          </div>
+        </aside>
+      </div>}
     </Sec>
   );
 }
@@ -170,13 +193,14 @@ function AdInvite({ x }) {
   return <section className="sw-ad-invite"><div><span className="sw-kicker">ESPACE PARTENAIRE</span><h2>{x.title || 'Faites connaître votre commerce'}</h2><p>Présentez votre activité à la communauté Sweety Business grâce à un espace publicitaire dédié.</p></div><a className="btn" href="mailto:sweetybusiness@outlook.fr?subject=Publicit%C3%A9%20sur%20Sweety%20Business">Proposer ma publicité ↗</a></section>;
 }
 
-export default function Section({ x, s }) {
+export default function Section({ x, s, products = [], onQuickAdd, onOpenProduct }) {
   const c = x.config ?? {};
   switch (x.type) {
     case 'hero_banner': return <Hero x={x} />;
     case 'custom_banner': return safe(c.image_url) ? <Hero x={x} /> : <Pill x={x} />;
-    case 'image_slider': return <Slider x={x} ratio="img-frame--wide" />;
-    case 'carousel': return <Slider x={x} ratio="img-frame--wide" />;
+    case 'image_slider': return <Slider x={x} ratio="img-frame--wide" products={products} onQuickAdd={onQuickAdd} onOpenProduct={onOpenProduct} />;
+    case 'carousel': return <Slider x={x} ratio="img-frame--wide" products={products} onQuickAdd={onQuickAdd} onOpenProduct={onOpenProduct} />;
+    case 'lookbook': return <Slider x={x} ratio="img-frame--wide" products={products} onQuickAdd={onQuickAdd} onOpenProduct={onOpenProduct} editorial />;
     case 'categories': return <Categories x={x} />;
     case 'popular': return <Products x={x} s={s} def="Les plus appréciés" filter={(q) => q.eq('is_popular', true)} />;
     case 'new_arrivals': return <Products x={x} s={s} def="Les nouveautés" />;

@@ -3,7 +3,7 @@ import { sb } from '../../lib/supabase';
 import { fcfa } from '../../lib/utils';
 import { Badge, DateFields, Del, Form, Loading, Thumb, Toggle, iso, period, upload, useAdmin, useLoad } from './common';
 
-const SECTIONS = { hero_banner: 'Bannière principale', image_slider: "Slider d'images", carousel: 'Carrousel tactile', categories: 'Catégories', popular: 'Produits populaires', new_arrivals: 'Nouveautés', promotions: 'Promotions', recommendations: 'Recommandations', partner_ads: 'Publicités partenaires', text_image: 'Texte et image', custom_banner: 'Bannière personnalisée', marquee: 'Bandeau défilant', countdown: 'Vente flash (compte à rebours)', features: 'Atouts de la boutique', collage: "Collage d'images flottantes", spotlight: 'Produit à la une', ad_invite: 'Invitation à faire sa publicité', rich_text: 'Texte éditorial', multicolumn: 'Colonnes / avantages', testimonials: 'Témoignages clients', video: 'Vidéo', collection_list: 'Liste de collections', image_with_text: 'Image et texte', featured_collection: 'Collection mise en avant' };
+const SECTIONS = { hero_banner: 'Bannière principale', image_slider: "Slider d'images", carousel: 'Carrousel tactile', categories: 'Catégories', popular: 'Produits populaires', new_arrivals: 'Nouveautés', promotions: 'Promotions', recommendations: 'Recommandations', partner_ads: 'Publicités partenaires', text_image: 'Texte et image', custom_banner: 'Bannière personnalisée', marquee: 'Bandeau défilant', countdown: 'Vente flash (compte à rebours)', features: 'Atouts de la boutique', collage: "Collage d'images flottantes", spotlight: 'Produit à la une', ad_invite: 'Invitation à faire sa publicité', rich_text: 'Texte éditorial', multicolumn: 'Colonnes / avantages', testimonials: 'Témoignages clients', video: 'Vidéo', collection_list: 'Liste de collections', image_with_text: 'Image et texte', featured_collection: 'Collection mise en avant', lookbook: 'Éditorial / Lookbook de marque' };
 
 // ---------- Accueil (sections) ----------
 export function Home() {
@@ -55,7 +55,7 @@ export function SectionEdit() {
   const { note } = useAdmin();
   const { data, version, reload } = useLoad(async () => {
     const { data: s } = await sb.from('home_sections').select('*').eq('id', id).maybeSingle();
-    const { data: prods } = s?.type === 'spotlight' ? await sb.from('products').select('id, name').order('name') : { data: [] };
+    const { data: prods } = ['spotlight','image_slider','carousel','lookbook'].includes(s?.type) ? await sb.from('products').select('id, name').eq('is_active', true).order('name') : { data: [] };
     const { data: cats } = s?.type === 'featured_collection' ? await sb.from('categories').select('id, name').eq('is_active', true).order('position') : { data: [] };
     return { s, prods, cats };
   }, [id]);
@@ -63,19 +63,19 @@ export function SectionEdit() {
   const { s, prods, cats } = data;
   if (!s) return <p className="empty">Section introuvable.</p>;
   const c = { ...(s.config ?? {}) }; c.images = c.images ?? [];
-  const sliders = ['image_slider', 'carousel', 'collage'].includes(s.type);
+  const sliders = ['image_slider', 'carousel', 'collage', 'lookbook'].includes(s.type);
 
   const save = async (f) => {
     const out = { ...c, title: String(f.get('title')).trim(), subtitle: String(f.get('subtitle')).trim(), text: String(f.get('text')).trim(), button_label: String(f.get('button_label')).trim(), link_url: String(f.get('link_url')).trim(), style: f.get('style'), layout: f.get('layout') };
     if (s.type === 'countdown') out.ends_at = f.get('ends_at') ? new Date(f.get('ends_at')).toISOString() : '';
     if (s.type === 'video') out.video_url = String(f.get('video_url') || '').trim();
-    if (s.type === 'rich_text') out.eyebrow = String(f.get('eyebrow') || '').trim();
+    if (s.type === 'rich_text' || s.type === 'lookbook') out.eyebrow = String(f.get('eyebrow') || '').trim();
     if (s.type === 'partner_ads') out.ad_format = f.get('ad_format') || '';
     if (s.type === 'spotlight') out.product_id = f.get('product_id') || '';
     if (s.type === 'featured_collection') out.category_id = f.get('category_id') || '';
     const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home');
     if (sliders) {
-      out.images = c.images.map((im, i) => ({ ...im, link: String(f.get(`imglink${i}`) || '').trim() })).filter((_, i) => f.get(`imgdel${i}`) !== 'on');
+      out.images = c.images.map((im, i) => ({ ...im, link: String(f.get(`imglink${i}`) || '').trim(), product_id: String(f.get(`imgproduct${i}`) || '').trim() || null })).filter((_, i) => f.get(`imgdel${i}`) !== 'on');
       for (const file of f.getAll('images').filter((x) => x?.size)) out.images.push({ url: await upload(file, 'home'), link: '' });
     }
     const { error } = await sb.from('home_sections').update({ title: String(f.get('stitle')).trim() || null, config: out }).eq('id', id);
@@ -92,7 +92,7 @@ export function SectionEdit() {
         <label>Texte{HINT[s.type] ? <> <small className="muted">{HINT[s.type]}</small></> : null}<textarea name="text" rows={HINT[s.type] ? 6 : 3} defaultValue={c.text ?? ''} /></label>
         {s.type === 'countdown' ? <label>Fin de l'offre (le compte à rebours s'arrête et la section disparaît)<input name="ends_at" type="datetime-local" defaultValue={loc(c.ends_at)} /></label> : null}
         {s.type === 'video' ? <label>URL de la vidéo (MP4)<input name="video_url" type="url" defaultValue={c.video_url ?? ''} placeholder="https://…" /></label> : null}
-        {s.type === 'rich_text' ? <label>Petit surtitre<input name="eyebrow" defaultValue={c.eyebrow ?? 'L’UNIVERS SWEETY'} /></label> : null}
+        {['rich_text','lookbook'].includes(s.type) ? <label>Petit surtitre<input name="eyebrow" defaultValue={c.eyebrow ?? 'L’UNIVERS SWEETY'} /></label> : null}
         {s.type === 'partner_ads' ? (
           <label>Format de publicité à afficher
             <select name="ad_format" defaultValue={c.ad_format ?? ''}><option value="">Tous les formats</option>
@@ -123,9 +123,11 @@ export function SectionEdit() {
           {c.images.map((im, i) => (
             <div className="float-card block" key={i}><Thumb u={im.url} c="img-frame--wide" />
               <label>Lien<input name={`imglink${i}`} defaultValue={im.link ?? ''} /></label>
+              {['image_slider','carousel','lookbook'].includes(s.type) ? <label>Produit associé (facultatif)<select name={`imgproduct${i}`} defaultValue={im.product_id ?? ''}><option value="">Aucun produit</option>{(prods ?? []).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><small className="muted">Le bouton panier sur la photo ajoutera ce produit, ou ouvrira ses options.</small></label> : null}
               <label className="check"><input type="checkbox" name={`imgdel${i}`} /> Retirer cette image</label></div>
           ))}
-          <label>Ajouter des images<input name="images" type="file" accept="image/*" multiple /></label>
+          <label>Ajouter des images<input name="images" type="file" accept="image/*" multiple />
+          {s.type === 'lookbook' ? <small className="muted">Conseil : ajoute des photos portrait de campagne. Associe chaque photo à son produit pour afficher son accès panier.</small> : null}</label>
         </> : null}
         <button className="btn" type="submit">Enregistrer</button>
       </Form>

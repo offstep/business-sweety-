@@ -10,7 +10,7 @@ alter table public.home_sections
     'text_image','custom_banner','marquee','countdown','features',
     'collage','spotlight','ad_invite','rich_text','multicolumn',
     'testimonials','video','collection_list','image_with_text',
-    'featured_collection'
+    'featured_collection','lookbook'
   ]::text[]));
 
 insert into public.home_sections (type, title, config, position, is_visible)
@@ -49,3 +49,21 @@ where not exists (
 update public.home_sections
 set is_visible = false
 where type in ('partner_ads', 'ad_invite');
+
+
+-- Editorial brand lookbooks for the launch campaign.
+insert into public.home_sections (type, title, config, position, is_visible)
+select 'lookbook', 'Nike — L’énergie en mouvement', jsonb_build_object(
+  'eyebrow','SÉLECTION SIGNATURE · NIKE',
+  'text','Des silhouettes iconiques, des lignes affirmées et une allure qui ne passe pas inaperçue.',
+  'images', '[]'::jsonb
+), (select coalesce(max(position),0)+1 from public.home_sections), true
+where not exists (select 1 from public.home_sections where type='lookbook' and title='Nike — L’énergie en mouvement');
+
+insert into public.home_sections (type, title, config, position, is_visible)
+select 'lookbook', 'NUMERIŚ — Le détail fait le style', jsonb_build_object(
+  'eyebrow','SÉLECTION SIGNATURE · NUMERIŚ',
+  'text','Des matières contrastées, des détails travaillés et une signature singulière.',
+  'images', '[]'::jsonb
+), (select coalesce(max(position),0)+1 from public.home_sections), true
+where not exists (select 1 from public.home_sections where type='lookbook' and title='NUMERIŚ — Le détail fait le style');
