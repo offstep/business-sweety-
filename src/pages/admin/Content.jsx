@@ -56,10 +56,11 @@ export function SectionEdit() {
   const { data, version, reload } = useLoad(async () => {
     const { data: s } = await sb.from('home_sections').select('*').eq('id', id).maybeSingle();
     const { data: prods } = s?.type === 'spotlight' ? await sb.from('products').select('id, name').order('name') : { data: [] };
-    return { s, prods };
+    const { data: cats } = s?.type === 'featured_collection' ? await sb.from('categories').select('id, name').eq('is_active', true).order('position') : { data: [] };
+    return { s, prods, cats };
   }, [id]);
   if (!data) return <Loading />;
-  const { s, prods } = data;
+  const { s, prods, cats } = data;
   if (!s) return <p className="empty">Section introuvable.</p>;
   const c = { ...(s.config ?? {}) }; c.images = c.images ?? [];
   const sliders = ['image_slider', 'carousel', 'collage'].includes(s.type);
@@ -71,6 +72,7 @@ export function SectionEdit() {
     if (s.type === 'rich_text') out.eyebrow = String(f.get('eyebrow') || '').trim();
     if (s.type === 'partner_ads') out.ad_format = f.get('ad_format') || '';
     if (s.type === 'spotlight') out.product_id = f.get('product_id') || '';
+    if (s.type === 'featured_collection') out.category_id = f.get('category_id') || '';
     const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home');
     if (sliders) {
       out.images = c.images.map((im, i) => ({ ...im, link: String(f.get(`imglink${i}`) || '').trim() })).filter((_, i) => f.get(`imgdel${i}`) !== 'on');
@@ -99,6 +101,10 @@ export function SectionEdit() {
         {s.type === 'spotlight' ? (
           <label>Produit à mettre en avant
             <select name="product_id" defaultValue={c.product_id ?? ''}><option value="">Choisir</option>{(prods ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        ) : null}
+        {s.type === 'featured_collection' ? (
+          <label>Catégorie à mettre en avant
+            <select name="category_id" defaultValue={c.category_id ?? ''}><option value="">Toutes les catégories</option>{(cats ?? []).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
         ) : null}
         <div className="two">
           <label>Texte du bouton<input name="button_label" defaultValue={c.button_label ?? ''} /></label>
