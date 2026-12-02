@@ -91,7 +91,7 @@ function ProductView({ p, s }) {
     const supplements = chosenSups();
     add({
       key: JSON.stringify([p.id, options, supplements]), productId: p.id, slug: p.slug, name: p.name,
-      image: images[0]?.url || '', unitPrice: p.price, supplementsPerUnit: supPerUnit(), qty, options, supplements,
+      image: (selectedColor?.image_id ? images.find((im) => im.id === selectedColor.image_id)?.url : null) || images[0]?.url || '', unitPrice: p.price, supplementsPerUnit: supPerUnit(), qty, options, supplements,
     });
     setAdded(true);
   };
