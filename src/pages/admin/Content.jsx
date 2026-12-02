@@ -55,7 +55,7 @@ export function SectionEdit() {
   const { note } = useAdmin();
   const { data, version, reload } = useLoad(async () => {
     const { data: s } = await sb.from('home_sections').select('*').eq('id', id).maybeSingle();
-    const { data: prods } = s?.type === 'spotlight' ? await sb.from('products').select('id, name').order('name') : { data: [] };
+    const { data: prods } = ['spotlight','image_slider','carousel'].includes(s?.type) ? await sb.from('products').select('id, name').eq('is_active', true).order('name') : { data: [] };
     const { data: cats } = s?.type === 'featured_collection' ? await sb.from('categories').select('id, name').eq('is_active', true).order('position') : { data: [] };
     return { s, prods, cats };
   }, [id]);
@@ -75,7 +75,7 @@ export function SectionEdit() {
     if (s.type === 'featured_collection') out.category_id = f.get('category_id') || '';
     const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home');
     if (sliders) {
-      out.images = c.images.map((im, i) => ({ ...im, link: String(f.get(`imglink${i}`) || '').trim() })).filter((_, i) => f.get(`imgdel${i}`) !== 'on');
+      out.images = c.images.map((im, i) => ({ ...im, link: String(f.get(`imglink${i}`) || '').trim(), product_id: String(f.get(`imgproduct${i}`) || '').trim() || null })).filter((_, i) => f.get(`imgdel${i}`) !== 'on');
       for (const file of f.getAll('images').filter((x) => x?.size)) out.images.push({ url: await upload(file, 'home'), link: '' });
     }
     const { error } = await sb.from('home_sections').update({ title: String(f.get('stitle')).trim() || null, config: out }).eq('id', id);
@@ -123,6 +123,7 @@ export function SectionEdit() {
           {c.images.map((im, i) => (
             <div className="float-card block" key={i}><Thumb u={im.url} c="img-frame--wide" />
               <label>Lien<input name={`imglink${i}`} defaultValue={im.link ?? ''} /></label>
+              {['image_slider','carousel'].includes(s.type) ? <label>Produit associé (facultatif)<select name={`imgproduct${i}`} defaultValue={im.product_id ?? ''}><option value="">Aucun produit</option>{(prods ?? []).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><small className="muted">Le bouton panier sur la photo ajoutera ce produit, ou ouvrira ses options.</small></label> : null}
               <label className="check"><input type="checkbox" name={`imgdel${i}`} /> Retirer cette image</label></div>
           ))}
           <label>Ajouter des images<input name="images" type="file" accept="image/*" multiple /></label>
