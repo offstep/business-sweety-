@@ -110,30 +110,38 @@ a.bt{text-decoration:none}.fav.c{top:50px;font-size:16px}.fav.c[aria-pressed=tru
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.{"url":"__VITE_SUPABASE_URL__","key":"__VITE_SUPABASE_ANON_KEY__"}={"url":"__VITE_SUPABASE_URL__","key":"__VITE_SUPABASE_ANON_KEY__"};</script>
+<script>window.__SWEETY_CONFIG__={"url":"__VITE_SUPABASE_URL__","key":"__VITE_SUPABASE_ANON_KEY__"};</script>
 <script type="module">
 const {useState,useEffect,useContext,createContext}=React,html=htm.bind(React.createElement),X=createContext();
-const sbClient=window.supabase.createClient(window.{"url":"__VITE_SUPABASE_URL__","key":"__VITE_SUPABASE_ANON_KEY__"}.url,window.{"url":"__VITE_SUPABASE_URL__","key":"__VITE_SUPABASE_ANON_KEY__"}.key);
+const sbClient=window.supabase.createClient(window.__SWEETY_CONFIG__.url,window.__SWEETY_CONFIG__.key);
 const [{data:dbProducts,error:productsError},{data:dbCategories}] = await Promise.all([
  sbClient.from('products').select('id,name,slug,description,price,category_id,is_popular,created_at,product_images(id,url,position),option_types(id,name,kind,option_values(id,label,color_hex,image_id,is_available)),product_variant_size_availability(color_value_id,size_value_id,is_available)').eq('is_active',true).order('created_at',{ascending:false}),
  sbClient.from('categories').select('id,name').eq('is_active',true)
 ]);
 const F=n=>n.toLocaleString('fr-FR')+' FCFA',COL={Noir:'#1b1b1d',Blanc:'#f3efe8',Rose:'#e7a6b8',Beige:'#cbb596',Bleu:'#3b5b8c'},SZ=[36,37,38,39,40,41,42];
 /* Catalogue chargé depuis Supabase. */
-const P=[
-{id:1,n:'Air Lune',cat:'Baskets',st:'Streetwear',p:35000,d:'2026-11-24',pop:90,av:{Noir:[39,40,41],Blanc:[36,37,38,39],Rose:[37,38]}},
-{id:2,n:'Opale Mule',cat:'Mules',st:'Chic',p:28000,s:21000,end:'2026-12-31',d:'2026-11-10',pop:70,av:{Beige:[37,38,39],Noir:[36,40]}},
-{id:3,n:'Cyrus Runner',cat:'Baskets',st:'Sport',p:42000,d:'2026-11-28',pop:95,av:{Bleu:[38,40,41,42],Noir:[39,40,42]}},
-{id:4,n:'Soho Loafer',cat:'Mocassins',st:'Chic',p:39000,s:31200,end:'2026-12-20',d:'2026-09-02',pop:55,av:{Noir:[40,41,42],Beige:[39,40]}},
-{id:5,n:'Nuage High',cat:'Baskets',st:'Streetwear',p:46000,d:'2026-11-30',pop:80,av:{Blanc:[36,37,38,40],Rose:[36,38,39]}},
-{id:6,n:'Dune Sandale',cat:'Sandales',st:'Casual',p:19000,d:'2026-08-15',pop:40,av:{Beige:[36,37,38,39,40],Blanc:[37,38]}},
-{id:7,n:'Pacer Pro',cat:'Baskets',st:'Sport',p:37000,s:29600,end:'2026-12-15',d:'2026-10-05',pop:65,av:{Bleu:[37,38,39],Blanc:[40,41,42]}},
-{id:8,n:'Riviera Slide',cat:'Sandales',st:'Casual',p:15000,d:'2026-11-18',pop:60,av:{Noir:[36,37,38,39,40,41],Rose:[38,39]}}];
-const A=[{id:'a1',n:'Lacets cirés',p:2500,c:'#cbb596'},{id:'a2',n:'Spray protecteur',p:6000,c:'#3b5b8c'},{id:'a3',n:'Semelles confort',p:4500,c:'#e7a6b8'}];
+let P=(dbProducts||[]).map(p=>{
+ const types=p.option_types||[];
+ const colorType=types.find(t=>t.kind==='color'||/couleur|color/i.test(t.name||''));
+ const sizeType=types.find(t=>/pointure|taille|size/i.test(t.name||''));
+ const av={};
+ (colorType?.option_values||[]).forEach(v=>{av[v.label]=[];});
+ (p.product_variant_size_availability||[]).forEach(v=>{
+  const color=(colorType?.option_values||[]).find(x=>x.id===v.color_value_id);
+  const size=(sizeType?.option_values||[]).find(x=>x.id===v.size_value_id);
+  const n=Number(size?.label);
+  if(color&&size&&v.is_available&&Number.isFinite(n)){(av[color.label]||=[]).push(n);}
+ });
+ const image=(p.product_images||[]).slice().sort((a,b)=>(a.position||0)-(b.position||0))[0]?.url||'';
+ const category=(dbCategories||[]).find(c=>c.id===p.category_id)?.name||'Autres';
+ return {id:p.id,n:p.name,cat:category,st:category,p:Number(p.price)||0,d:p.created_at||new Date().toISOString(),pop:p.is_popular?100:0,av,image_url:image,description:p.description||''};
+});
+if(productsError)console.error('Chargement des produits impossible',productsError);
+const A=[];
 const STY=[...new Set(P.map(p=>p.st))],CATS=[...new Set(P.map(p=>p.cat))],NOW=new Date();
 const isNew=p=>(NOW-new Date(p.d))/864e5<45,deal=p=>p.s&&(!p.end||new Date(p.end)>=NOW),has=(p,s)=>Object.values(p.av).some(a=>a.includes(s)),pct=p=>Math.round(100-p.s/p.p*100);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const Shoe=({c,v=0})=>{if(typeof c==='string'&&/^https?:/.test(c))return html`<img src=${c} alt="Photo du produit" style=${{width:'100%',height:'100%',objectFit:'contain'}}/>`;return html`<svg viewBox="0 0 200 120" role="img" aria-label="Chaussure" style=${{width:'100%',height:'100%'}}><g transform=${v==1?'translate(200 0) scale(-1 1)':v==2?'translate(-70 -45) scale(1.6)':''}><path d="M10 88V70Q30 66 52 52L70 30Q80 26 92 38L104 52Q140 56 176 76Q192 82 190 92V100H10Z" fill=${c}/><path d="M10 96H190V104Q100 112 10 104Z" fill="#fff" stroke="#0003"/><path d="M80 44L96 60M96 40L112 56" stroke="#fff9" stroke-width="3" fill="none"/></g></svg>`;
+const Shoe=({c,v=0})=>typeof c==='string'&&/^https?:/.test(c)?html`<img src=${c} alt="Photo du produit" style=${{width:'100%',height:'100%',objectFit:'contain'}}/>`:html`<svg viewBox="0 0 200 120" role="img" aria-label="Chaussure" style=${{width:'100%',height:'100%'}}><g transform=${v==1?'translate(200 0) scale(-1 1)':v==2?'translate(-70 -45) scale(1.6)':''}><path d="M10 88V70Q30 66 52 52L70 30Q80 26 92 38L104 52Q140 56 176 76Q192 82 190 92V100H10Z" fill=${c}/><path d="M10 96H190V104Q100 112 10 104Z" fill="#fff" stroke="#0003"/><path d="M80 44L96 60M96 40L112 56" stroke="#fff9" stroke-width="3" fill="none"/></g></svg>`;
 const T=p=>p.image_url||COL[Object.keys(p.av)[0]]||'#e9e5de';
 const Card=({p})=>{const {go,favs,tog,cmp,togC}=useContext(X),on=favs.includes(p.id),ci=cmp.includes(p.id);
 return html`<article class="card"><button class="fav" aria-label=${on?'Retirer des favoris':'Ajouter aux favoris'} aria-pressed=${on} onClick=${()=>tog(p.id)}>${on?'♥':'♡'}</button><button class="fav c" aria-label=${ci?'Retirer de la comparaison':'Comparer'} aria-pressed=${ci} title=${cmp.length>=3&&!ci?'3 produits maximum':'Comparer'} onClick=${()=>togC(p.id)}>⇄</button>
