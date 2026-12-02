@@ -603,3 +603,61 @@
 
 /* Menu latéral SWEETY et cartes Bons plans */
 .sb-menu-trigger{font-size:23px;color:#fff}.sb-menu-layer{position:fixed;inset:0;z-index:120;display:flex}.sb-menu-backdrop{position:absolute;inset:0;border:0;background:rgba(5,8,18,.58);backdrop-filter:blur(5px)}.sb-menu-drawer{position:relative;width:min(88vw,380px);height:100%;padding:24px 22px;background:#fff;color:#101a38;box-shadow:24px 0 70px #050a1e40;overflow:auto;animation:sb-menu-in .28s ease-out}.sb-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:38px}.sb-menu-head .sb-brand{color:#101a38;text-shadow:none}.sb-menu-head button{width:40px;height:40px;border:0;border-radius:50%;background:#f0f2f8;font-size:26px}.sb-menu-kicker{font:500 10px 'DM Mono',monospace;letter-spacing:.15em;color:#8189a0;margin:0 0 14px}.sb-menu-link{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 4px;border:0;border-bottom:1px solid #e9ecf3;background:transparent;color:#18213d;text-align:left;font:600 17px 'Bricolage Grotesque',sans-serif}.sb-menu-link b{color:#8791a9;font-size:13px}.sb-menu-link.is-active{color:#285de8}.sb-menu-foot{margin-top:35px;color:#8991a6;font-size:12px;font-style:italic}@keyframes sb-menu-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}.sb-promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 20px}.sb-promo-card{display:flex;flex-direction:column;gap:9px;padding:18px;border-radius:20px;background:#fff;border:1px solid #e4e8f2;box-shadow:0 12px 30px -24px #14234a}.sb-promo-card>span{font:500 9px 'DM Mono',monospace;letter-spacing:.13em;color:#7181a6}.sb-promo-card strong{font-size:17px}.sb-promo-card small,.sb-promo-card p{margin:0;color:#737d96;font-size:12px}@media(max-width:420px){.sb-promo-grid{grid-template-columns:1fr}}
+
+
+/* SWEETY 2026 — nouvelle direction éditoriale de l'accueil */
+.sw-home-masthead{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(130px,.9fr);align-items:center;gap:8px;min-height:440px;margin:0;padding:42px 23px 30px;overflow:hidden;background:#111b35;color:#fff}
+.sw-home-masthead:before{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-145px;top:-150px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 34px #ffffff08,0 0 0 68px #ffffff06}
+.sw-home-masthead-copy{position:relative;z-index:2;max-width:480px}
+.sw-home-overline{display:inline-block;color:#b9c9ee;font:700 9px 'DM Mono',monospace;letter-spacing:.19em}
+.sw-home-masthead h1{margin:20px 0 14px;color:#fff;font-family:Georgia,'Times New Roman',serif;font-size:clamp(43px,10vw,76px);font-weight:400;line-height:.94;letter-spacing:-.065em}
+.sw-home-masthead h1 em{color:#c4d3f5;font-weight:400}
+.sw-home-masthead-copy>p{max-width:330px;margin:0;color:#c5cde0;font-size:12px;line-height:1.8}
+.sw-home-masthead-actions{display:flex;flex-direction:column;align-items:flex-start;gap:13px;margin-top:24px}
+.sw-home-masthead-actions button{min-height:46px;padding:0 17px;border:1px solid #fff;background:#fff;color:#16213d;font-size:11px;font-weight:850;letter-spacing:.02em}
+.sw-home-masthead-actions button span{margin-left:15px;font-size:16px}
+.sw-home-masthead-actions .sw-home-quiet-link{min-height:25px;padding:0;border:0;background:transparent;color:#e0e7f5;text-decoration:underline;text-underline-offset:5px;font-size:10px}
+.sw-home-masthead-art{position:relative;min-height:240px;display:grid;place-items:center}
+.sw-home-orbit{position:absolute;display:block;width:210px;height:210px;border:1px solid #ffffff2b;border-radius:50%}
+.sw-home-orbit-one{transform:rotate(-24deg) scaleX(.72)}
+.sw-home-orbit-two{width:170px;height:250px;transform:rotate(34deg) scaleX(.72)}
+.sw-home-art-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:116px;height:160px;transform:rotate(8deg);background:linear-gradient(145deg,#e8edf7,#9baed3);color:#17213a;box-shadow:0 22px 55px #0006}
+.sw-home-art-card b{font:italic 76px Georgia,serif;line-height:1}
+.sw-home-art-card small{margin-top:8px;font:700 7px 'DM Mono',monospace;letter-spacing:.16em}
+.sw-home-art-star{position:absolute;right:2%;top:18%;color:#d9e4ff;font-size:28px}
+.sw-home-masthead-index{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid #ffffff28;color:#9caac8;font:600 8px 'DM Mono',monospace;letter-spacing:.13em}
+.sw-home-trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:14px 14px 4px;background:#fff}
+.sw-home-trust span{display:flex;flex-direction:column;gap:5px;padding:12px 8px;border:1px solid #e9edf4;color:#596782;font-size:9px;line-height:1.35}
+.sw-home-trust b{color:#315fc7;font:700 9px 'DM Mono',monospace}
+.sw-home-sections{padding-top:8px}
+.sw-home-sections>.sw-home-hero:first-child{margin-top:18px}
+.sw-home-sections .sw-home-section{border-radius:4px;box-shadow:none;border-color:#edf0f5}
+.sw-home-sections .sw-home-section .sec-title{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.035em}
+@media(min-width:680px){.sw-home-masthead{grid-template-columns:1.1fr .9fr;min-height:570px;max-width:1100px;margin:20px auto 0;padding:65px 7%;border-radius:3px}.sw-home-masthead h1{font-size:clamp(68px,7vw,100px)}.sw-home-masthead-copy>p{font-size:14px}.sw-home-masthead-actions{flex-direction:row;align-items:center}.sw-home-masthead-art{min-height:360px}.sw-home-art-card{width:190px;height:260px}.sw-home-art-card b{font-size:120px}.sw-home-art-card small{font-size:9px}.sw-home-orbit{width:320px;height:320px}.sw-home-orbit-two{width:260px;height:390px}.sw-home-trust{max-width:1100px;margin:0 auto;gap:12px;padding:16px 0}.sw-home-trust span{flex-direction:row;align-items:center;gap:10px;padding:16px;font-size:11px}}
+/* SWEETY 2026 — fiche produit repensée */
+.sb-sheet.is-product-page{background:#f6f7fa}
+.sb-sheet.is-product-page .sb-panel{max-width:1120px;padding:22px clamp(18px,4vw,58px) 70px;background:#fff}
+.sb-sheet.is-product-page .sb-close{position:sticky;top:0;float:right;margin-bottom:-42px}
+.sb-sheet.is-product-page .sb-product-carousel{width:100%;max-width:760px;margin:18px auto 0;border-radius:3px;background:#f3f4f6;box-shadow:none}
+.sb-sheet.is-product-page .sb-product-slide{aspect-ratio:1.18;min-height:0;background:#f3f4f6}
+.sb-sheet.is-product-page .sb-product-slide img{padding:20px;max-width:100%;max-height:100%;object-fit:contain}
+.sb-product-heading{max-width:760px;margin:0 auto 24px;padding:24px 0 20px;border-bottom:1px solid #e8ebf1}
+.sb-product-category{display:block;color:#77829a;font:700 9px 'DM Mono',monospace;letter-spacing:.18em;text-transform:uppercase}
+.sb-sheet.is-product-page .sb-product-heading h2{margin:10px 0 8px;color:#17213a;font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,5vw,48px);font-weight:500;line-height:1.05;letter-spacing:-.045em}
+.sb-sheet.is-product-page .sb-product-price{margin:0;color:#20365f;font-size:20px;font-weight:850}
+.sb-product-subline{margin:8px 0 0;color:#929bad;font-size:10px;letter-spacing:.04em}
+.sb-sheet.is-product-page .sb-detail-favorite{display:block;margin:0 auto 24px;max-width:760px;padding:12px 17px;border-radius:2px;background:#fff;font-size:10px;letter-spacing:.04em}
+.sb-sheet.is-product-page .sb-option-group,.sb-sheet.is-product-page .sb-unavailable-card,.sb-sheet.is-product-page .sb-quantity,.sb-sheet.is-product-page .sb-supplements,.sb-sheet.is-product-page .sb-option-hint,.sb-sheet.is-product-page>.sb-panel>.sb-btn,.sb-sheet.is-product-page .sb-similar,.sb-sheet.is-product-page .sb-product-accordions{max-width:760px;margin-left:auto;margin-right:auto}
+.sb-sheet.is-product-page .sb-option-group{padding:20px 0;border-bottom:1px solid #edf0f4}
+.sb-sheet.is-product-page .sb-option-group h3,.sb-sheet.is-product-page .sb-supplements>h3{font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:500;color:#17213a}
+.sb-sheet.is-product-page .sb-color-options button,.sb-sheet.is-product-page .sb-size-options button{border-radius:2px;background:#fff}
+.sb-sheet.is-product-page .sb-supplements{padding:20px;border:1px solid #e8ebf1;border-radius:2px;background:#f8f9fb}
+.sb-sheet.is-product-page .sb-quantity{justify-content:flex-start;padding:14px 0}
+.sb-sheet.is-product-page .sb-quantity button{border-radius:2px}
+.sb-sheet.is-product-page .sb-panel>.sb-btn{display:block;min-height:54px;border-radius:2px;letter-spacing:.08em;text-transform:uppercase}
+.sb-sheet.is-product-page .sb-product-accordions{margin-top:34px;margin-bottom:28px;border-top:1px solid #e4e8ef}
+.sb-sheet.is-product-page .sb-product-accordion summary{min-height:62px;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:500}
+.sb-sheet.is-product-page .sb-accordion-content{max-width:680px;font-size:13px}
+.sb-sheet.is-product-page .sb-similar{padding-top:28px;border-top:1px solid #e8ebf1}
+@media(min-width:700px){.sb-sheet.is-product-page .sb-product-carousel{max-width:850px}.sb-sheet.is-product-page .sb-product-slide{aspect-ratio:1.35}.sb-product-heading{padding:30px 0}}
+@media(max-width:480px){.sb-sheet.is-product-page .sb-panel{padding:calc(12px + env(safe-area-inset-top,0px)) 15px calc(35px + env(safe-area-inset-bottom,0px))}.sb-sheet.is-product-page .sb-product-carousel{margin-top:12px}.sb-sheet.is-product-page .sb-product-slide{aspect-ratio:1/1}.sw-home-masthead{min-height:405px;padding:34px 18px 24px}.sw-home-masthead-art{min-height:190px}.sw-home-art-card{width:91px;height:132px}.sw-home-art-card b{font-size:62px}.sw-home-orbit{width:160px;height:160px}.sw-home-orbit-two{width:130px;height:210px}.sw-home-masthead h1{font-size:clamp(39px,10vw,58px)}.sw-home-trust span{font-size:8px}}
