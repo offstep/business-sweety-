@@ -100,16 +100,8 @@ export default function ShoeFinder({products=[],categories=[],loading=false,onOp
         <div className="sf-filter-heading"><span>01</span><div><h3>Quel est ton style ?</h3><p>Choisis l'univers qui te ressemble.</p></div></div>
         <div className="sf-style-grid">{STYLES.map(item=><button type="button" key={item.id} className={'sf-style-card'+(style===item.id?' is-active':'')} aria-pressed={style===item.id} onClick={()=>setStyle(style===item.id?'':item.id)}><span className="sf-style-icon">{item.icon}</span><b>{item.label}</b><i>{style===item.id?'Sélectionné':'Choisir'}</i></button>)}</div>
       </section>
-      <section className="sf-filter-block">
-        <div className="sf-filter-heading"><span>02</span><div><h3>Pour quelle occasion ?</h3><p>On adapte les propositions à ton quotidien.</p></div></div>
-        <div className="sf-occasion-list">{OCCASIONS.map(item=><button type="button" key={item.id} className={'sf-pill'+(occasion===item.id?' is-active':'')} aria-pressed={occasion===item.id} onClick={()=>setOccasion(occasion===item.id?'':item.id)}>{item.label}<span>{occasion===item.id?'✓':'＋'}</span></button>)}</div>
-      </section>
-      <section className="sf-filter-block">
-        <div className="sf-filter-heading"><span>03</span><div><h3>Une couleur en tête ?</h3><p>Tu peux choisir une couleur ou toutes les découvrir.</p></div></div>
-        <div className="sf-color-list"><button type="button" className={'sf-color-choice sf-color-all'+(!color?' is-active':'')} aria-pressed={!color} onClick={()=>setColor('')}><span>✦</span>Toutes</button>{colors.map(c=><button type="button" key={c.label} title={c.label} aria-label={'Couleur '+c.label} aria-pressed={color===c.label} className={'sf-color-choice'+(color===c.label?' is-active':'')} onClick={()=>setColor(color===c.label?'':c.label)}><i style={{background:c.hex}}/><span>{c.label}</span></button>)}</div>
-      </section>
       <section className="sf-size-panel">
-        <div className="sf-filter-heading"><span>04</span><div><h3>Quelle est ta pointure ?</h3><p>Nous vérifions les disponibilités selon la couleur et la taille.</p></div></div>
+        <div className="sf-filter-heading"><span>02</span><div><h3>Quelle est ta pointure ?</h3><p>Nous vérifions les disponibilités selon la couleur et la taille.</p></div></div>
         <div className="sf-size-grid">{sizes.map(v=><button type="button" key={v} aria-pressed={size===v} className={size===v?'is-active':''} onClick={()=>setSize(size===v?'':v)}>{v}</button>)}</div>
         <div className="sf-size-note"><span>✓</span> Les disponibilités affichées tiennent compte des variantes renseignées par SWEETY.</div>
       </section>
