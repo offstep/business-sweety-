@@ -39,7 +39,7 @@ function ProductView({ p, s }) {
   const [idx, setIdx] = useState(0);
   const [added, setAdded] = useState(false);
 
-  const normalized = (value) => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  const normalized = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const sizeType = types.find((t) => normalized(t.name).includes('pointure'));
   const colorType = types.find((t) => normalized(t.name).includes('couleur'));
   const selectedSize = sizeType?.values.find((v) => v.id === sel[sizeType.id]);
