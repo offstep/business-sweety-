@@ -16,7 +16,7 @@ export default function Product() {
   const { settings: s } = useShop();
   const { data: p, loading } = useAsync(async () => {
     const { data, error } = await sb.from('products')
-      .select('*, product_images(*), option_types(*, option_values(*)), supplements(*, supplement_option_types(*))')
+      .select('*, product_images(*), option_types(*, option_values(*)), product_variant_size_availability(*), supplements(*, supplement_option_types(*))')
       .eq('slug', slug || '').eq('is_active', true).maybeSingle();
     if (error) throw error;
     return data ?? null;
@@ -38,6 +38,21 @@ function ProductView({ p, s }) {
   const [qty, setQty] = useState(1);
   const [idx, setIdx] = useState(0);
   const [added, setAdded] = useState(false);
+
+  const normalized = (value) => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  const sizeType = types.find((t) => normalized(t.name).includes('pointure'));
+  const colorType = types.find((t) => normalized(t.name).includes('couleur'));
+  const selectedSize = sizeType?.values.find((v) => v.id === sel[sizeType.id]);
+  const selectedColor = colorType?.values.find((v) => v.id === sel[colorType.id]);
+  const availability = p.product_variant_size_availability || [];
+  const pairAvailable = (color, size) => {
+    const pair = availability.find((x) => x.color_value_id === color.id && x.size_value_id === size.id);
+    return pair ? pair.is_available === true : color.is_available !== false && size.is_available !== false;
+  };
+  const unavailablePair = !!(selectedSize && selectedColor && !pairAvailable(selectedColor, selectedSize));
+  const alternativeColors = unavailablePair
+    ? colorType.values.filter((v) => v.id !== selectedColor.id && pairAvailable(v, selectedSize))
+    : [];
 
   const chosen = () => types.map((t) => ({ name: t.name, label: t.values.find((v) => v.id === sel[t.id])?.label })).filter((o) => o.label);
   const chosenSups = () => sups.filter((x) => supSel[x.id].on).map((x) => ({
@@ -90,7 +105,7 @@ function ProductView({ p, s }) {
     window.open(waLink(s.whatsapp_number, message()), '_blank', 'noopener');
   };
 
-  const err = problem();
+  const err = unavailablePair ? 'Cette combinaison couleur/pointure est indisponible.' : problem();
   const video = safe(p.video_url)
     ? (/\.(mp4|webm)(\?|$)/i.test(p.video_url)
       ? <video className="vid" controls preload="none" playsInline src={p.video_url} />
@@ -126,6 +141,26 @@ function ProductView({ p, s }) {
             )}
           </div>
         ))}
+
+        {unavailablePair && (
+          <section className="sb-unavailable-card" role="status" style={{ maxWidth: 760, margin: '18px auto', padding: 18, border: '1px solid #ead9d2', borderRadius: 16, background: '#fff9f6' }}>
+            <strong style={{ display: 'block', color: '#8a4936', fontSize: 15 }}>Cette combinaison n'est pas disponible</strong>
+            <p style={{ margin: '7px 0 12px', color: '#765d55', fontSize: 13 }}>La couleur {selectedColor.label} n'est pas disponible en pointure {selectedSize.label}.</p>
+            {alternativeColors.length ? (
+              <>
+                <span style={{ display: 'block', marginBottom: 10, color: '#35415b', fontSize: 12, fontWeight: 700 }}>Ces couleurs sont disponibles dans ta pointure :</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  {alternativeColors.map((v) => (
+                    <button type="button" key={v.id} onClick={() => pickValue(colorType.id, v.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 12px', border: '1px solid #dfe4ec', borderRadius: 12, background: '#fff', color: '#243454', cursor: 'pointer' }}>
+                      <i style={{ width: 18, height: 18, borderRadius: '50%', background: v.color_hex || '#d9deea', border: '1px solid #d6dbe4' }} />
+                      <span style={{ fontSize: 12, fontWeight: 700 }}>{v.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : <p style={{ margin: 0, color: '#765d55', fontSize: 12 }}>Aucune autre couleur n'est disponible dans cette pointure pour le moment.</p>}
+          </section>
+        )}
 
         {sups.length > 0 && <h2 className="sec-title" style={{ marginTop: 22 }}>Suppléments</h2>}
         {sups.map((x) => (
