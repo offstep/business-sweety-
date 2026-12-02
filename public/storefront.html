@@ -30,6 +30,8 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 .gr{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}@media(min-width:700px){.gr{grid-template-columns:repeat(3,1fr)}}@media(min-width:1000px){.gr{grid-template-columns:repeat(4,1fr)}}
 .card{position:relative}.card a{text-decoration:none}.card h3{font-size:16px;margin:10px 0 2px}.pr{margin:0;color:var(--mu);font-size:14px}.pr b{color:var(--fg)}
 .tile{aspect-ratio:1/1;background:var(--tile);border-radius:14px;display:grid;place-items:center;padding:8%;position:relative;overflow:hidden}
+/* Intégrer les fonds blancs des photos au fond des cartes pour éviter l'effet de calques superposés. */
+.tile img,.mn img,.sl img,.th img,.m img,.cmb img{mix-blend-mode:multiply}
 .b{position:absolute;left:8px;top:8px;background:var(--bg);border-radius:12px;font-size:12px;padding:2px 10px;font-weight:600}.b.s{top:36px;background:var(--ac);color:var(--bg)}
 .fav{position:absolute;right:8px;top:8px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);font-size:18px}
 .ed{display:grid;gap:18px;grid-template-columns:1fr}@media(min-width:800px){.ed{grid-template-columns:1fr 1fr}}.ed>div{background:var(--tile);border-radius:16px;padding:28px}.ed p{color:var(--mu)}
