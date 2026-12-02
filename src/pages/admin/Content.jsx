@@ -3,7 +3,7 @@ import { sb } from '../../lib/supabase';
 import { fcfa } from '../../lib/utils';
 import { Badge, DateFields, Del, Form, Loading, Thumb, Toggle, iso, period, upload, useAdmin, useLoad } from './common';
 
-const SECTIONS = { hero_banner: 'Bannière principale', image_slider: "Slider d'images", carousel: 'Carrousel tactile', categories: 'Catégories', popular: 'Produits populaires', new_arrivals: 'Nouveautés', promotions: 'Promotions', recommendations: 'Recommandations', partner_ads: 'Publicités partenaires', text_image: 'Texte et image', custom_banner: 'Bannière personnalisée', marquee: 'Bandeau défilant', countdown: 'Vente flash (compte à rebours)', features: 'Atouts de la boutique', collage: "Collage d'images flottantes", spotlight: 'Produit à la une', ad_invite: 'Invitation à faire sa publicité' };
+const SECTIONS = { hero_banner: 'Bannière principale', image_slider: "Slider d'images", carousel: 'Carrousel tactile', categories: 'Catégories', popular: 'Produits populaires', new_arrivals: 'Nouveautés', promotions: 'Promotions', recommendations: 'Recommandations', partner_ads: 'Publicités partenaires', text_image: 'Texte et image', custom_banner: 'Bannière personnalisée', marquee: 'Bandeau défilant', countdown: 'Vente flash (compte à rebours)', features: 'Atouts de la boutique', collage: "Collage d'images flottantes", spotlight: 'Produit à la une', ad_invite: 'Invitation à faire sa publicité', rich_text: 'Texte éditorial', multicolumn: 'Colonnes / avantages', testimonials: 'Témoignages clients', video: 'Vidéo', collection_list: 'Liste de collections', image_with_text: 'Image et texte', featured_collection: 'Collection mise en avant' };
 
 // ---------- Accueil (sections) ----------
 export function Home() {
@@ -47,7 +47,7 @@ export function Home() {
   );
 }
 
-const HINT = { marquee: 'Une phrase par ligne : elles défilent en boucle.', features: 'Un atout par ligne, au format : Titre | Description' };
+const HINT = { marquee: 'Une phrase par ligne : elles défilent en boucle.', features: 'Un atout par ligne, au format : Titre | Description', multicolumn: 'Une colonne par ligne : Titre | Description', testimonials: 'Un avis réel par ligne : Nom | Avis | Détail (ne publie que des avis clients authentiques).' };
 const loc = (v) => { if (!v) return ''; const d = new Date(v); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 
 export function SectionEdit() {
@@ -67,6 +67,8 @@ export function SectionEdit() {
   const save = async (f) => {
     const out = { ...c, title: String(f.get('title')).trim(), subtitle: String(f.get('subtitle')).trim(), text: String(f.get('text')).trim(), button_label: String(f.get('button_label')).trim(), link_url: String(f.get('link_url')).trim(), style: f.get('style'), layout: f.get('layout') };
     if (s.type === 'countdown') out.ends_at = f.get('ends_at') ? new Date(f.get('ends_at')).toISOString() : '';
+    if (s.type === 'video') out.video_url = String(f.get('video_url') || '').trim();
+    if (s.type === 'rich_text') out.eyebrow = String(f.get('eyebrow') || '').trim();
     if (s.type === 'partner_ads') out.ad_format = f.get('ad_format') || '';
     if (s.type === 'spotlight') out.product_id = f.get('product_id') || '';
     const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home');
@@ -87,6 +89,8 @@ export function SectionEdit() {
         <label>Sous-titre<input name="subtitle" defaultValue={c.subtitle ?? ''} /></label>
         <label>Texte{HINT[s.type] ? <> <small className="muted">{HINT[s.type]}</small></> : null}<textarea name="text" rows={HINT[s.type] ? 6 : 3} defaultValue={c.text ?? ''} /></label>
         {s.type === 'countdown' ? <label>Fin de l'offre (le compte à rebours s'arrête et la section disparaît)<input name="ends_at" type="datetime-local" defaultValue={loc(c.ends_at)} /></label> : null}
+        {s.type === 'video' ? <label>URL de la vidéo (MP4)<input name="video_url" type="url" defaultValue={c.video_url ?? ''} placeholder="https://…" /></label> : null}
+        {s.type === 'rich_text' ? <label>Petit surtitre<input name="eyebrow" defaultValue={c.eyebrow ?? 'L’UNIVERS SWEETY'} /></label> : null}
         {s.type === 'partner_ads' ? (
           <label>Format de publicité à afficher
             <select name="ad_format" defaultValue={c.ad_format ?? ''}><option value="">Tous les formats</option>
@@ -104,7 +108,7 @@ export function SectionEdit() {
           <label>Catégories : style<select name="style" defaultValue={c.style ?? ''}><option value="">Rond avec image</option><option value="chips">Pastilles</option><option value="tiles">Tuiles avec image</option></select></label>
           <label>Produits : disposition<select name="layout" defaultValue={c.layout ?? ''}><option value="">Grille</option><option value="large">Grandes cartes</option><option value="carousel">Carrousel</option></select></label>
         </div>
-        {['hero_banner', 'custom_banner', 'text_image'].includes(s.type) ? <>
+        {['hero_banner', 'custom_banner', 'text_image', 'image_with_text', 'video'].includes(s.type) ? <>
           <label>Image {c.image_url ? '(une image est définie)' : ''}<input name="image" type="file" accept="image/*" /></label>
           {c.image_url ? <Thumb u={c.image_url} c="img-frame--wide" /> : null}
         </> : null}
