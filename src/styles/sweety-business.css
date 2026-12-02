@@ -401,10 +401,15 @@
 @media(max-width:380px){.sb-cart-line{grid-template-columns:64px minmax(0,1fr);column-gap:10px;padding-left:9px}.sb-cart-line .sb-cart-thumb{width:64px;height:64px}}
 
 
-/* Photos produits : dimensions natives de la source, sans recadrage ni limite CSS */
-.sb-art,.sb-product-carousel,.sb-product-slide,.sf-product-image{height:auto!important;min-height:0!important;aspect-ratio:auto!important;overflow:visible!important}
-.sb-art img,.sb-product-slide img,.sf-product-image img{display:block!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;padding:0!important;object-fit:initial!important;object-position:initial!important;transform:none!important;filter:none!important;animation:none!important}
-.sb-product-carousel-track{overflow-x:auto!important;overflow-y:visible!important;align-items:flex-start!important}
+/* Images produits : cartes compactes, proportions préservées et aucun recadrage */
+.sb-card .sb-art{display:grid;width:100%;height:auto!important;min-height:0;aspect-ratio:4/5!important;overflow:hidden!important;place-items:center;background:#fff;border-radius:18px}
+.sb-card .sb-art img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;padding:8px!important;object-fit:contain!important;object-position:center!important;transform:none!important;filter:none!important;animation:none!important}
+.sb-product-carousel{width:min(100%,440px);overflow:hidden!important}
+.sb-product-slide{display:grid;width:100%;height:clamp(260px,68vw,440px)!important;min-height:0!important;aspect-ratio:auto!important;overflow:hidden!important;place-items:center;padding:14px;box-sizing:border-box}
+.sb-product-slide img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;padding:0!important;object-fit:contain!important;object-position:center!important}
+.sb-product-carousel-track{overflow-x:auto!important;overflow-y:hidden!important;align-items:stretch!important}
+.sf-product-image{height:auto;aspect-ratio:4/3;overflow:hidden}
+.sf-product-image img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important}
 
 
 /* Accès explicite à la fiche complète depuis chaque aperçu produit */
