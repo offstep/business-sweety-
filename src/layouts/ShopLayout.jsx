@@ -34,7 +34,7 @@ export default function ShopLayout(){
     </nav>
     <div className="topbar-actions">
      <Link className="round-action" to="/notifications" aria-label="Notifications"><Icon3D n="bell"/>{unread>0&&<i>{unread}</i>}</Link>
-     <Link className="round-action search-shortcut" to="/catalogue" aria-label="Rechercher"><Icon3D n="search"/></Link>
+     <Link className="round-action account-shortcut" to="/compte" aria-label="Mon compte"><Icon3D n="user"/></Link>
      <Link className="bag-action" to="/panier" aria-label={`Panier, ${count} article(s)`}><Icon3D n="bag"/><span>{count}</span></Link>
     </div>
    </header>
