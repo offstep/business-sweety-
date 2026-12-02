@@ -130,7 +130,6 @@ export default function SweetyBusiness({ initialTab }) {
     return matchesCategory&&(!normalizedSearch||haystack.includes(normalizedSearch));
   });
   const liveAds=ads.filter(a=>['accueil','home','homepage'].includes((a.placement||'').toLowerCase())||a.format==='hero_banner'||a.format==='small_panel');
-  const featuredBrands=[['Puma','#D8232A'],['New Balance','#5B6475'],['Asics','#1D4ED8'],['Jordan','#B91C1C'],['Nike','#1B2A5C'],['Numeris','#23232B'],['Saucony','#18794E'],['Timberland','#8A5A32'],['Rick Owens','#292929'],['Balenciaga','#565656'],['Dior','#23385C']];
   const add=(p,n=1,options={},supplements=[])=>{const stableOptions=Object.fromEntries(Object.entries(options).sort(([a],[b])=>a.localeCompare(b)));const stableSupplements=supplements.slice().sort((a,b)=>a.id.localeCompare(b.id));const key=p.id+'::'+JSON.stringify(stableOptions)+'::'+JSON.stringify(stableSupplements);setCart(c=>({...c,[key]:{productId:p.id,qty:Math.min(99,((c[key]?.qty)||0)+n),options,supplements:stableSupplements}}));setSelected(null);setSelectedOptions({});setSelectedSupplements({});setSheet('');if(location.pathname.startsWith('/produits/'))navigate(productReturnPath.current||'/catalogue');setMessage('Article ajouté au panier.')};
   const changeQty=(key,n)=>setCart(c=>{const next={...c};if(n<1)delete next[key];else next[key]={...(typeof next[key]==='number'?{productId:key,options:{}}:next[key]),qty:Math.min(99,Math.floor(n))};return next});
   const whatsappUrl=(text)=>{const number=String(settings.whatsapp_number||'').replace(/\D/g,'');return number?'https://wa.me/'+number+'?text='+encodeURIComponent(text):'';};
@@ -201,9 +200,6 @@ export default function SweetyBusiness({ initialTab }) {
           <div>{countdown.map((value,i)=><div key={i}><b>{String(value).padStart(2,'0')}</b><small>{['JOURS','HEURES','MIN','SEC'][i]}</small></div>)}</div>
         </div>
         <div className="sb-welcome">Bienvenue chez Sweety Business</div>
-        <h2>Marques</h2>
-        <div className="sb-chips">{featuredBrands.map(([brand,color])=><button type="button" className="sb-chip" key={brand} onClick={()=>{setSearch(brand);setFilter('Tout');setTab('cat')}}>{brand}</button>)}</div>
-        <div className="sb-row sb-brand-heroes">{featuredBrands.map(([brand,color])=><button type="button" className="sb-hero" key={brand} style={{background:color}} onClick={()=>{setSearch(brand);setFilter('Tout');setTab('cat')}}><SneakerArt/><span>COLLECTION</span><strong>{brand}</strong></button>)}</div>
         <h2>Nouveautés</h2>
         {loading?<p className="sb-empty">Chargement des produits…</p>:<div className="sb-row sb-home-product-row">{products.slice(0,8).map(productCard)}</div>}
         {categories.map(category=>{const items=products.filter(p=>p.category_id===category.id);return items.length?<section className="sb-original-line" key={category.id}><h2>{category.name}</h2><div className="sb-grid">{items.slice(0,4).map(productCard)}</div></section>:null})}
