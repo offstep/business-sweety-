@@ -552,3 +552,17 @@
 .sb-size-guide-values span{font-size:11px;color:#60708f}
 @keyframes sb-accordion-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.sw-gallery-card,.sw-gallery-cart{transition:none}.sb-accordion-content{animation:none}}
+
+
+/* Lookbook éditorial de marque */
+.sw-lookbook-section{padding:24px 0 18px!important;background:linear-gradient(180deg,#f6f7fa 0%,#fff 100%);border:0!important;box-shadow:none!important}
+.sw-lookbook-section:before{content:attr(data-eyebrow)}
+.sw-lookbook-section .sec-title{padding:0 20px;margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,5vw,42px);font-weight:500;letter-spacing:-.035em;color:#17213a}
+.sw-lookbook-section .carousel{gap:12px;padding:8px 20px 18px;scroll-snap-type:x mandatory}
+.sw-lookbook-section .sw-gallery-card{flex-basis:min(78%,340px);border:0;border-radius:4px;background:#fff;box-shadow:0 14px 35px -28px #111827}
+.sw-lookbook-section .sw-gallery-card .float-img,.sw-lookbook-section .sw-gallery-image .float-img{height:clamp(270px,78vw,420px);object-fit:cover;border-radius:0}
+.sw-lookbook-section .sw-gallery-product{padding:14px 58px 16px 14px}
+.sw-lookbook-section .sw-gallery-product b{font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:500;letter-spacing:.01em}
+.sw-lookbook-section .sw-gallery-product small{font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.sw-lookbook-section .sw-gallery-cart{right:13px;bottom:13px;width:42px;height:42px;background:#17213a;border-radius:50%}
+@media(min-width:680px){.sw-lookbook-section .carousel{padding-left:calc((100% - 1060px)/2);padding-right:calc((100% - 1060px)/2)}.sw-lookbook-section .sw-gallery-card{flex-basis:320px}}
