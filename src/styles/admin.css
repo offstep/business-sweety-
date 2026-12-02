@@ -78,3 +78,27 @@
 .admin .adm-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .admin .adm-main strong, .admin .adm-main span { overflow: hidden; text-overflow: ellipsis; }
 .admin .adm-tag { margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #eaf0ff; color: var(--blue); font-size: 12px; font-weight: 800; }
+
+/* ===== Statistiques boutique ===== */
+.admin .analytics-head{align-items:flex-end;margin-bottom:18px}
+.admin .analytics-head p{margin:0}
+.admin .analytics-actions{display:flex;gap:8px;align-items:center}
+.admin .analytics-actions select{width:auto;min-width:110px;min-height:42px}
+.admin .analytics-stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.admin .analytics-stat{min-width:0;gap:8px}
+.admin .analytics-stat b{font-size:clamp(25px,4vw,34px);line-height:1.15}
+.admin .analytics-stat small{font-size:12px;line-height:1.4}
+.admin .analytics-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.admin .analytics-panel{padding:18px;min-width:0}
+.admin .analytics-panel h2{margin:0 0 16px}
+.admin .analytics-funnel{display:grid;gap:10px}
+.admin .analytics-funnel>div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--bg-soft)}
+.admin .analytics-funnel b{font-size:20px}
+.admin .analytics-big{font-size:38px}
+.admin .analytics-recent h2{margin:24px 0 12px}
+.admin .analytics-event{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;margin-bottom:8px}
+.admin .analytics-event>div{display:grid;gap:3px;min-width:0}
+.admin .analytics-event small{overflow-wrap:anywhere}
+.admin .analytics-event time{white-space:nowrap;color:var(--ink-muted);font-size:12px}
+.admin .analytics-note{margin-top:18px;padding:14px;border-radius:14px;background:var(--bg-soft);color:var(--ink-muted);font-size:13px;line-height:1.5}
+@media(max-width:650px){.admin .analytics-grid{grid-template-columns:1fr}.admin .analytics-event{align-items:flex-start;flex-direction:column}.admin .analytics-head{align-items:stretch}.admin .analytics-actions select{flex:1}}
