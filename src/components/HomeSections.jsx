@@ -42,6 +42,8 @@ function Spotlight({ x, s }) {
 }
 
 function Slider({ x, ratio, products = [], onQuickAdd, onOpenProduct, editorial = false }) {
+  const [drawerProduct, setDrawerProduct] = useState(null);
+  const [openDrawerPanel, setOpenDrawerPanel] = useState('details');
   const imgs = (x.config?.images ?? []).filter((i) => safe(i.url));
   if (!imgs.length) return null;
   return (
@@ -52,11 +54,28 @@ function Slider({ x, ratio, products = [], onQuickAdd, onOpenProduct, editorial 
         {imgs.map((i, n) => {
           const product = products.find(p => p.id === i.product_id);
           return <article className={'sw-gallery-card' + (product ? ' has-product' : '')} key={n}>
-            {product ? <button type="button" className="sw-gallery-image" onClick={() => onOpenProduct?.(product)} aria-label={'Découvrir ' + product.name}><Img src={i.url} ratio={ratio} alt={i.alt || product.name} extra="float-img" /></button> : toRoute(i.link) ? <SmartLink to={i.link}><Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" /></SmartLink> : <Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" />}
+            {product ? <button type="button" className="sw-gallery-image" onClick={() => { setDrawerProduct({ product, image: i.url }); setOpenDrawerPanel('details'); }} aria-label={'Découvrir ' + product.name}><Img src={i.url} ratio={ratio} alt={i.alt || product.name} extra="float-img" /></button> : toRoute(i.link) ? <SmartLink to={i.link}><Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" /></SmartLink> : <Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" />}
             {product && <><div className="sw-gallery-product"><b>{product.name}</b><small>{Number(product.price || 0).toLocaleString('fr-FR')} FCFA</small></div><button type="button" className="sw-gallery-cart" onClick={() => onQuickAdd?.(product)} aria-label={'Ajouter ' + product.name + ' au panier'} title="Ajouter au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L21 9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button></>}
           </article>;
         })}
       </div>
+      {drawerProduct && <div className="sw-lookbook-drawer-layer" role="presentation">
+        <button type="button" className="sw-lookbook-drawer-backdrop" aria-label="Fermer le tiroir" onClick={() => setDrawerProduct(null)} />
+        <aside className="sw-lookbook-drawer" role="dialog" aria-modal="true" aria-label={'Découvrir ' + drawerProduct.product.name}>
+          <div className="sw-lookbook-drawer-grip" />
+          <header className="sw-lookbook-drawer-head"><span>SWEETY SELECT · LE LOOKBOOK</span><button type="button" onClick={() => setDrawerProduct(null)} aria-label="Fermer">×</button></header>
+          <div className="sw-lookbook-drawer-visual"><Img src={drawerProduct.image} ratio="img-frame--wide" alt={drawerProduct.product.name} /></div>
+          <div className="sw-lookbook-drawer-body"><small className="sw-lookbook-drawer-kicker">LA SÉLECTION SWEETY</small><h2>{drawerProduct.product.name}</h2><strong>{Number(drawerProduct.product.price || 0).toLocaleString('fr-FR')} FCFA</strong>
+            <p className="sw-lookbook-drawer-lead">Une silhouette qui affirme ton style. Explore les détails de cette sélection et trouve la paire qui te ressemble.</p>
+            <div className="sw-lookbook-drawer-accordions">
+              <section className={openDrawerPanel==='details'?'is-open':''}><button type="button" onClick={() => setOpenDrawerPanel(openDrawerPanel==='details'?'': 'details')}>Le modèle <span>{openDrawerPanel==='details'?'−':'+'}</span></button>{openDrawerPanel==='details'&&<p>{drawerProduct.product.description || 'Une paire sélectionnée avec soin par SWEETY. Un modèle à découvrir dans ses moindres détails.'}</p>}</section>
+              <section className={openDrawerPanel==='sizes'?'is-open':''}><button type="button" onClick={() => setOpenDrawerPanel(openDrawerPanel==='sizes'?'':'sizes')}>Couleurs & pointures <span>{openDrawerPanel==='sizes'?'−':'+'}</span></button>{openDrawerPanel==='sizes'&&<div className="sw-lookbook-drawer-options">{(drawerProduct.product.option_types||[]).map(t=><div key={t.id}><b>{t.name}</b><span>{(t.option_values||[]).map(v=>v.label).join(' · ') || 'À confirmer en boutique'}</span></div>)}</div>}</section>
+              <section className={openDrawerPanel==='service'?'is-open':''}><button type="button" onClick={() => setOpenDrawerPanel(openDrawerPanel==='service'?'':'service')}>L’expérience SWEETY <span>{openDrawerPanel==='service'?'−':'+'}</span></button>{openDrawerPanel==='service'&&<p>Conseils personnalisés, commande simple et accompagnement pour choisir la bonne pointure. Les modalités de livraison sont précisées lors de la commande.</p>}</section>
+            </div>
+            <div className="sw-lookbook-drawer-actions"><button type="button" className="sw-lookbook-drawer-secondary" onClick={() => { onQuickAdd?.(drawerProduct.product); setDrawerProduct(null); }}>Ajouter au panier</button><button type="button" className="sw-lookbook-drawer-primary" onClick={() => { const p=drawerProduct.product; setDrawerProduct(null); onOpenProduct?.(p); }}>Voir la fiche produit <span>↗</span></button></div>
+          </div>
+        </aside>
+      </div>}
     </Sec>
   );
 }
