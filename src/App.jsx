@@ -4,7 +4,7 @@ import { ShopProvider } from './contexts/ShopContext.jsx';
 import { CartProvider } from './contexts/CartContext.jsx';
 import { FavProvider } from './contexts/FavContext.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
-import SweetyBusiness from './pages/SweetyBusiness.jsx';
+import SweetyStore from './pages/SweetyStore.jsx';
 import Account from './pages/Account.jsx';
 import ProductsList from './pages/admin/ProductsList.jsx';
 import ProductEdit from './pages/admin/ProductEdit.jsx';
@@ -33,18 +33,18 @@ function ScrollManager() {
 }
 function StoreRoutes() {
   return <Routes>
-    <Route path="/" element={<SweetyBusiness initialTab="home"/>}/>
-    <Route path="catalogue" element={<SweetyBusiness initialTab="cat"/>}/>
-    <Route path="finder" element={<SweetyBusiness initialTab="photos"/>}/>
-    <Route path="categories/:slug" element={<SweetyBusiness initialTab="cat"/>}/>
-    <Route path="produits/:slug" element={<SweetyBusiness initialTab="cat"/>}/>
-    <Route path="panier" element={<SweetyBusiness initialTab="cat"/>}/>
-    <Route path="commande" element={<SweetyBusiness initialTab="cat"/>}/>
-    <Route path="confirmation" element={<SweetyBusiness initialTab="orders"/>}/>
+    <Route path="/" element={<SweetyStore/>}/>
+    <Route path="catalogue" element={<SweetyStore/>}/>
+    <Route path="finder" element={<SweetyStore/>}/>
+    <Route path="categories/:slug" element={<SweetyStore/>}/>
+    <Route path="produits/:slug" element={<SweetyStore/>}/>
+    <Route path="panier" element={<SweetyStore/>}/>
+    <Route path="commande" element={<SweetyStore/>}/>
+    <Route path="confirmation" element={<SweetyStore/>}/>
     <Route path="compte" element={<Account/>}/>
-    <Route path="notifications" element={<SweetyBusiness initialTab="home"/>}/>
-    <Route path="favoris" element={<SweetyBusiness initialTab="fav"/>}/>
-    <Route path="*" element={<SweetyBusiness initialTab="home"/>}/>
+    <Route path="notifications" element={<SweetyStore/>}/>
+    <Route path="favoris" element={<SweetyStore/>}/>
+    <Route path="*" element={<SweetyStore/>}/>
   </Routes>;
 }
 export default function App() {
