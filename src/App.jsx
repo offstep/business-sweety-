@@ -13,6 +13,7 @@ import Settings from './pages/admin/Settings.jsx';
 import Admins from './pages/admin/Admins.jsx';
 import { Orders as Sales } from './pages/admin/Sales.jsx';
 import { Home as Content } from './pages/admin/Content.jsx';
+import Analytics from './pages/admin/Analytics.jsx';
 import { configured, sb } from './lib/supabase.js';
 
 function SessionBridge() {
@@ -49,5 +50,5 @@ function StoreRoutes() {
 }
 export default function App() {
   if (!configured) return <div className="empty">Configuration Supabase manquante.</div>;
-  return <HashRouter><ShopProvider><CartProvider><FavProvider><ScrollManager/><SessionBridge/><Routes><Route path="/*" element={<StoreRoutes/>}/><Route path="/admin" element={<AdminLayout/>}><Route index element={<ProductsList/>}/><Route path="produits/nouveau" element={<ProductEdit/>}/><Route path="produits/:id" element={<ProductEdit/>}/><Route path="ventes" element={<Sales/>}/><Route path="contenu" element={<Content/>}/><Route path="categories" element={<Categories/>}/><Route path="reglages" element={<Settings/>}/><Route path="administrateurs" element={<Admins/>}/></Route></Routes></FavProvider></CartProvider></ShopProvider></HashRouter>;
+  return <HashRouter><ShopProvider><CartProvider><FavProvider><ScrollManager/><SessionBridge/><Routes><Route path="/*" element={<StoreRoutes/>}/><Route path="/admin" element={<AdminLayout/>}><Route index element={<Analytics/>}/><Route path="dashboard" element={<Analytics/>}/><Route path="produits/nouveau" element={<ProductEdit/>}/><Route path="produits/:id" element={<ProductEdit/>}/><Route path="ventes" element={<Sales/>}/><Route path="contenu" element={<Content/>}/><Route path="categories" element={<Categories/>}/><Route path="reglages" element={<Settings/>}/><Route path="administrateurs" element={<Admins/>}/></Route></Routes></FavProvider></CartProvider></ShopProvider></HashRouter>;
 }
