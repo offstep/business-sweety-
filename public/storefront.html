@@ -366,6 +366,18 @@ async function loadSweetyData(){
   SZ=[...new Set(P.flatMap(p=>Object.values(p.av).flat()))].sort((a,b)=>a-b);
   byNew=[...P].sort((a,b)=>new Date(b.d)-new Date(a.d));
   best=[...P].sort((a,b)=>b.pop-a.pop);
+  EDIT0.ids=P.slice(0,4).map(p=>p.id);
+  const validIds=new Set(P.map(p=>p.id));
+  const savedCart=ld('sw-cart',[]);
+  const safeCart=savedCart.filter(item=>validIds.has(item.id)&&P.find(p=>p.id===item.id)?.av?.[item.c]?.includes(Number(item.s)))
+    .map(item=>{const p=P.find(x=>x.id===item.id);return {...item,n:p.n,price:p.p,image:p.images?.[0],tint:p.colorMeta?.[item.c]||COL[item.c]||'#d8d3ca'};});
+  sv('sw-cart',safeCart);
+  sv('sw-fav',ld('sw-fav',[]).filter(id=>validIds.has(id)));
+  sv('sw-cmp',ld('sw-cmp',[]).filter(id=>validIds.has(id)));
+  sv('sw-al',ld('sw-al',[]).filter(item=>validIds.has(item.id)));
+  const savedEd=ld('sw-ed',null);
+  const safeEd=savedEd&&Array.isArray(savedEd.ids)?{...savedEd,ids:savedEd.ids.filter(id=>validIds.has(id))}:null;
+  sv('sw-ed',safeEd&&safeEd.ids.length?safeEd:{...EDIT0});
   API.delivery=zones.map(z=>({id:z.id,n:z.is_pickup?z.name+' (retrait)':z.name,price:Number(z.fee)||0}));
   API.auth={
     signIn:async(email,password)=>{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;return userShape(data.user)},
