@@ -41,7 +41,7 @@ function Spotlight({ x, s }) {
   </Sec>;
 }
 
-function Slider({ x, ratio }) {
+function Slider({ x, ratio, products = [], onQuickAdd, onOpenProduct }) {
   const imgs = (x.config?.images ?? []).filter((i) => safe(i.url));
   if (!imgs.length) return null;
   return (
@@ -49,8 +49,11 @@ function Slider({ x, ratio }) {
       <Title>{x.title}</Title>
       <div className="carousel">
         {imgs.map((i, n) => {
-          const el = <Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" />;
-          return toRoute(i.link) ? <SmartLink key={n} to={i.link}>{el}</SmartLink> : <div key={n}>{el}</div>;
+          const product = products.find(p => p.id === i.product_id);
+          return <article className={'sw-gallery-card' + (product ? ' has-product' : '')} key={n}>
+            {product ? <button type="button" className="sw-gallery-image" onClick={() => onOpenProduct?.(product)} aria-label={'Découvrir ' + product.name}><Img src={i.url} ratio={ratio} alt={i.alt || product.name} extra="float-img" /></button> : toRoute(i.link) ? <SmartLink to={i.link}><Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" /></SmartLink> : <Img src={i.url} ratio={ratio} alt={i.alt ?? ''} extra="float-img" />}
+            {product && <><div className="sw-gallery-product"><b>{product.name}</b><small>{Number(product.price || 0).toLocaleString('fr-FR')} FCFA</small></div><button type="button" className="sw-gallery-cart" onClick={() => onQuickAdd?.(product)} aria-label={'Ajouter ' + product.name + ' au panier'} title="Ajouter au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L21 9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button></>}
+          </article>;
         })}
       </div>
     </Sec>
@@ -170,13 +173,13 @@ function AdInvite({ x }) {
   return <section className="sw-ad-invite"><div><span className="sw-kicker">ESPACE PARTENAIRE</span><h2>{x.title || 'Faites connaître votre commerce'}</h2><p>Présentez votre activité à la communauté Sweety Business grâce à un espace publicitaire dédié.</p></div><a className="btn" href="mailto:sweetybusiness@outlook.fr?subject=Publicit%C3%A9%20sur%20Sweety%20Business">Proposer ma publicité ↗</a></section>;
 }
 
-export default function Section({ x, s }) {
+export default function Section({ x, s, products = [], onQuickAdd, onOpenProduct }) {
   const c = x.config ?? {};
   switch (x.type) {
     case 'hero_banner': return <Hero x={x} />;
     case 'custom_banner': return safe(c.image_url) ? <Hero x={x} /> : <Pill x={x} />;
-    case 'image_slider': return <Slider x={x} ratio="img-frame--wide" />;
-    case 'carousel': return <Slider x={x} ratio="img-frame--wide" />;
+    case 'image_slider': return <Slider x={x} ratio="img-frame--wide" products={products} onQuickAdd={onQuickAdd} onOpenProduct={onOpenProduct} />;
+    case 'carousel': return <Slider x={x} ratio="img-frame--wide" products={products} onQuickAdd={onQuickAdd} onOpenProduct={onOpenProduct} />;
     case 'categories': return <Categories x={x} />;
     case 'popular': return <Products x={x} s={s} def="Les plus appréciés" filter={(q) => q.eq('is_popular', true)} />;
     case 'new_arrivals': return <Products x={x} s={s} def="Les nouveautés" />;
