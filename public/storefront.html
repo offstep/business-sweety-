@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sweety Store</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=Cormorant+Garamond:wght@600;700&display=swap">
 <style>
 :root{--bg:#fbfaf7;--fg:#141414;--mu:#6d6a65;--ac:#3f5a4e;--tile:#f0ede7;--ln:#e6e2da;--ok:#2f7a4f;--er:#b23a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121212;--fg:#f3f1ec;--mu:#a09d96;--ac:#8fb5a3;--tile:#1e1e1d;--ln:#2e2d2b;color-scheme:dark}}
@@ -13,8 +13,39 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inh
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .w{max-width:1200px;margin:0 auto;padding:0 18px}
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--ln)}
-.hd{display:flex;align-items:center;gap:10px;height:60px}
-.logo{font:700 22px 'Bricolage Grotesque',sans-serif;letter-spacing:.04em;background:none;border:0;padding:0}
+.hd{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;align-items:center;gap:18px;min-height:76px;padding:8px 0}
+.logo{font:700 32px/.9 'Cormorant Garamond',Georgia,serif;letter-spacing:.16em;background:none;border:0;padding:3px 0 3px 2px;color:var(--fg);white-space:nowrap;transition:opacity .2s}
+.logo:hover{opacity:.72}
+.hd .sr{max-width:460px;width:100%;margin:0 auto}
+.hd>.ic{background:var(--tile);border:1px solid var(--ln);width:42px;height:42px;transition:transform .2s,background .2s}
+.hd>.ic:hover{transform:translateY(-2px);background:var(--ln)}
+.hd>.ic.mb{background:transparent;border:0}
+header{background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--ln)}
+.nav{display:flex;justify-content:center;gap:clamp(14px,3vw,34px);padding:0 0 13px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.nav button{position:relative;padding:5px 0;color:var(--mu);transition:color .2s}
+.nav button:after{content:'';position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--fg);transition:right .25s}
+.nav button:hover,.nav .on{color:var(--fg)}
+.nav button:hover:after,.nav .on:after{right:0}
+@media(max-width:999px){
+.hd{grid-template-columns:auto 1fr auto;gap:9px;min-height:68px}
+.hd>.sr{grid-column:1/-1;grid-row:2;max-width:none;padding:0 0 9px}
+.hd>.ic{grid-row:1}
+.hd>.ic[aria-label="Favoris"]{grid-column:3}
+.hd>.ic[aria-label="Mon compte"]{display:none}
+.hd>.ic[aria-label="Panier"]{grid-column:4}
+.logo{font-size:30px}
+.nav{display:none}
+}
+@media(min-width:1000px){
+.hd{grid-template-columns:1fr minmax(260px,420px) 1fr}
+.hd>.logo{justify-self:start}
+.hd>.sr{grid-column:2}
+.hd>.ic[aria-label="Favoris"]{grid-column:3;justify-self:end;margin-left:auto}
+.hd>.ic[aria-label="Mon compte"]{grid-column:4;justify-self:end}
+.hd>.ic[aria-label="Panier"]{grid-column:5;justify-self:end}
+.hd{grid-template-columns:1fr minmax(260px,420px) auto auto auto}
+.hd>.sr{margin:0}
+}
 .sr{flex:1;max-width:380px;margin-left:auto}.sr input{width:100%;height:40px;border:1px solid var(--ln);border-radius:20px;padding:0 16px;background:var(--tile)}
 .ic{position:relative;background:none;border:0;width:42px;height:42px;font-size:20px;border-radius:50%}
 .ic i{position:absolute;top:2px;right:0;background:var(--fg);color:var(--bg);font:600 11px/17px sans-serif;min-width:17px;text-align:center;border-radius:9px;padding:0 4px}
@@ -539,7 +570,7 @@ add=l=>{setCart(c=>c.find(x=>x.k==l.k)?c.map(x=>x.k==l.k?{...x,q:Math.min(5,x.q+
 const V={home:Home,catalogue:()=>html`<${Catalogue} key=${(r.cat||'')+(r.st||'')} c0=${r.cat} s0=${r.st}/>`,finder:Finder,compare:Compare,admin:Admin,favs:Favs,cart:CartView,login:Login,register:Reg,checkout:()=>html`<${Checkout}/>`,confirm:Confirm,acct:()=>html`<${Acct}/>`,orders:()=>html`<${Acct} orders=${1}/>`,
 new:()=>html`<${Page} t="Nouveautés" note="Les derniers modèles ajoutés." l=${byNew}/>`,deals:()=>html`<${Page} t="Bons plans" note="Promotions en cours." l=${P.filter(deal)}/>`,
 gal:()=>html`<div class="w sec"><h2 style=${{marginBottom:16}}>Galerie</h2><${Gal}/></div>`,product:()=>html`<${Prod} id=${r.id}/>`}[r.n];
-return html`<${X.Provider} value=${{go,add,buyNow,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg}}><header><div class="w"><div class="hd"><button class="ic mb" aria-label="Menu" onClick=${()=>setMn(true)}>${I.menu}</button><button class="logo" onClick=${()=>go('home')}>SWEETY</button>
+return html`<${X.Provider} value=${{go,add,buyNow,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg}}><header><div class="w"><div class="hd"><button class="ic mb" aria-label="Menu" onClick=${()=>setMn(true)}>${I.menu}</button><button class="logo" aria-label="Sweety Store, accueil" onClick=${()=>go('home')}>SWEETY</button>
 <${Search}/>
 <button class="ic" aria-label="Favoris" onClick=${()=>go('favs')}>${I.heart}${favs.length>0&&html`<i>${favs.length}</i>`}</button><button class="ic" aria-label="Mon compte" onClick=${()=>go('acct')}>${I.user}</button><button class="ic" aria-label="Panier" onClick=${()=>go('cart')}>${I.bag}${cnt>0&&html`<i>${cnt}</i>`}</button></div>
 <nav class="nav" aria-label="Navigation principale">${NAV.map(([k,t])=>html`<button key=${k} class=${r.n==k?'on':''} onClick=${()=>go(k)}>${t}</button>`)}</nav></div></header>
