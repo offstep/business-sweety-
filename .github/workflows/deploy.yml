@@ -39,3 +39,5 @@ jobs:
         uses: actions/deploy-pages@v4
 
 # Relancer le déploiement après intégration du dernier ZIP.
+
+# Trigger deployment for the restored storefront product page.
