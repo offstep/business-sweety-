@@ -31,6 +31,7 @@ export default function AdminLayout() {
     ['/admin', 'Produits'],
     ['/admin/ventes', 'Commandes'],
     ['/admin/contenu', 'Contenu'],
+    ['/admin/medias', 'Médiathèque'],
     ['/admin/categories', 'Catégories'],
     ['/admin/reglages', 'Réglages'],
     ['/admin/administrateurs', 'Équipe'],
