@@ -214,6 +214,20 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 }
 @media(max-width:380px){.share-product span,.wishlist-product span{font-size:13px}.bt{padding:11px 14px}.cm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(hover:none){.ic:hover,.fav:hover,.dx:hover,.fsb:hover,.ar:hover{transform:none}}
+
+/* Correctifs définitifs — palette Sweety d'origine et photos produits */
+:root{--bg:#fbfaf7!important;--fg:#211f1b!important;--mu:#716d65!important;--ac:#536b59!important;--tile:#f0ede7!important;--ln:#e4dfd5!important;--ok:#477653!important;--or:#bd7650!important;--sweety-violet:#536b59!important;--sweety-violet2:#718675!important;--sweety-soft:#e9eee8!important;color-scheme:light!important}
+@media(prefers-color-scheme:dark){:root{--bg:#fbfaf7!important;--fg:#211f1b!important;--mu:#716d65!important;--ac:#536b59!important;--tile:#f0ede7!important;--ln:#e4dfd5!important;--ok:#477653!important;--sweety-violet:#536b59!important;--sweety-violet2:#718675!important;--sweety-soft:#e9eee8!important;color-scheme:light!important}}
+.tile img,.mn img,.sl img,.th img,.m img,.cmb img,.other-model-photo img,.sgp img,.cc .t img{mix-blend-mode:normal!important;filter:none!important;opacity:1!important;background:transparent!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center center!important}
+.tile,.mn,.sl,.th button,.cmb .t,.other-model-photo,.ln .m,.sgp .m,.cc .t{min-width:0;min-height:0;overflow:hidden}
+.pg .cr{background:var(--tile)!important;box-shadow:none}.pg .sl{padding:5%!important}.pg .cmb .t,.other-model-photo{background:#fff!important}
+.product-buy-now,.product-sizes .chip.on,.chip.on{background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important;box-shadow:0 6px 16px #536b5928!important}
+.product-add{background:#211f1b!important;color:#fff!important;border-color:#211f1b!important}
+.bt:not(.g){background:var(--fg)!important;border-color:var(--fg)!important;color:var(--bg)!important;box-shadow:none!important}.bt.g{background:transparent!important;border-color:var(--ln)!important;color:var(--fg)!important}
+.pg .cmb.on{border-color:var(--ac)!important;box-shadow:0 6px 16px #536b5928!important}
+.product-category,.size-guide,.other-models-head small,.other-models-head>button{color:var(--ac)!important}.product-trust{background:var(--sweety-soft)!important}.product-trust span{color:var(--ac)!important}
+@media(max-width:760px){.pg .cr{width:100%;aspect-ratio:1/1!important;max-height:none!important}.pg .sl{padding:6%!important}.pg .cmb .t{aspect-ratio:1/1!important}.other-model-photo{height:104px!important}}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -534,41 +548,3 @@ async function startSweetyStore(){
 startSweetyStore();
 
 </script></body></html>
-
-/* Retour à la palette précédente + cadrage fiable des photos produits */
-:root{
- --bg:#fbfaf7;--fg:#141414;--mu:#6d6a65;--ac:#3f5a4e;
- --tile:#f0ede7;--ln:#e6e2da;--ok:#2f7a4f;--or:#e86a10;
- --sweety-violet:#3f5a4e;--sweety-violet2:#60796d;--sweety-soft:#eeeee8;
-}
-.bt{background:var(--fg);border-color:var(--fg);color:var(--bg);box-shadow:none}
-.bt.g{background:transparent;color:var(--fg);border:1px solid var(--ln)}
-.product-buy-now{background:var(--ac);color:#fff;border:0;box-shadow:0 8px 18px #3f5a4e33}
-.product-sizes .chip.on,.chip.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 5px 13px #3f5a4e33}
-.pg .cmb.on{border-color:var(--ac);box-shadow:0 8px 20px #3f5a4e22}
-.product-category,.size-guide,.other-models-head small,.other-models-head>button{color:var(--ac)}
-.product-trust{background:#eeeee8}
-.product-trust span{color:var(--ac)}
-.pg .cr{background:var(--tile)}
-.pg .cmb .t{background:#fff}
-.other-model-photo{background:var(--tile)}
-.other-model-card{border-color:var(--ln);box-shadow:0 8px 20px #1414140a}
-.inp:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px #3f5a4e22}
-.tile img,.mn img,.sl img,.th img,.m img,.cmb img,.other-model-photo img{
- width:100%;height:100%;max-width:100%;max-height:100%;
- object-fit:contain;object-position:center;display:block;
- mix-blend-mode:normal!important;background:transparent!important;
-}
-.tile,.mn,.sl,.cmb .t,.other-model-photo,.ln .m,.sgp .m{
- min-width:0;min-height:0;overflow:hidden;
-}
-.tile{padding:8%}
-.pg .cr{overflow:hidden}
-.pg .sl{overflow:hidden}
-.pg .cmb .t{display:grid;place-items:center}
-@media(max-width:700px){
- .tile img{object-fit:contain}
- .pg .cr{width:100%;max-height:none}
- .pg .sl{padding:5%}
- .pg .cmb .t{height:auto;aspect-ratio:1/1}
-}
