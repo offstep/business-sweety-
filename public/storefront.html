@@ -364,6 +364,75 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
   .card h3{font-size:14px!important}
 }
 
+
+/* Sweety — bandeau horizontal de réassurance et commandes tactiles 3D */
+.pg .product-trust{
+  display:flex!important;flex-wrap:nowrap!important;gap:12px!important;
+  overflow-x:auto!important;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+  scrollbar-width:none;padding:12px 2px 16px!important;margin-top:16px!important;
+  background:transparent!important;border-radius:0!important;
+}
+.pg .product-trust::-webkit-scrollbar{display:none}
+.pg .product-trust>div{
+  position:relative;isolation:isolate;flex:1 0 118px;min-width:118px;min-height:112px;
+  display:flex!important;flex-direction:column;justify-content:center;align-items:center;
+  gap:9px!important;padding:14px 10px;border:1px solid color-mix(in srgb,var(--ac) 16%,var(--ln));
+  border-radius:18px;background:linear-gradient(145deg,#fff,var(--sweety-soft));
+  box-shadow:0 5px 0 color-mix(in srgb,var(--ac) 17%,#d9ded7),0 10px 20px #263b2b12;
+  scroll-snap-align:start;transition:transform .22s,box-shadow .22s;
+}
+.pg .product-trust>div:before{content:'';position:absolute;inset:1px 1px auto;height:42%;border-radius:17px 17px 50% 50%;background:linear-gradient(180deg,#ffffffa8,transparent);z-index:-1;pointer-events:none}
+.pg .product-trust span{
+  width:42px;height:42px;border-radius:14px;display:grid!important;place-items:center;
+  font-size:23px!important;color:var(--ac)!important;background:linear-gradient(145deg,#fff,#e4eadf);
+  box-shadow:0 4px 0 #cbd5c9,0 7px 12px #263b2b20;
+  text-shadow:0 2px 0 #fff;filter:none!important;
+}
+.pg .product-trust b{font-size:11px!important;line-height:1.25!important;letter-spacing:.01em;color:var(--fg)}
+@media(hover:hover){.pg .product-trust>div:hover{transform:translateY(-5px);box-shadow:0 8px 0 color-mix(in srgb,var(--ac) 17%,#d9ded7),0 16px 24px #263b2b1c}}
+.pg .product-trust>div:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--ac) 17%,#d9ded7),0 4px 8px #263b2b12}
+.pg .product-add,.pg .product-buy-now,.pg .share-product,.pg .wishlist-product,
+.pg button.bt.g,.pg .q button,.pg .cmb,.pg .product-sizes .chip,.pg .chip{
+  transition:transform .2s,box-shadow .2s,filter .2s!important;
+  transform-style:preserve-3d; -webkit-tap-highlight-color:transparent;
+}
+.pg .product-add,.pg .product-buy-now{
+  box-shadow:0 5px 0 color-mix(in srgb,var(--fg) 72%,#000),0 9px 18px #0002!important;
+}
+.pg .product-buy-now{box-shadow:0 5px 0 color-mix(in srgb,var(--ac) 72%,#263b2b),0 10px 20px #536b5933!important}
+.pg .product-add:active:not(:disabled),.pg .product-buy-now:active:not(:disabled),
+.pg .share-product:active,.pg .wishlist-product:active,.pg button.bt.g:active,
+.pg .q button:active,.pg .cmb:active,.pg .product-sizes .chip:active,.pg .chip:active{
+  transform:translateY(3px) scale(.985)!important;box-shadow:0 1px 0 #0002!important;
+}
+@media(hover:hover){
+ .pg .product-add:hover:not(:disabled),.pg .product-buy-now:hover:not(:disabled),
+ .pg .share-product:hover,.pg .wishlist-product:hover,.pg button.bt.g:hover,
+ .pg .cmb:hover,.pg .product-sizes .chip:hover,.pg .chip:hover{
+  transform:translateY(-3px);filter:brightness(1.025);
+ }
+}
+.pg .q{border-radius:14px;padding:3px;background:linear-gradient(145deg,#fff,var(--tile));box-shadow:0 4px 0 var(--ln),0 7px 14px #0000000d}
+.pg .q button{border-radius:10px;font-weight:700}
+.pg .q button:hover{background:var(--sweety-soft)}
+.pg .share-product,.pg .wishlist-product,.pg button.bt.g{
+  min-height:44px;border-radius:14px!important;padding:10px 14px!important;
+  box-shadow:0 3px 0 var(--ln),0 6px 12px #0000000b!important;
+}
+.pg .product-sizes .chip,.pg .chip{border-radius:13px}
+.pg .cmb{box-shadow:0 4px 0 #e1ddd5,0 8px 14px #0000000c}
+.pg .cmb.on{transform:translateY(-2px);box-shadow:0 5px 0 color-mix(in srgb,var(--ac) 45%,#d9ded7),0 10px 18px #536b5924}
+.pg .other-model-card{transition:transform .22s,box-shadow .22s;box-shadow:0 4px 0 var(--ln),0 9px 16px #0000000b}
+@media(hover:hover){.pg .other-model-card:hover{transform:translateY(-4px) rotateX(2deg);box-shadow:0 7px 0 var(--ln),0 15px 24px #0002}}
+@media(max-width:760px){
+ .pg .product-trust{margin-top:13px!important;padding:10px 1px 15px!important;gap:10px!important}
+ .pg .product-trust>div{flex:0 0 126px;min-width:126px;min-height:108px}
+ .pg .product-add{min-height:50px}
+ .pg .product-buy-now{min-height:56px}
+ .pg .share-product,.pg .wishlist-product,.pg button.bt.g{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){.pg .product-trust>div,.pg button,.pg .other-model-card{transition:none!important}}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
