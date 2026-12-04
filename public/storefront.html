@@ -228,6 +228,65 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 .product-category,.size-guide,.other-models-head small,.other-models-head>button{color:var(--ac)!important}.product-trust{background:var(--sweety-soft)!important}.product-trust span{color:var(--ac)!important}
 @media(max-width:760px){.pg .cr{width:100%;aspect-ratio:1/1!important;max-height:none!important}.pg .sl{padding:6%!important}.pg .cmb .t{aspect-ratio:1/1!important}.other-model-photo{height:104px!important}}
 
+
+/* Ajustement final du sélecteur de couleurs et des photos produit */
+.pg .cm{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch;
+  gap:10px!important;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto!important;
+  overflow-y:hidden;
+  padding:4px 2px 12px!important;
+  scroll-snap-type:x proximity;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.pg .cmb{
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  flex:0 0 112px!important;
+  width:112px!important;
+  min-width:112px!important;
+  max-width:112px!important;
+  padding:6px!important;
+  border-radius:13px!important;
+  background:var(--tile)!important;
+  scroll-snap-align:start;
+}
+.pg .cmb .t{
+  display:block!important;
+  width:100%!important;
+  aspect-ratio:4/3!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0 0 4px!important;
+  overflow:hidden!important;
+  border-radius:9px!important;
+  background:#fff!important;
+}
+.pg .cmb .t img,
+.pg .cmb .t svg{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+.pg .cmb b{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .sl{padding:2%!important}
+.pg .sl img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+@media(max-width:700px){
+  .pg .cm{display:flex!important;grid-template-columns:none!important}
+  .pg .cmb{flex:0 0 108px!important;width:108px!important;min-width:108px!important}
+  .pg .sl{padding:2%!important}
+}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
