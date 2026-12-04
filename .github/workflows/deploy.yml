@@ -41,3 +41,5 @@ jobs:
 # Relancer le déploiement après intégration du dernier ZIP.
 
 # Trigger deployment for the restored storefront product page.
+
+# La configuration des visuels de la boutique est chargée depuis Supabase.
