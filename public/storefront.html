@@ -232,6 +232,51 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 /* Sélecteur de couleurs : visuels de chaussures plus petits et centrés */
 .cmb .t{display:grid!important;place-items:center!important;overflow:hidden}
 .cmb .t>img,.cmb .t>svg{width:72%!important;height:72%!important;max-width:72%!important;max-height:72%!important;object-fit:contain!important;margin:auto!important}
+
+/* Sélecteur de couleurs : petites cartes rectangulaires sur une ligne défilante */
+.cm{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  gap:8px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:3px 2px 10px!important;
+  scroll-snap-type:x mandatory!important;
+  -webkit-overflow-scrolling:touch!important;
+  scrollbar-width:thin;
+}
+.cmb{
+  flex:0 0 88px!important;
+  width:88px!important;
+  min-width:88px!important;
+  height:92px!important;
+  padding:5px!important;
+  border-radius:12px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  scroll-snap-align:start!important;
+}
+.cmb .t{
+  width:100%!important;
+  height:52px!important;
+  aspect-ratio:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:2px!important;
+}
+.cmb .t>img,.cmb .t>svg{
+  width:58%!important;
+  height:58%!important;
+  max-width:58%!important;
+  max-height:58%!important;
+  object-fit:contain!important;
+  margin:auto!important;
+}
+.cmb b{font-size:11px!important;line-height:1.15!important}
+.cmb small{font-size:9px!important;line-height:1.1!important}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
