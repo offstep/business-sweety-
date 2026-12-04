@@ -718,7 +718,21 @@ async function loadSweetyData(){
     signUp:async({nom,email,tel,wa,password})=>{const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:nom,phone:tel,whatsapp:wa}}});if(error)throw error;if(!data.session)throw new Error('Compte créé. Vérifiez votre e-mail pour confirmer votre inscription, puis connectez-vous.');return userShape(data.user)},
     reset:async(email)=>{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});if(error)throw error;return true},
     signOut:async()=>{const {error}=await sb.auth.signOut();if(error)throw error},
-    google:async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href}});if(error)throw error}
+    google:async()=>{
+      const embedded=window.top!==window;
+      const returnTo=embedded?window.top.location.href:null;
+      const redirectTo=window.location.href.split('#')[0];
+      const {data,error}=await sb.auth.signInWithOAuth({
+        provider:'google',
+        options:{redirectTo,skipBrowserRedirect:true}
+      });
+      if(error)throw error;
+      if(!data?.url)throw new Error('Impossible de démarrer la connexion Google.');
+      if(embedded&&returnTo){
+        try{localStorage.setItem('sweety-google-return-to',returnTo)}catch(_){}
+      }
+      window.top.location.assign(data.url);
+    }
   };
   API.pay=async({items,client,livraison})=>{
     const orderItems=items.map(item=>{
@@ -742,6 +756,24 @@ async function startSweetyStore(){
   root.innerHTML='<div style="min-height:70vh;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mu)">Connexion sécurisée à la boutique…</div>';
   try{
     const {data:{session}}=await sb.auth.getSession();
+    // Après le callback OAuth traité sur storefront.html en plein écran,
+    // ramener le client vers la page boutique qui contenait l'iframe.
+    if(window.top===window&&session){
+      let pendingReturn=null;
+      try{pendingReturn=localStorage.getItem('sweety-google-return-to')}catch(_){}
+      if(pendingReturn){
+        try{
+          const target=new URL(pendingReturn,window.location.origin);
+          const appBasePath=new URL('./',window.location.href).pathname;
+          if(target.origin===window.location.origin&&target.pathname.startsWith(appBasePath)){
+            localStorage.removeItem('sweety-google-return-to');
+            window.location.replace(target.href);
+            return;
+          }
+        }catch(_){}
+        try{localStorage.removeItem('sweety-google-return-to')}catch(_){}
+      }
+    }
     window.__sweetyUser=userShape(session?.user);
     await loadSweetyData();
     ReactDOM.createRoot(root).render(html`<${App}/>`);
