@@ -18,9 +18,14 @@ function humanSize(bytes = 0) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
 }
 
+function categoryKeyForPath(path) {
+  const parts = path.split('/');
+  return parts[0] === 'library' ? (parts[1] || 'other') : (parts[0] || 'other');
+}
+
 function labelFor(path) {
-  const folder = path.split('/')[0];
-  return CATEGORIES.find(([key]) => key === folder)?.[1] || folder || 'Autres';
+  const key = categoryKeyForPath(path);
+  return CATEGORIES.find(([category]) => category === key)?.[1] || 'Autres';
 }
 
 export default function MediaLibrary() {
@@ -84,7 +89,8 @@ export default function MediaLibrary() {
   useEffect(() => { loadMedia(); }, [loadMedia]);
 
   const visible = useMemo(() => items.filter((item) => {
-    const categoryMatch = filter === 'all' || item.path.startsWith(`${filter}/`);
+    const key = categoryKeyForPath(item.path);
+    const categoryMatch = filter === 'all' || (filter === 'other' ? !CATEGORIES.some(([known]) => known !== 'other' && known === key) : key === filter);
     const queryMatch = !query || `${item.name} ${item.path}`.toLowerCase().includes(query.toLowerCase());
     return categoryMatch && queryMatch;
   }), [items, filter, query]);
