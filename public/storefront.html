@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sweety Store</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#fbfaf7;--fg:#141414;--mu:#6d6a65;--ac:#3f5a4e;--tile:#f0ede7;--ln:#e6e2da;--ok:#2f7a4f;--er:#b23a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121212;--fg:#f3f1ec;--mu:#a09d96;--ac:#8fb5a3;--tile:#1e1e1d;--ln:#2e2d2b;color-scheme:dark}}
@@ -106,6 +106,128 @@ a.bt{text-decoration:none}.fav.c{top:50px;font-size:16px}.fav.c[aria-pressed=tru
 .pay{background:var(--or);color:#fff;border:0;border-radius:28px;height:54px;width:100%;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s,box-shadow .2s}.pay:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 22px #e86a1055}.pay:active:not(:disabled){transform:scale(.97)}.pay:disabled{opacity:.45;cursor:not-allowed}.spn{width:18px;height:18px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 .cf{max-width:640px;text-align:center}.cf .ln{text-align:left}.stb{display:inline-block;border-radius:20px;padding:6px 16px;font-weight:600;margin:12px 0 18px}.stb.ok{background:#2f7a4f22;color:var(--ok)}.stb.wt{background:#e86a1022;color:var(--or)}.ac3{display:grid;gap:12px;text-align:left}.ac3 small{display:block;color:var(--mu)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+\n/* Hero New Balance + commandes tactiles mobile */\n.hero-nb{min-height:540px;background:#d8d2c8;color:#171815;isolation:isolate}\n.hero-nb .im{inset:0 0 0 auto;width:57%;padding:0;opacity:1;overflow:hidden}\n.hero-nb .im img{width:100%;height:100%;object-fit:cover;object-position:center 64%;display:block}\n.hero-nb::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#e8e3da 0%,#e8e3da 35%,rgba(232,227,218,.88) 48%,rgba(232,227,218,0) 78%)}\n.hero-nb::after{z-index:0;right:-110px;top:-110px;background:#8b927f;opacity:.18}\n.hero-nb .tx{z-index:2;max-width:570px;padding:42px 34px}\n.hero-kicker{display:block;margin-bottom:16px;font-size:11px;font-weight:800;letter-spacing:.19em;color:#626b56}\n.hero-nb h1{max-width:510px;font-size:clamp(38px,5.2vw,64px);letter-spacing:-.045em}\n.hero-nb p{max-width:390px;color:#5e5d57;font-size:16px}\n.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n.bt{min-height:46px;min-width:44px;text-align:center;white-space:normal;line-height:1.25}\n@media(max-width:700px){\n .hero-nb{min-height:650px;align-items:end;margin:12px 0;border-radius:18px;background:#34332f}\n .hero-nb .im{inset:0;width:100%;height:100%;opacity:1}\n .hero-nb .im img{object-position:center 58%}\n .hero-nb::before{background:linear-gradient(180deg,rgba(25,25,23,.02) 0%,rgba(25,25,23,.08) 38%,rgba(25,25,23,.82) 68%,#191917 100%)}\n .hero-nb::after{display:none}\n .hero-nb .tx{padding:26px 20px 24px;max-width:none;color:#fff}\n .hero-kicker{color:#e1d9c8;font-size:10px;letter-spacing:.16em}\n .hero-nb h1{font-size:clamp(36px,10vw,48px);max-width:440px}\n .hero-nb p{color:rgba(255,255,255,.84);font-size:15px;margin:10px 0 18px}\n .hero-actions{display:grid;grid-template-columns:1fr;gap:9px;width:100%}\n .hero-actions .bt{width:100%;min-height:50px;padding:13px 16px}\n .hero-actions .bt.g{border-color:rgba(255,255,255,.75);color:#fff;background:rgba(255,255,255,.08)}\n .bt{min-height:48px;padding:12px 16px;max-width:100%;}\n button,.bt,a.bt{touch-action:manipulation}\n .w button.bt{margin-left:0}\n}\n@media(max-width:380px){.hero-nb{min-height:620px}.hero-nb .tx{padding:22px 16px}.hero-nb h1{font-size:35px}.hero-actions .bt{font-size:14px}}\n
+/* Icon system: consistent outline, soft surfaces and tactile states */
+.ic{display:grid;place-items:center;width:44px;height:44px;border:1px solid transparent;color:var(--fg);font-size:0;transition:background .2s,border-color .2s,transform .2s}
+.ic svg{width:21px;height:21px;stroke-width:1.7;transition:transform .2s}
+.ic:hover{background:var(--tile);border-color:var(--ln)}.ic:active{transform:scale(.92)}
+.ic i{top:0;right:-1px;box-shadow:0 0 0 2px var(--bg);font-style:normal}
+.dic{background:linear-gradient(145deg,var(--tile),color-mix(in srgb,var(--ac) 13%,var(--tile)));border:1px solid var(--ln);box-shadow:0 7px 18px #0000000d}
+.dic svg{width:25px;height:25px;stroke-width:1.65}
+.fav{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--ln);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);box-shadow:0 4px 14px #00000012;font-size:0}
+.fav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fav[aria-pressed=true]{color:#b45c67;background:#fff0f1;border-color:#e7c5c9}.fav[aria-pressed=true] svg{fill:#b45c67}
+.fav.c{font-size:0}.fav.c svg{width:18px;height:18px}
+@media(max-width:700px){.ic{width:42px;height:42px;background:var(--tile);border-color:var(--ln)}.ic svg{width:20px;height:20px}.fav{width:42px;height:42px}}
+
+/* Business Sweety — premium mobile product page */
+:root{--sweety-violet:#7138e8;--sweety-violet2:#9a45ed;--sweety-soft:#f2eff9}
+.pg{gap:22px;align-items:start}.pg>.gl{position:sticky;top:80px}
+.pg .cr{border-radius:24px;background:#f0eef4}.pg .sl{padding:3%}
+.pg .fl h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pg .cm{flex-wrap:nowrap;overflow-x:auto;padding:3px 2px 9px;scrollbar-width:none}
+.pg .cmb{flex:0 0 88px;border-radius:13px;background:var(--tile);padding:5px}
+.pg .cmb .t{aspect-ratio:1.1;background:#fff;border-radius:9px;overflow:hidden}
+.pg .cmb .t img{width:100%;height:100%;object-fit:contain}
+.pg .cmb b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .cmb.on{border:2px solid var(--sweety-violet);padding:4px}
+.size-guide{border:0;background:none;color:var(--sweety-violet);font-size:12px;text-decoration:underline}
+.product-sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.product-sizes .chip{height:43px;border-radius:24px;font-weight:700}
+.product-sizes .chip.on{background:var(--sweety-violet);border-color:var(--sweety-violet);color:white;box-shadow:0 5px 13px #7138e844}
+.product-sizes .chip.off{opacity:.35}
+.product-add{background:#17151d;color:white;border-color:#17151d;border-radius:28px}
+.product-buy-now{display:block;width:100%;height:54px;margin-top:10px;border:0;border-radius:28px;background:linear-gradient(100deg,var(--sweety-violet),var(--sweety-violet2));color:#fff;font-size:16px;box-shadow:0 8px 18px #7138e833}
+.product-buy-now:disabled{opacity:.4}
+.product-trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--sweety-soft);border-radius:16px;padding:12px 5px;margin-top:16px}
+.product-trust>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.product-trust span{font-size:20px;line-height:1}.product-trust b{font-size:9px;line-height:1.25}
+.other-models{padding:26px 0 12px}
+.other-models-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
+.other-models-head small{font-size:10px;letter-spacing:.16em;color:var(--sweety-violet);font-weight:800}
+.other-models-head h2{font-size:22px}
+.other-models-head>button{border:0;background:none;color:var(--sweety-violet);font-size:12px;font-weight:700;white-space:nowrap}
+.other-models-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 1px 12px;scrollbar-width:none}
+.other-model-card{flex:0 0 148px;scroll-snap-align:start;border:1px solid var(--ln);border-radius:15px;background:var(--bg);padding:7px;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0}
+.other-model-photo{height:104px;display:grid;place-items:center;background:#f1eff4;border-radius:10px;overflow:hidden}
+.other-model-photo img{width:100%;height:100%;object-fit:contain}
+.other-model-name{font-size:12px;font-weight:700;line-height:1.25;min-height:30px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.other-model-card>b{font-size:12px}
+@media(max-width:700px){
+ .pg{display:flex;flex-direction:column;gap:12px}
+ .pg>.gl{position:relative;top:auto;width:100%}
+ .pg .cr{border-radius:20px;aspect-ratio:1/1.02}
+ .pg .sl{padding:3%}
+ .pg .cm{gap:8px}
+ .pg .cmb{flex-basis:82px}
+ .product-sizes{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .product-sizes .chip{height:41px;min-width:0;padding:0 4px}
+ .product-buy-now{height:53px}
+ .product-trust{margin-top:14px}
+ .other-models{padding:20px 0 18px}
+ .other-models-head h2{font-size:20px}
+ .other-model-card{flex-basis:142px}
+ .other-model-photo{height:95px}
+}
+@media(max-width:370px){.product-sizes{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+
+/* Sweety product-page polish: typography, colorful accents, tactile 3D icons and responsive layout */
+:root{--bg:#fffdf9;--fg:#211b25;--mu:#756d78;--ac:#7b4ce0;--tile:#f5efff;--ln:#e8dff0;--ok:#25865b;--or:#f08b45}
+body{font-family:'DM Sans','Instrument Sans',system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spacing:-.035em}
+.ic,.fav,.dx,.fsb,.ar,.dic,.product-trust span,.bt svg{filter:drop-shadow(0 4px 3px #24133a25);transition:transform .22s,filter .22s}
+.ic:hover,.fav:hover,.dx:hover,.fsb:hover,.ar:hover{transform:translateY(-3px) rotate(-3deg);filter:drop-shadow(0 7px 5px #24133a35)}
+.bt{background:linear-gradient(135deg,#7045d5,#a15de2);border-color:transparent;color:#fff;box-shadow:0 8px 18px #7045d533}
+.bt.g{background:#fff;color:#5c3a9c;border:1px solid #d9c9f2}
+.product-category{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8b62c6}
+.product-add,.product-buy-now{min-height:52px;border-radius:16px}
+.product-buy-now{width:100%;margin-top:10px;background:linear-gradient(135deg,#ff8b55,#ee5b8d);color:#fff;border:0;box-shadow:0 9px 22px #ed689044}
+.share-product,.wishlist-product{display:inline-flex;align-items:center;gap:9px}
+.share-product svg,.wishlist-product svg{width:21px;height:21px;filter:drop-shadow(0 3px 2px #25123b40)}
+.cm{gap:12px}.cmb{width:clamp(82px,19vw,108px);background:linear-gradient(145deg,#fff,#f2eafa);box-shadow:0 7px 15px #39205b12}
+.cmb .t{border-radius:10px;background:#fff}.cmb.on{border-color:#8a5ae0;box-shadow:0 8px 20px #8a5ae033}
+.chip.on{background:#7149ce;color:white;border-color:#7149ce}
+.cr{box-shadow:0 16px 36px #24133a12}
+.product-trust span{display:inline-grid;place-items:center;color:#8c55d7;font-size:24px}
+.other-model-card{border:1px solid #eadff4;box-shadow:0 8px 20px #27113b0d}
+@media(max-width:760px){
+ .w{padding-left:14px;padding-right:14px}
+ .sec{padding:22px 0}
+ .pg{grid-template-columns:minmax(0,1fr);gap:20px}
+ .pg>div{min-width:0}
+ .cr{border-radius:14px;aspect-ratio:1/1;max-height: min(92vw,520px)}
+ .sl{padding:5%}
+ .ar{width:36px;height:36px}
+ .pg h1{font-size:clamp(25px,7vw,34px)!important}
+ .product-add{flex:1;min-width:0}
+ .pg>div:nth-child(2)>div[style*="display: flex"]{width:100%}
+ .product-buy-now{min-height:54px}
+ .product-trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product-trust>div{min-width:0}
+ .other-models-track{gap:10px}
+ .other-model-card{flex:0 0 42vw;max-width:170px}
+ .th{gap:7px}.th button{flex-basis:64px;height:64px}
+ .cm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cmb{width:100%;min-width:0}
+ .fo{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){.share-product span,.wishlist-product span{font-size:13px}.bt{padding:11px 14px}.cm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(hover:none){.ic:hover,.fav:hover,.dx:hover,.fsb:hover,.ar:hover{transform:none}}
+
+/* Correctifs définitifs — palette Sweety d'origine et photos produits */
+:root{--bg:#fbfaf7!important;--fg:#211f1b!important;--mu:#716d65!important;--ac:#536b59!important;--tile:#f0ede7!important;--ln:#e4dfd5!important;--ok:#477653!important;--or:#bd7650!important;--sweety-violet:#536b59!important;--sweety-violet2:#718675!important;--sweety-soft:#e9eee8!important;color-scheme:light!important}
+@media(prefers-color-scheme:dark){:root{--bg:#fbfaf7!important;--fg:#211f1b!important;--mu:#716d65!important;--ac:#536b59!important;--tile:#f0ede7!important;--ln:#e4dfd5!important;--ok:#477653!important;--sweety-violet:#536b59!important;--sweety-violet2:#718675!important;--sweety-soft:#e9eee8!important;color-scheme:light!important}}
+.tile img,.mn img,.sl img,.th img,.m img,.cmb img,.other-model-photo img,.sgp img,.cc .t img{mix-blend-mode:normal!important;filter:none!important;opacity:1!important;background:transparent!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center center!important}
+.tile,.mn,.sl,.th button,.cmb .t,.other-model-photo,.ln .m,.sgp .m,.cc .t{min-width:0;min-height:0;overflow:hidden}
+.pg .cr{background:var(--tile)!important;box-shadow:none}.pg .sl{padding:5%!important}.pg .cmb .t,.other-model-photo{background:#fff!important}
+.product-buy-now,.product-sizes .chip.on,.chip.on{background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important;box-shadow:0 6px 16px #536b5928!important}
+.product-add{background:#211f1b!important;color:#fff!important;border-color:#211f1b!important}
+.bt:not(.g){background:var(--fg)!important;border-color:var(--fg)!important;color:var(--bg)!important;box-shadow:none!important}.bt.g{background:transparent!important;border-color:var(--ln)!important;color:var(--fg)!important}
+.pg .cmb.on{border-color:var(--ac)!important;box-shadow:0 6px 16px #536b5928!important}
+.product-category,.size-guide,.other-models-head small,.other-models-head>button{color:var(--ac)!important}.product-trust{background:var(--sweety-soft)!important}.product-trust span{color:var(--ac)!important}
+@media(max-width:760px){.pg .cr{width:100%;aspect-ratio:1/1!important;max-height:none!important}.pg .sl{padding:6%!important}.pg .cmb .t{aspect-ratio:1/1!important}.other-model-photo{height:104px!important}}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -126,7 +248,7 @@ const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const Shoe=({c,v=0,src,alt=''})=>src?html`<img src=${src} alt=${alt} loading="lazy" style=${{width:'100%',height:'100%',objectFit:'contain',display:'block'}}/>`:html`<svg viewBox="0 0 200 120" role="img" aria-label="Chaussure" style=${{width:'100%',height:'100%'}}><g transform=${v==1?'translate(200 0) scale(-1 1)':v==2?'translate(-70 -45) scale(1.6)':''}><path d="M10 88V70Q30 66 52 52L70 30Q80 26 92 38L104 52Q140 56 176 76Q192 82 190 92V100H10Z" fill=${c}/><path d="M10 96H190V104Q100 112 10 104Z" fill="#fff" stroke="#0003"/><path d="M80 44L96 60M96 40L112 56" stroke="#fff9" stroke-width="3" fill="none"/></g></svg>`;
 const T=p=>p.colorMeta?.[Object.keys(p.av)[0]]||COL[Object.keys(p.av)[0]]||'#d8d3ca';
 const Card=({p})=>{const {go,favs,tog,cmp,togC}=useContext(X),on=favs.includes(p.id),ci=cmp.includes(p.id);
-return html`<article class="card"><button class="fav" aria-label=${on?'Retirer des favoris':'Ajouter aux favoris'} aria-pressed=${on} onClick=${()=>tog(p.id)}>${on?'♥':'♡'}</button><button class="fav c" aria-label=${ci?'Retirer de la comparaison':'Comparer'} aria-pressed=${ci} title=${cmp.length>=3&&!ci?'3 produits maximum':'Comparer'} onClick=${()=>togC(p.id)}>⇄</button>
+return html`<article class="card"><button class="fav" aria-label=${on?'Retirer des favoris':'Ajouter aux favoris'} aria-pressed=${on} onClick=${()=>tog(p.id)}>${on?'♥':'♡'}</button><button class="fav c" aria-label=${ci?'Retirer de la comparaison':'Comparer'} aria-pressed=${ci} title=${cmp.length>=3&&!ci?'3 produits maximum':'Comparer'} onClick=${()=>togC(p.id)}>${I.compare}</button>
 <a href="#" onClick=${e=>{e.preventDefault();go('product',{id:p.id})}}><div class="tile"><${Shoe} c=${T(p)} src=${p.images?.[0]} alt=${p.n}/>${isNew(p)&&html`<span class="b">Nouveau</span>`}${deal(p)&&html`<span class="b s">−${pct(p)} %</span>`}</div>
 <h3>${p.n}</h3><p class="pr">${deal(p)&&html`<s>${F(p.p)}</s> `}<b>${F(deal(p)?p.s:p.p)}</b></p>${deal(p)&&p.end&&html`<p class="pr">Jusqu’au ${new Date(p.end).toLocaleDateString('fr-FR')}</p>`}</a></article>`};
 const Grid=({l})=>l.length?html`<div class="gr">${l.map(p=>html`<${Card} key=${p.id} p=${p}/>`)}</div>`:html`<${Empty} t="Aucun produit ne correspond." b="Voir le catalogue" to="catalogue"/>`;
@@ -143,7 +265,7 @@ return html`<div ref=${ref} class=${'rv '+(i?'in':'')}>${children}</div>`};
 const HS=[{k:'hero',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'news',on:1}];
 const EDIT0={on:1,title:'Notre sélection',text:'Les modèles que nous mettons en avant en ce moment.',ids:[3,1,5,2]};
 const Home=()=>{const {go,ed}=useContext(X),R={
-hero:()=>html`<div class="hero"><div class="im"><${Shoe} c=${COL.Rose}/></div><div class="tx"><h1>Chaque pas raconte votre style.</h1><p>Baskets, mules et sandales choisies avec soin, livrées chez vous.</p><button class="bt" onClick=${()=>go('catalogue')}>Découvrir la collection</button> <button class="bt g" onClick=${()=>go('finder')}>Trouver ma paire</button></div></div>`,
+hero:()=>html`<div class="hero hero-nb"><div class="im"><img src="images/inspiration/d88b11a9-2230-4434-99ba-822bb6d510d3_067904F2-0B46-4DFA-AF2C-37BF6C125ABB.jpeg" alt="Sneakers New Balance gris clair et blanc" fetchpriority="high"/></div><div class="tx"><span class="hero-kicker">SÉLECTION SWEETY · NEW BALANCE</span><h1>Le confort prend une nouvelle allure.</h1><p>Des lignes iconiques, un style affirmé. Découvrez notre sélection New Balance.</p><div class="hero-actions"><button class="bt" onClick=${()=>go('catalogue')}>Découvrir New Balance</button><button class="bt g" onClick=${()=>go('finder')}>Trouver ma pointure</button></div></div></div>`,
 new:()=>html`<${Sec} t="Nouveautés" to="new"><${Grid} l=${byNew.slice(0,4)}/><//>`,
 best:()=>html`<${Sec} t="Meilleures ventes" to="catalogue"><${Grid} l=${best.slice(0,4)}/><//>`,
 deals:()=>html`<${Sec} t="Bons plans" to="deals"><${Grid} l=${P.filter(deal).slice(0,4)}/><//>`,
@@ -170,7 +292,7 @@ const Gal=()=>{const looks=[
 ];return html`<div class="ga">${looks.map((p,i)=>html`<div key=${p.file}><div class="tile"><img src=${'images/inspiration/'+p.file} alt=${p.alt} loading="lazy" style=${{width:'100%',height:'100%',objectFit:'cover',display:'block',borderRadius:14}}/></div><div style=${{display:'flex',justifyContent:'space-between',gap:8,alignItems:'baseline',marginTop:8}}><h3>${p.title}</h3><small class="pr">${p.tag}</small></div></div>`)}</div>`};
 const Filters=({f,set,close})=>{const sel=(k,a,lab)=>html`<div class="fl"><h4>${lab}</h4><select value=${f[k]} onChange=${e=>set({...f,[k]:e.target.value})}><option value="">Tous</option>${a.map(x=>html`<option key=${x}>${x}</option>`)}</select></div>`;
 return html`<div class=${'panel '+(close?'o':'')} role="dialog" aria-label="Filtres">${sel('cat',CATS,'Catégorie')}${sel('st',STY,'Style')}${sel('col',Object.keys(COL),'Couleur')}
-<div class="fl"><h4>Pointure</h4><div class="chips">${SZ.map(s=>html`<button key=${s} class=${'chip '+(f.sz==s?'on':'')} onClick=${()=>set({...f,sz:f.sz==s?'':s})}>${s}</button>`)}</div></div>
+<div class="fl"><h4>${p.sizeOptionName||'Pointure'} <button class="size-guide" onClick=${()=>document.getElementById('sweety-size-guide')?.scrollIntoView({behavior:'smooth',block:'center'})}>Guide des tailles ⓘ</button></h4><div class="chips product-sizes">${SZ.map(s=>html`<button key=${s} class=${'chip '+(f.sz==s?'on':'')} onClick=${()=>set({...f,sz:f.sz==s?'':s})}>${s}</button>`)}</div></div>
 <div class="fl"><h4>Prix maximum : ${F(+f.max)}</h4><input type="range" min="10000" max="50000" step="1000" value=${f.max} onInput=${e=>set({...f,max:e.target.value})} style=${{width:'100%'}}/></div>
 <label class="fl"><input type="checkbox" checked=${f.av} onChange=${e=>set({...f,av:e.target.checked})}/> Disponibles uniquement</label>
 <div><button class="bt g" onClick=${()=>set({cat:'',st:'',col:'',sz:'',max:50000,av:false})}>Réinitialiser</button>${close&&html`<button class="bt" style=${{marginLeft:8}} onClick=${close}>Voir les résultats</button>`}</div></div>`};
@@ -187,31 +309,32 @@ return html`<div class="fd"><div class="w"><div class="fdh"><h1>Trouver ma paire
 <div class="fl"><h4>Quelle est votre pointure ?</h4><div class="chips">${SZ.map(z=>html`<button type="button" key=${z} class=${'chip '+(sz==z?'on':'')} aria-pressed=${sz==z} onClick=${()=>{setSz(z);setEr('')}}>${z}</button>`)}</div></div>
 <button class="bt">Trouver ma paire</button><p class="er" role="alert">${er}</p></form>
 ${r&&html`<div class="fdr"><h2>${r.length?r.length+' paire'+(r.length>1?'s':'')+' en pointure '+sz:'Aucune paire pour ce choix'}</h2><${Grid} l=${r}/></div>`}</div></div>`};
-const Prod=({id})=>{const {add,go,cmp,togC,addAl,favs,tog,setModal}=useContext(X),[ct,setCt]=useState(''),[am,setAm]=useState(''),p=P.find(x=>x.id==id),cols=Object.keys(p.av),[c,setC]=useState(cols[0]),[s,setS]=useState(null),[q,setQ]=useState(1),[i,setI]=useState(0),[fs,setFs]=useState(false),tr=React.useRef(),N=Math.max(1,p.images?.length||1);
+const shareProduct=async(p,price)=>{const url=location.href,title=p.n+' – '+F(price),text='Découvrez '+title+' sur Sweety Store';if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}}const u=encodeURIComponent(url),t=encodeURIComponent(text),items=[['WhatsApp','https://wa.me/?text='+t+'%20'+u],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['X','https://twitter.com/intent/tweet?text='+t+'&url='+u],['Telegram','https://t.me/share/url?url='+u+'&text='+t],['Pinterest','https://pinterest.com/pin/create/button/?url='+u+'&description='+t]];const w=window.open('','_blank','width=420,height=520');if(w){w.document.write('<title>Partager Sweety</title><body style="font:16px sans-serif;padding:24px"><h2>Partager ce produit</h2>'+items.map(([n,h])=>'<p><a style="display:block;padding:12px;background:#f2eee8;border-radius:10px;color:#222;text-decoration:none" href="'+h+'" target="_blank" rel="noopener">'+n+'</a></p>').join('')+'</body>')}else{await navigator.clipboard?.writeText(url);alert('Lien copié : '+url)}};
+const Prod=({id})=>{const {add,buyNow,go,cmp,togC,addAl,favs,tog,setModal}=useContext(X),[ct,setCt]=useState(''),[am,setAm]=useState(''),p=P.find(x=>x.id==id),cols=Object.keys(p.av),[c,setC]=useState(cols[0]),[s,setS]=useState(null),[q,setQ]=useState(1),[i,setI]=useState(0),[fs,setFs]=useState(false),tr=React.useRef(),N=Math.max(1,p.images?.length||1);
 useEffect(()=>{setC(Object.keys(p.av)[0]);setS(null);setQ(1);setAm('')},[id]);
 useEffect(()=>{setI(0);if(tr.current)tr.current.scrollTo({left:0})},[c,id]);
 const ok=s&&p.av[c].includes(s),alts=s&&!ok?cols.filter(x=>p.av[x].includes(s)):[],sim=P.filter(x=>x.id!=p.id&&(x.cat==p.cat||x.st==p.st)).slice(0,4),pr=deal(p)?p.s:p.p,
 nav=k=>{const n=(k+N)%N;setI(n);if(tr.current)tr.current.scrollTo({left:n*tr.current.clientWidth,behavior:'smooth'})},
 pickC=x=>{if(!p.av[x].length){setModal({k:'unavail',c:x});return}setC(x);setAm('');if(s&&!p.av[x].includes(s))setModal({k:'alt',c:x,s,alts:cols.filter(y=>p.av[y].includes(s)),pick:setC})};
 return html`<div class="w sec"><div class="pg"><div><div class="gl"><div class="cr" ref=${tr} onScroll=${e=>setI(Math.round(e.target.scrollLeft/e.target.clientWidth))}>${Array.from({length:N},(_,k)=>html`<div class="sl" key=${k}><${Shoe} c=${COL[c]} v=${k} src=${p.images?.[k]} alt=${p.n}/></div>`)}</div>
-<button class="ar l" aria-label="Photo précédente" onClick=${()=>nav(i-1)}>${I.l}</button><button class="ar r" aria-label="Photo suivante" onClick=${()=>nav(i+1)}>${I.r}</button><span class="cn" aria-live="polite">${i+1}/${N}</span><button class="fsb" aria-label="Agrandir la photo" onClick=${()=>setFs(true)}>${I.fs}</button></div></div>
-<div><h1 style=${{fontSize:34}}>${p.n}</h1><p class="pr">Réf. SW-${String(p.id).padStart(4,'0')}, ${p.cat}</p><p style=${{fontSize:24,margin:'10px 0'}}>${deal(p)&&html`<s style=${{color:'var(--mu)',fontSize:17}}>${F(p.p)}</s> `}<b>${F(pr)}</b></p>
-<p style=${{color:p.av[c].length?'var(--ok)':'var(--er)',fontWeight:600}}>${p.av[c].length?'En stock':'Épuisé'}</p><p style=${{color:'var(--mu)'}}>Style ${p.st.toLowerCase()}, confort au quotidien et finitions soignées.</p>
-<div class="fl"><h4>Couleur : ${c}</h4><div class="cm">${cols.map(x=>{const n0=!p.av[x].length,no=s&&!n0&&!p.av[x].includes(s);return html`<button key=${x} class=${'cmb '+(c==x?'on ':'')+(n0||no?'off':'')} aria-pressed=${c==x} aria-label=${x+(n0?', épuisée':no?', indisponible en '+s:'')} onClick=${()=>pickC(x)}><span class="t"><${Shoe} c=${COL[x]}/></span><b>${x}</b><small>${n0?'Épuisée':no?'Indisponible en '+s:'Disponible'}</small></button>`})}</div></div>
+<button class="ar l" aria-label="Photo précédente" onClick=${()=>nav(i-1)}>${I.l}</button><button class="ar r" aria-label="Photo suivante" onClick=${()=>nav(i+1)}>${I.r}</button><button class="fsb" aria-label="Agrandir la photo" onClick=${()=>setFs(true)}>${I.fs}</button></div></div>
+<div><h1 style=${{fontSize:34}}>${p.n}</h1><p class="pr product-category">${p.cat}</p><p style=${{fontSize:24,margin:'10px 0'}}>${deal(p)&&html`<s style=${{color:'var(--mu)',fontSize:17}}>${F(p.p)}</s> `}<b>${F(pr)}</b></p>
+<p style=${{color:'var(--mu)'}}>Style ${p.st.toLowerCase()}, confort au quotidien et finitions soignées.</p>
+<div class="fl"><h4>Couleur : ${c}</h4><div class="cm">${cols.map(x=>{const n0=!p.av[x].length,no=s&&!n0&&!p.av[x].includes(s);return html`<button key=${x} class=${'cmb '+(c==x?'on ':'')+(n0||no?'off':'')} aria-pressed=${c==x} aria-label=${x+(n0?', épuisée':no?', indisponible en '+s:'')} onClick=${()=>pickC(x)}><span class="t"><${Shoe} c=${COL[x]} src=${p.images?.[cols.indexOf(x)]||p.images?.[0]} alt=${p.n+' '+x}/></span><b>${x}</b><small>${n0?'Épuisée':no?'Indisponible en '+s:'Disponible'}</small></button>`})}</div></div>
 <div class="fl"><h4>Pointure</h4><div class="chips">${SZ.map(z=>html`<button key=${z} class=${'chip '+(s==z?'on ':'')+(p.av[c].includes(z)?'':'off')} aria-pressed=${s==z} onClick=${()=>{setS(z);setAm('')}}>${z}</button>`)}</div></div>
 ${s&&!ok&&html`<div class="alt" role="status"><h4>Cette combinaison n’est pas disponible</h4>${alts.length?html`<p style=${{margin:0}}>Bonne nouvelle ! Cette pointure existe dans une autre couleur.</p><div class="alts">${alts.map(x=>html`<div key=${x}><div class="m"><${Shoe} c=${COL[x]}/></div><b>${x}</b><br/>Pointure ${s}<button onClick=${()=>setC(x)}>Choisir cette couleur</button></div>`)}</div>`:html`<p style=${{margin:0}}>La pointure ${s} n’est disponible dans aucune couleur pour ce modèle.</p>`}</div>`}
 ${s&&!ok&&html`<form class="alt" noValidate onSubmit=${e=>{e.preventDefault();const t=ct.trim();if(!/^\S+@\S+\.\S+$/.test(t)&&t.replace(/\D/g,'').length<8){setAm('err');return}addAl({id:p.id,n:p.n,c,s,t});setAm('ok');setCt('')}}><h4>Être prévenu du retour en stock</h4><p style=${{margin:'0 0 10px',color:'var(--mu)'}}>Pointure ${s}, ${c}.</p><div style=${{display:'flex',gap:8,flexWrap:'wrap'}}><input aria-label="E-mail ou téléphone" placeholder="E-mail ou téléphone" value=${ct} onInput=${e=>{setCt(e.target.value);setAm('')}} style=${{flex:'1 1 180px',height:44,borderRadius:12,border:'1px solid var(--ln)',padding:'0 12px',background:'var(--bg)'}}/><button class="bt">Me prévenir</button></div><p class=${am=='ok'?'ms':'er'} role="status">${am=='ok'?'Alerte enregistrée.':am?'Saisissez un e-mail ou un numéro valide.':''}</p></form>`}
 <div style=${{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}><div class="q"><button aria-label="Moins" onClick=${()=>setQ(Math.max(1,q-1))}>−</button><span>${q}</span><button aria-label="Plus" onClick=${()=>setQ(Math.min(5,q+1))}>+</button></div>
-<button class="bt" disabled=${!ok} onClick=${()=>add({k:p.id+c+s,id:p.id,n:p.n,price:pr,c,s,q,tint:p.colorMeta?.[c]||COL[c]||'#d8d3ca',image:p.images?.[0],options:{...p.extraOptions,[p.sizeOptionName]:String(s),...(p.colorOptionName?{[p.colorOptionName]:c}:{})}})}>${!s?'Choisissez une pointure':ok?'Ajouter au panier':'Indisponible'}</button></div>
-<div style=${{display:'flex',gap:10,flexWrap:'wrap',marginTop:14}}><a class="bt g" target="_blank" rel="noopener" href=${'https://wa.me/?text='+encodeURIComponent(p.n+' – '+F(pr)+' sur Sweety Store '+location.href)}>Partager sur WhatsApp</a><button class="bt g" onClick=${()=>togC(p.id)}>${cmp.includes(p.id)?'Retirer de la comparaison':'Comparer'}</button><button class="bt g" onClick=${()=>tog(p.id)}>${favs.includes(p.id)?'♥ Dans ma liste':'♡ Liste d’envies'}</button></div></div></div>
+<button class="bt product-add" disabled=${!ok} onClick=${()=>add({k:p.id+c+s,id:p.id,n:p.n,price:pr,c,s,q,tint:p.colorMeta?.[c]||COL[c]||'#d8d3ca',image:p.images?.[0],options:{...p.extraOptions,[p.sizeOptionName]:String(s),...(p.colorOptionName?{[p.colorOptionName]:c}:{})}})}>${!s?'Choisissez une pointure':ok?'Ajouter au panier':'Indisponible'}</button></div>
+<button class="bt product-buy-now" disabled=${!ok} onClick=${()=>buyNow({k:p.id+c+s,id:p.id,n:p.n,price:pr,c,s,q,tint:p.colorMeta?.[c]||COL[c]||'#d8d3ca',image:p.images?.[0],options:{...p.extraOptions,[p.sizeOptionName]:String(s),...(p.colorOptionName?{[p.colorOptionName]:c}:{})}})}>⚡ Acheter maintenant</button><div class="product-trust"><div><span>♧</span><b>Livraison<br/>rapide</b></div><div><span>◇</span><b>Paiement<br/>sécurisé</b></div><div><span>♧</span><b>Assistance<br/>24/7</b></div><div><span>↺</span><b>Retour<br/>facile</b></div></div><div style=${{display:'flex',gap:10,flexWrap:'wrap',marginTop:14}}><button class="bt g share-product" aria-label="Partager ce produit" onClick=${()=>shareProduct(p,pr)}>${I.share}<span>Partager</span></button><button class="bt g" onClick=${()=>togC(p.id)}>${cmp.includes(p.id)?'Retirer de la comparaison':'Comparer'}</button><button class="bt g wishlist-product" aria-label="Ajouter à la liste d’envies" aria-pressed=${favs.includes(p.id)} onClick=${()=>tog(p.id)}>${I.heart}<span>${favs.includes(p.id)?'Dans ma liste':'Liste d’envies'}</span></button></div></div></div>
 
 <section class="sec"><details open><summary>Description complète</summary><div>${p.n} : modèle ${p.cat.toLowerCase()} de style ${p.st.toLowerCase()}. ${p.description||"Découvrez ce modèle de notre collection Sweety Store."}</div></details>
-<details><summary>Guide des pointures</summary><div>Mesurez votre pied en centimètres et comparez au tableau de pointures de la boutique. En cas de doute, choisissez la pointure supérieure.</div></details>
+<details id="sweety-size-guide"><summary>Guide des pointures</summary><div>Mesurez votre pied en centimètres et comparez au tableau de pointures de la boutique. En cas de doute, choisissez la pointure supérieure.</div></details>
 <details><summary>Livraison</summary><div>Délais et frais de livraison à renseigner depuis l’administration.</div></details>
 <details><summary>Retours et remboursements</summary><div>Conditions de retour à renseigner depuis l’administration.</div></details>
 <details><summary>Informations complémentaires</summary><div>Référence SW-${String(p.id).padStart(4,'0')}. Catégorie : ${p.cat}.</div></details></section>
-${sim.length>0&&html`<${Sec} t="Produits similaires"><${Grid} l=${sim}/><//>`}
-${fs&&html`<div class="ov" role="dialog" aria-label="Photo en plein écran" onClick=${()=>setFs(false)}><button class="dx" aria-label="Fermer" onClick=${()=>setFs(false)}>${I.x}</button><button class="ar l" aria-label="Photo précédente" onClick=${e=>{e.stopPropagation();nav(i-1)}}>${I.l}</button><div onClick=${e=>e.stopPropagation()}><${Shoe} c=${COL[c]} v=${i}/></div><span class="cn">${i+1}/${N}</span><button class="ar r" aria-label="Photo suivante" onClick=${e=>{e.stopPropagation();nav(i+1)}}>${I.r}</button></div>`}</div>`};
+${sim.length>0&&html`<section class="other-models"><div class="other-models-head"><div><small>À DÉCOUVRIR</small><h2>Autres modèles disponibles</h2></div><button onClick=${()=>go('catalogue',{cat:p.cat})}>Voir tout →</button></div><div class="other-models-track">${sim.map(x=>html`<button class="other-model-card" key=${x.id} onClick=${()=>go('product',{id:x.id})}><span class="other-model-photo"><${Shoe} c=${T(x)} src=${x.images?.[0]} alt=${x.n}/></span><span class="other-model-name">${x.n}</span><b>${F(deal(x)?x.s:x.p)}</b></button>`)}</div></section>`}
+${fs&&html`<div class="ov" role="dialog" aria-label="Photo en plein écran" onClick=${()=>setFs(false)}><button class="dx" aria-label="Fermer" onClick=${()=>setFs(false)}>${I.x}</button><button class="ar l" aria-label="Photo précédente" onClick=${e=>{e.stopPropagation();nav(i-1)}}>${I.l}</button><div onClick=${e=>e.stopPropagation()}><${Shoe} c=${COL[c]} v=${i}/></div><button class="ar r" aria-label="Photo suivante" onClick=${e=>{e.stopPropagation();nav(i+1)}}>${I.r}</button></div>`}</div>`};
 const Favs=()=>{const {favs}=useContext(X);return html`<div class="w sec"><h2>Favoris</h2><p class="pr" style=${{margin:'4px 0 16px'}}>Votre liste d’envies. ${favs.length>0&&html`<a target="_blank" rel="noopener" href=${'https://wa.me/?text='+encodeURIComponent('Ma liste d’envies Sweety : '+P.filter(p=>favs.includes(p.id)).map(p=>p.n).join(', '))}>Partager sur WhatsApp</a>`}</p>${favs.length?html`<${Grid} l=${P.filter(p=>favs.includes(p.id))}/>`:html`<${Empty} t="Vous n’avez pas encore de favoris. Touchez le cœur d’un produit pour le retrouver ici." b="Voir le catalogue" to="catalogue"/>`}</div>`};
 /* Backend à relier : tant que ces valeurs restent vides, rien n’est simulé.
    auth : {signIn(email,mdp),signUp({nom,email,tel,wa,password}),google(),reset(email),signOut()} via Supabase Auth, profil lié au compte
@@ -221,7 +344,7 @@ const API={auth:null,pay:null,delivery:[],freeFrom:null};
 const NC='Authentification non connectée : rien n’a été envoyé.',EM=/^\S+@\S+\.\S+$/,STEPS=['Panier','Informations','Livraison','Paiement','Confirmation'],sub=c=>c.reduce((a,l)=>a+l.price*l.q,0);
 const PAYS=[['Bénin','+229'],['Togo','+228'],['Côte d’Ivoire','+225'],['Sénégal','+221'],['Burkina Faso','+226'],['Niger','+227'],['Mali','+223'],['Nigeria','+234'],['Cameroun','+237'],['France','+33'],['Belgique','+32'],['Canada','+1']];
 const Ico=d=>html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${d}/></svg>`;
-const I={e:Ico('M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zM12 9a3 3 0 100 6 3 3 0 000-6z'),eo:Ico('M17.9 17.9A10.9 10.9 0 0112 19C5 19 1 12 1 12a18 18 0 015.1-5.9M9.9 5.1A10.9 10.9 0 0112 5c7 0 11 7 11 7a18 18 0 01-2.2 3.2M1 1l22 22'),ck:Ico('M5 13l4 4L19 7'),x:Ico('M6 6l12 12M18 6L6 18'),l:Ico('M15 6l-6 6 6 6'),r:Ico('M9 6l6 6-6 6'),fs:Ico('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),lock:Ico('M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z'),trash:Ico('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'),bag:Ico('M5 8h14l-1 12H6zM9 8a3 3 0 016 0'),u:Ico('M20 21a8 8 0 00-16 0M12 12a4 4 0 100-8 4 4 0 000 8z'),warn:Ico('M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z')};
+const I={share:Ico('M18 8a3 3 0 10-2.8-4M6 12l12-7M6 12l12 7M6 12a3 3 0 10-0.01 0zM18 19a3 3 0 10-.01 0z'),heart:Ico('M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 00-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 000-7.8z'),user:Ico('M20 21a8 8 0 00-16 0M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9z'),bag:Ico('M5 8h14l-1 13H6L5 8zM9 8a3 3 0 016 0'),menu:Ico('M4 7h16M4 12h16M4 17h16'),compare:Ico('M7 7h13l-3-3M20 7l-3 3M17 17H4l3 3M4 17l3-3'),e:Ico('M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zM12 9a3 3 0 100 6 3 3 0 000-6z'),eo:Ico('M17.9 17.9A10.9 10.9 0 0112 19C5 19 1 12 1 12a18 18 0 015.1-5.9M9.9 5.1A10.9 10.9 0 0112 5c7 0 11 7 11 7a18 18 0 01-2.2 3.2M1 1l22 22'),ck:Ico('M5 13l4 4L19 7'),x:Ico('M6 6l12 12M18 6L6 18'),l:Ico('M15 6l-6 6 6 6'),r:Ico('M9 6l6 6-6 6'),fs:Ico('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),lock:Ico('M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z'),trash:Ico('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'),bag:Ico('M5 8h14l-1 12H6zM9 8a3 3 0 016 0'),u:Ico('M20 21a8 8 0 00-16 0M12 12a4 4 0 100-8 4 4 0 000 8z'),warn:Ico('M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z')};
 const GIc=html`<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 const Dlg=({ic,t,p,acts=[],children,cl})=>html`<div class="mo2" onClick=${cl}><div class="dlg" role="dialog" aria-modal="true" aria-label=${t} onClick=${e=>e.stopPropagation()}><button class="dx" aria-label="Fermer" onClick=${cl}>${I.x}</button><div class="dic">${I[ic]}</div><h3>${t}</h3>${p&&html`<p>${p}</p>`}${children}<div class="dac">${acts.map(([l,f,g],i)=>html`<button key=${i} class=${'bt'+(g?' g':'')} onClick=${f}>${l}</button>`)}</div></div></div>`;
 const Modal=()=>{const {modal:m,setModal,go,setCart}=useContext(X);
@@ -307,13 +430,13 @@ const NAV=[['home','Accueil'],['new','Nouveautés'],['deals','Bons plans'],['cat
 const App=()=>{const [r,setR]=useState({n:'home'}),[cart,setCart]=useState(()=>ld('sw-cart',[])),[favs,setFavs]=useState(()=>ld('sw-fav',[])),[q,setQ]=useState(''),[mn,setMn]=useState(false),[hist,setHist]=useState(()=>ld('sw-hist',[])),[cmp,setCmp]=useState(()=>ld('sw-cmp',[])),[alerts,setAlerts]=useState(()=>ld('sw-al',[])),[ed,setEd]=useState(()=>ld('sw-ed',EDIT0)),[user,setUser]=useState(()=>window.__sweetyUser||null),[modal,setModal]=useState(null),[panel,setPanel]=useState(false),[order,setOrder]=useState(null),[toast,setToast]=useState(null);
 useEffect(()=>{const {data:{subscription}}=window.__sweetySb.auth.onAuthStateChange((_event,session)=>setUser(window.__sweetyUser=window.__sweetyMapUser(session?.user)));return()=>subscription.unsubscribe()},[]);useEffect(()=>sv('sw-cart',cart),[cart]);useEffect(()=>sv('sw-fav',favs),[favs]);useEffect(()=>sv('sw-hist',hist),[hist]);useEffect(()=>sv('sw-cmp',cmp),[cmp]);useEffect(()=>sv('sw-al',alerts),[alerts]);useEffect(()=>sv('sw-ed',ed),[ed]);useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(null),2800);return()=>clearTimeout(t)},[toast]);
 const go=(n,x)=>{if(n=='cart'&&window.innerWidth>=900){setPanel(true);setMn(false);return}setPanel(false);setModal(null);setR({n,...x});setMn(false);window.scrollTo(0,0)},tog=id=>{const a=!favs.includes(id);setFavs(f=>a?[...f,id]:f.filter(i=>i!=id));setToast({t:a?'Ajouté à vos favoris':'Retiré de vos favoris',a:a&&'Voir mes favoris'})},checkout=()=>{setPanel(false);user?go('checkout'):setModal({k:'login'})},gg=()=>API.auth?API.auth.google():setModal({k:'info',ic:'lock',t:'Google non connecté',p:'La connexion Google sera disponible une fois le fournisseur activé dans Supabase Auth. Rien n’a été envoyé.'}),
-add=l=>{setCart(c=>c.find(x=>x.k==l.k)?c.map(x=>x.k==l.k?{...x,q:Math.min(5,x.q+l.q)}:x):[...c,l]);setModal({k:'add',item:l})},cnt=cart.reduce((a,l)=>a+l.q,0),addH=t=>setHist(h=>[t,...h.filter(x=>x!=t)].slice(0,6)),clrH=()=>setHist([]),togC=id=>setCmp(c=>c.includes(id)?c.filter(i=>i!=id):c.length>=3?c:[...c,id]),addAl=a=>setAlerts(l=>l.some(x=>x.id==a.id&&x.c==a.c&&x.s==a.s&&x.t==a.t)?l:[...l,a]),delAl=i=>setAlerts(l=>l.filter((_,j)=>j!=i));
+add=l=>{setCart(c=>c.find(x=>x.k==l.k)?c.map(x=>x.k==l.k?{...x,q:Math.min(5,x.q+l.q)}:x):[...c,l]);setModal({k:'add',item:l})},buyNow=l=>{setCart([l]);setPanel(false);user?go('checkout'):setModal({k:'login'})},cnt=cart.reduce((a,l)=>a+l.q,0),addH=t=>setHist(h=>[t,...h.filter(x=>x!=t)].slice(0,6)),clrH=()=>setHist([]),togC=id=>setCmp(c=>c.includes(id)?c.filter(i=>i!=id):c.length>=3?c:[...c,id]),addAl=a=>setAlerts(l=>l.some(x=>x.id==a.id&&x.c==a.c&&x.s==a.s&&x.t==a.t)?l:[...l,a]),delAl=i=>setAlerts(l=>l.filter((_,j)=>j!=i));
 const V={home:Home,catalogue:()=>html`<${Catalogue} key=${(r.cat||'')+(r.st||'')} c0=${r.cat} s0=${r.st}/>`,finder:Finder,compare:Compare,admin:Admin,favs:Favs,cart:CartView,login:Login,register:Reg,checkout:()=>html`<${Checkout}/>`,confirm:Confirm,acct:()=>html`<${Acct}/>`,orders:()=>html`<${Acct} orders=${1}/>`,
 new:()=>html`<${Page} t="Nouveautés" note="Les derniers modèles ajoutés." l=${byNew}/>`,deals:()=>html`<${Page} t="Bons plans" note="Promotions en cours." l=${P.filter(deal)}/>`,
 gal:()=>html`<div class="w sec"><h2 style=${{marginBottom:16}}>Galerie</h2><${Gal}/></div>`,product:()=>html`<${Prod} id=${r.id}/>`}[r.n];
-return html`<${X.Provider} value=${{go,add,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg}}><header><div class="w"><div class="hd"><button class="ic mb" aria-label="Menu" onClick=${()=>setMn(true)}>☰</button><button class="logo" onClick=${()=>go('home')}>SWEETY</button>
+return html`<${X.Provider} value=${{go,add,buyNow,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg}}><header><div class="w"><div class="hd"><button class="ic mb" aria-label="Menu" onClick=${()=>setMn(true)}>${I.menu}</button><button class="logo" onClick=${()=>go('home')}>SWEETY</button>
 <${Search}/>
-<button class="ic" aria-label="Favoris" onClick=${()=>go('favs')}>♡${favs.length>0&&html`<i>${favs.length}</i>`}</button><button class="ic" aria-label="Mon compte" onClick=${()=>go('acct')}>👤</button><button class="ic" aria-label="Panier" onClick=${()=>go('cart')}>🛍${cnt>0&&html`<i>${cnt}</i>`}</button></div>
+<button class="ic" aria-label="Favoris" onClick=${()=>go('favs')}>${I.heart}${favs.length>0&&html`<i>${favs.length}</i>`}</button><button class="ic" aria-label="Mon compte" onClick=${()=>go('acct')}>${I.user}</button><button class="ic" aria-label="Panier" onClick=${()=>go('cart')}>${I.bag}${cnt>0&&html`<i>${cnt}</i>`}</button></div>
 <nav class="nav" aria-label="Navigation principale">${NAV.map(([k,t])=>html`<button key=${k} class=${r.n==k?'on':''} onClick=${()=>go(k)}>${t}</button>`)}</nav></div></header>
 ${mn&&html`<div class="dr" onClick=${()=>setMn(false)}><div onClick=${e=>e.stopPropagation()}><b style=${{fontSize:22}}>SWEETY</b>${NAV.map(([k,t])=>html`<button class="l" key=${k} onClick=${()=>go(k)}>${t}</button>`)}</div></div>`}
 <main><${V}/></main>${cmp.length>0&&r.n!='compare'&&html`<div class="cb"><span>${cmp.length} à comparer</span><button class="bt" onClick=${()=>go('compare')}>Comparer</button><button class="cx" aria-label="Vider la comparaison" onClick=${()=>setCmp([])}>✕</button></div>`}
