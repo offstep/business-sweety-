@@ -433,6 +433,25 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 }
 @media(prefers-reduced-motion:reduce){.pg .product-trust>div,.pg button,.pg .other-model-card{transition:none!important}}
 
+
+/* Bannière principale : boutons plus lisibles, cohérents et faciles à toucher */
+.hero-nb .hero-actions{gap:12px;margin-top:24px}
+.hero-nb .hero-actions .bt{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:52px;padding:14px 24px;border-radius:999px;
+  font-size:14px;font-weight:750;letter-spacing:.01em;
+  box-shadow:0 8px 22px rgba(23,24,21,.12);
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease;
+}
+.hero-nb .hero-actions .bt:not(.g){background:#20211e;border:1px solid #20211e;color:#fff}
+.hero-nb .hero-actions .bt.g{background:rgba(255,255,255,.76);border:1px solid rgba(32,33,30,.42);color:#20211e}
+.hero-nb .hero-actions .bt:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(23,24,21,.18)}
+.hero-nb .hero-actions .bt:active{transform:translateY(0) scale(.98)}
+@media(max-width:700px){
+ .hero-nb .hero-actions{gap:10px;margin-top:20px}
+ .hero-nb .hero-actions .bt{width:100%;min-height:54px;padding:15px 18px;font-size:15px}
+ .hero-nb .hero-actions .bt.g{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.78);color:#fff;box-shadow:none}
+}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
