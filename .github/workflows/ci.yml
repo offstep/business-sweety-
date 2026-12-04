@@ -4,8 +4,10 @@ on:
     branches: [main]
   push:
     branches:
+      - migration/storefront-vanilla-20261204
       - redesign/launch-ready
-      - phase-2/storefront-core\n      - phase-2/sweety-biz-html
+      - phase-2/storefront-core
+      - phase-2/sweety-biz-html
       - fix/3d-icons-product-images
 permissions:
   contents: read
