@@ -467,6 +467,8 @@ const F=n=>n.toLocaleString('fr-FR')+' FCFA',COL={Noir:'#1b1b1d',Blanc:'#f3efe8'
 /* Catalogue, variantes et stocks chargés depuis Supabase. */
 let P=[], A=[];
 let STY=[], CATS=[], SZ=[], NOW=new Date();
+let VISUALS={};
+const vslug=v=>String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const isNew=p=>(NOW-new Date(p.d))/864e5<45,deal=p=>p.s&&(!p.end||new Date(p.end)>=NOW),has=(p,s)=>Object.values(p.av).some(a=>a.includes(s)),pct=p=>Math.round(100-p.s/p.p*100);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const Shoe=({c,v=0,src,alt=''})=>src?html`<img src=${src} alt=${alt} loading="lazy" style=${{width:'100%',height:'100%',objectFit:'contain',display:'block'}}/>`:html`<svg viewBox="0 0 200 120" role="img" aria-label="Chaussure" style=${{width:'100%',height:'100%'}}><g transform=${v==1?'translate(200 0) scale(-1 1)':v==2?'translate(-70 -45) scale(1.6)':''}><path d="M10 88V70Q30 66 52 52L70 30Q80 26 92 38L104 52Q140 56 176 76Q192 82 190 92V100H10Z" fill=${c}/><path d="M10 96H190V104Q100 112 10 104Z" fill="#fff" stroke="#0003"/><path d="M80 44L96 60M96 40L112 56" stroke="#fff9" stroke-width="3" fill="none"/></g></svg>`;
@@ -489,7 +491,7 @@ return html`<div ref=${ref} class=${'rv '+(i?'in':'')}>${children}</div>`};
 const HS=[{k:'hero',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'news',on:1}];
 const EDIT0={on:1,title:'Notre sélection',text:'Les modèles que nous mettons en avant en ce moment.',ids:[3,1,5,2]};
 const Home=()=>{const {go,ed}=useContext(X),R={
-hero:()=>html`<div class="hero hero-nb"><div class="im"><img src="images/inspiration/d88b11a9-2230-4434-99ba-822bb6d510d3_067904F2-0B46-4DFA-AF2C-37BF6C125ABB.jpeg" alt="Sneakers New Balance gris clair et blanc" fetchpriority="high"/></div><div class="tx"><span class="hero-kicker">SÉLECTION SWEETY · NEW BALANCE</span><h1>Le confort prend une nouvelle allure.</h1><p>Des lignes iconiques, un style affirmé. Découvrez notre sélection New Balance.</p><div class="hero-actions"><button class="bt" onClick=${()=>go('catalogue')}>Découvrir New Balance</button><button class="bt g" onClick=${()=>go('finder')}>Trouver ma pointure</button></div></div></div>`,
+hero:()=>html`<div class="hero hero-nb"><div class="im"><img src=${VISUALS.hero||"images/inspiration/d88b11a9-2230-4434-99ba-822bb6d510d3_067904F2-0B46-4DFA-AF2C-37BF6C125ABB.jpeg"} alt="Sneakers New Balance gris clair et blanc" fetchpriority="high"/></div><div class="tx"><span class="hero-kicker">SÉLECTION SWEETY · NEW BALANCE</span><h1>Le confort prend une nouvelle allure.</h1><p>Des lignes iconiques, un style affirmé. Découvrez notre sélection New Balance.</p><div class="hero-actions"><button class="bt" onClick=${()=>go('catalogue')}>Découvrir New Balance</button><button class="bt g" onClick=${()=>go('finder')}>Trouver ma pointure</button></div></div></div>`,
 new:()=>html`<${Sec} t="Nouveautés" to="new"><${Grid} l=${byNew.slice(0,4)}/><//>`,
 best:()=>html`<${Sec} t="Meilleures ventes" to="catalogue"><${Grid} l=${best.slice(0,4)}/><//>`,
 deals:()=>html`<${Sec} t="Bons plans" to="deals"><${Grid} l=${P.filter(deal).slice(0,4)}/><//>`,
@@ -498,10 +500,10 @@ gal:()=>html`<${Sec} t="Galerie" to="gal"><${Gal}/><//>`,
 news:()=>html`<${News}/>`,
 brands:()=>html`<${Brands}/>`,
 edit:()=>ed.on?html`<${Sec} t=${ed.title}><p class="pr" style=${{margin:'-8px 0 16px'}}>${ed.text}</p><${Grid} l=${ed.ids.map(i=>P.find(p=>p.id==i)).filter(Boolean)}/><//>`:null,
-look:()=>html`<div class="lk2"><div class="big"><${Shoe} c=${COL.Beige} v=${1}/></div><div><h2 style=${{marginBottom:8}}>Le look du moment</h2><p class="pr" style=${{margin:'0 0 16px'}}>Deux modèles à associer pour un style affirmé.</p><${Grid} l=${best.slice(0,2)}/></div></div>`,
-mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button class="mt" key=${s} style=${{background:T(P.find(p=>p.st==s))+'40'}} onClick=${()=>go('catalogue',{st:s})}><${Shoe} c=${T(P.find(p=>p.st==s))} v=${i%3}/><b class="mtl">${s}</b></button>`)}</div><//>`,
-cols:()=>html`<${Sec} t="Collections"><div class="cl">${CATS.map((c,i)=>html`<button class="clt" key=${c} onClick=${()=>go('catalogue',{cat:c})}><span class="m"><${Shoe} c=${T(P.find(p=>p.cat==c))} v=${i%3}/></span><b>${c}</b><small>${P.filter(p=>p.cat==c).length} modèle${P.filter(p=>p.cat==c).length>1?'s':''}</small></button>`)}</div><//>`,
-promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu}/></div></div>`:null},
+look:()=>html`<div class="lk2"><div class="big"><${Shoe} c=${COL.Beige} v=${1} src=${VISUALS.look}/></div><div><h2 style=${{marginBottom:8}}>Le look du moment</h2><p class="pr" style=${{margin:'0 0 16px'}}>Deux modèles à associer pour un style affirmé.</p><${Grid} l=${best.slice(0,2)}/></div></div>`,
+mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button class="mt" key=${s} style=${{background:T(P.find(p=>p.st==s))+'40'}} onClick=${()=>go('catalogue',{st:s})}><${Shoe} c=${T(P.find(p=>p.st==s))} v=${i%3} src=${VISUALS['style_'+vslug(s)]}/><b class="mtl">${s}</b></button>`)}</div><//>`,
+cols:()=>html`<${Sec} t="Collections"><div class="cl">${CATS.map((c,i)=>html`<button class="clt" key=${c} onClick=${()=>go('catalogue',{cat:c})}><span class="m"><${Shoe} c=${T(P.find(p=>p.cat==c))} v=${i%3} src=${VISUALS['category_'+vslug(c)]}/></span><b>${c}</b><small>${P.filter(p=>p.cat==c).length} modèle${P.filter(p=>p.cat==c).length>1?'s':''}</small></button>`)}</div><//>`,
+promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
 return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}</div>`};
 const News=()=>{const [e,setE]=useState(''),[m,setM]=useState('');
@@ -513,7 +515,7 @@ const Gal=()=>{const looks=[
 {file:'5b34f30b25a76a2c15bcba471dcffac4.jpg',title:'Esprit sport',tag:'Silhouette Nike',alt:'Baskets sport noires et blanches à semelle épaisse'},
 {file:'61c02e7215b9e361788ff90b1bc32981.jpg',title:'Détail signature',tag:'Inspiration sneakers',alt:'Détail d’une basket beige avec virgule latérale'},
 {file:'70b4c5df1eda34c8915c2b4dfae92971.jpg',title:'Blanc lumineux',tag:'Silhouette Nike',alt:'Baskets blanches portées avec un jean'}
-];return html`<div class="ga">${looks.map((p,i)=>html`<div key=${p.file}><div class="tile"><img src=${'images/inspiration/'+p.file} alt=${p.alt} loading="lazy" style=${{width:'100%',height:'100%',objectFit:'cover',display:'block',borderRadius:14}}/></div><div style=${{display:'flex',justifyContent:'space-between',gap:8,alignItems:'baseline',marginTop:8}}><h3>${p.title}</h3><small class="pr">${p.tag}</small></div></div>`)}</div>`};
+];return html`<div class="ga">${looks.map((p,i)=>html`<div key=${p.file}><div class="tile"><img src=${VISUALS['gallery_'+(i+1)]||('images/inspiration/'+p.file)} alt=${p.alt} loading="lazy" style=${{width:'100%',height:'100%',objectFit:'cover',display:'block',borderRadius:14}}/></div><div style=${{display:'flex',justifyContent:'space-between',gap:8,alignItems:'baseline',marginTop:8}}><h3>${p.title}</h3><small class="pr">${p.tag}</small></div></div>`)}</div>`};
 const Filters=({f,set,close})=>{const sel=(k,a,lab)=>html`<div class="fl"><h4>${lab}</h4><select value=${f[k]} onChange=${e=>set({...f,[k]:e.target.value})}><option value="">Tous</option>${a.map(x=>html`<option key=${x}>${x}</option>`)}</select></div>`;
 return html`<div class=${'panel '+(close?'o':'')} role="dialog" aria-label="Filtres">${sel('cat',CATS,'Catégorie')}${sel('st',STY,'Style')}${sel('col',Object.keys(COL),'Couleur')}
 <div class="fl"><h4>${p.sizeOptionName||'Pointure'} <button class="size-guide" onClick=${()=>document.getElementById('sweety-size-guide')?.scrollIntoView({behavior:'smooth',block:'center'})}>Guide des tailles ⓘ</button></h4><div class="chips product-sizes">${SZ.map(s=>html`<button key=${s} class=${'chip '+(f.sz==s?'on':'')} onClick=${()=>set({...f,sz:f.sz==s?'':s})}>${s}</button>`)}</div></div>
@@ -672,6 +674,9 @@ const sb=window.__sweetySb;
 const userShape=u=>u?({id:u.id,nom:u.user_metadata?.full_name||u.user_metadata?.nom||'',email:u.email||'',tel:u.user_metadata?.phone||'',wa:u.user_metadata?.whatsapp||''}):null;
 window.__sweetyMapUser=userShape;
 async function loadSweetyData(){
+  const {data:visualRow,error:visualError}=await sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle();
+  if(visualError)throw visualError;
+  VISUALS=visualRow?.config||{};
   const requests=await Promise.all([
     sb.from('products').select('id,category_id,name,slug,description,price,stock,is_active,is_popular,created_at').eq('is_active',true).order('created_at',{ascending:false}),
     sb.from('categories').select('id,name,is_active,position').eq('is_active',true).order('position'),
