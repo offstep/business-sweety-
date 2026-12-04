@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { sb } from '../../lib/supabase.js';
 import { upload } from './common.jsx';
 
-const slug = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const slug = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
 const CORE = [
   { key: 'hero', title: 'Bannière principale', hint: 'Grande photo de couverture de la page d’accueil.' },
