@@ -287,6 +287,52 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
   .pg .sl{padding:2%!important}
 }
 
+
+/* Cartes produits : photos cadrées proprement sur mobile et desktop */
+.card .tile{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  aspect-ratio:1/1!important;
+  height:auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:16px!important;
+  background:var(--tile)!important;
+  isolation:isolate;
+}
+.card .tile>img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  padding:5%!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  mix-blend-mode:multiply!important;
+  background:transparent!important;
+}
+.card .tile>svg{
+  display:block!important;
+  width:90%!important;
+  height:90%!important;
+  margin:5%!important;
+  object-fit:contain!important;
+}
+.card .tile .b{z-index:2}
+.card h3{line-height:1.3;min-height:1.3em}
+@media(max-width:700px){
+  .gr{gap:12px!important}
+  .card .tile{border-radius:13px!important}
+  .card .tile>img{padding:4%!important}
+  .card h3{font-size:14px!important}
+}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
