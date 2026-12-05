@@ -735,24 +735,24 @@ const builderPageKey=name=>BUILDER_PAGE_KEYS[name]||null;
 const BuilderPageSections=({pageKey})=>{
  const page=VISUALS.builder_pages?.[pageKey],blocks=(Array.isArray(page?.blocks)?page.blocks:[]).filter(b=>b&&b.active!==false),{go}=useContext(X);
  if(!page||!blocks.length)return null;
- const target=b=>{const v=String(b.buttonUrl||'catalogue').replace(/^\\//,'');return ['home','catalogue','new','deals','gal','finder','favs','cart','acct','orders','about','contact','faq','shipping','legal'].includes(v)?v:'catalogue'};
- return html\`<div class="builder-page-sections">\${blocks.map(block=>{
+ const target=b=>{const v=String(b.buttonUrl||'catalogue').replace('/','');return ['home','catalogue','new','deals','gal','finder','favs','cart','acct','orders','about','contact','faq','shipping','legal'].includes(v)?v:'catalogue'};
+ return html`<div class="builder-page-sections">${blocks.map(block=>{
   const products=P.filter(p=>!block.category||p.cat===block.category).slice(0,Number(block.limit)||4);
-  return html\`<section class="builder-page-block sec" key=\${block.id} style=\${{background:block.background||'transparent',textAlign:block.align||'left'}}>
-   \${block.type==='announcement'?html\`<div class="builder-announcement">\${block.text||block.title}</div>\`:null}
-   \${block.type==='hero'?html\`<div class="builder-hero">\${block.image&&html\`<img src=\${block.image} alt="" loading="lazy"/>\`}<div class="builder-hero-copy"><span class="hero-kicker">SWEETY · SÉLECTION</span><h2>\${block.title||''}</h2>\${block.text&&html\`<p>\${block.text}</p>\`}\${block.buttonLabel&&html\`<button class="bt" onClick=\${()=>go(target(block))}>\${block.buttonLabel}</button>\`}</div></div>\`:null}
-   \${['image','image_text'].includes(block.type)?html\`<div class="builder-image-text">\${block.image&&html\`<img src=\${block.image} alt="" loading="lazy"/>\`}<div><h2>\${block.title||''}</h2>\${block.text&&html\`<p>\${block.text}</p>\`}\${block.buttonLabel&&html\`<button class="bt g" onClick=\${()=>go(target(block))}>\${block.buttonLabel}</button>\`}</div></div>\`:null}
-   \${block.type==='rich_text'?html\`<div class="builder-rich"><h2>\${block.title||''}</h2><p>\${block.text||''}</p></div>\`:null}
-   \${['collection','product_grid'].includes(block.type)?html\`<div class="builder-products"><div class="sh"><h2>\${block.title||'Notre sélection'}</h2><button onClick=\${()=>go('catalogue',block.category?{cat:block.category}:{})}>Tout voir ↗</button></div><\${Grid} l=\${products}/></div>\`:null}
-   \${block.type==='video'?html\`<div class="builder-video"><h2>\${block.title||''}</h2>\${block.text&&html\`<p>\${block.text}</p>\`}\${block.image&&html\`<video src=\${block.image} controls muted loop playsInline preload="metadata"></video>\`}</div>\`:null}
-   \${block.type==='gallery'?html\`<div class="builder-gallery"><h2>\${block.title||''}</h2>\${block.image&&html\`<img src=\${block.image} alt="" loading="lazy"/>\`}</div>\`:null}
-   \${block.type==='testimonials'?html\`<div class="builder-rich"><span>★★★★★</span><h2>\${block.title||'Vos avis'}</h2><p>“\${block.text||'Une belle expérience Sweety.'}”</p></div>\`:null}
-   \${block.type==='faq'?html\`<details class="builder-faq"><summary>\${block.title||'Une question ?'}</summary><p>\${block.text||''}</p></details>\`:null}
-   \${block.type==='newsletter'?html\`<div class="builder-rich"><h2>\${block.title||'Restez informé'}</h2><p>\${block.text||'Découvrez nos nouveautés.'}</p><button class="bt" onClick=\${()=>go('acct')}>\${block.buttonLabel||'Créer mon compte'}</button></div>\`:null}
-   \${block.type==='custom_links'?html\`<div class="builder-rich"><h2>\${block.title||'Explorer'}</h2><button class="bt g" onClick=\${()=>go(target(block))}>\${block.buttonLabel||'Découvrir'}</button></div>\`:null}
-   \${block.type==='spacer'?html\`<div style=\${{height:Math.max(12,Math.min(180,Number(block.limit)||48))}}></div>\`:null}
-  </section>\`;
- })}</div>\`;
+  return html`<section class="builder-page-block sec" key=${block.id} style=${{background:block.background||'transparent',textAlign:block.align||'left'}}>
+   ${block.type==='announcement'?html`<div class="builder-announcement">${block.text||block.title}</div>`:null}
+   ${block.type==='hero'?html`<div class="builder-hero">${block.image&&html`<img src=${block.image} alt="" loading="lazy"/>`}<div class="builder-hero-copy"><span class="hero-kicker">SWEETY · SÉLECTION</span><h2>${block.title||''}</h2>${block.text&&html`<p>${block.text}</p>`}${block.buttonLabel&&html`<button class="bt" onClick=${()=>go(target(block))}>${block.buttonLabel}</button>`}</div></div>`:null}
+   ${['image','image_text'].includes(block.type)?html`<div class="builder-image-text">${block.image&&html`<img src=${block.image} alt="" loading="lazy"/>`}<div><h2>${block.title||''}</h2>${block.text&&html`<p>${block.text}</p>`}${block.buttonLabel&&html`<button class="bt g" onClick=${()=>go(target(block))}>${block.buttonLabel}</button>`}</div></div>`:null}
+   ${block.type==='rich_text'?html`<div class="builder-rich"><h2>${block.title||''}</h2><p>${block.text||''}</p></div>`:null}
+   ${['collection','product_grid'].includes(block.type)?html`<div class="builder-products"><div class="sh"><h2>${block.title||'Notre sélection'}</h2><button onClick=${()=>go('catalogue',block.category?{cat:block.category}:{})}>Tout voir ↗</button></div><${Grid} l=${products}/></div>`:null}
+   ${block.type==='video'?html`<div class="builder-video"><h2>${block.title||''}</h2>${block.text&&html`<p>${block.text}</p>`}${block.image&&html`<video src=${block.image} controls muted loop playsInline preload="metadata"></video>`}</div>`:null}
+   ${block.type==='gallery'?html`<div class="builder-gallery"><h2>${block.title||''}</h2>${block.image&&html`<img src=${block.image} alt="" loading="lazy"/>`}</div>`:null}
+   ${block.type==='testimonials'?html`<div class="builder-rich"><span>★★★★★</span><h2>${block.title||'Vos avis'}</h2><p>“${block.text||'Une belle expérience Sweety.'}”</p></div>`:null}
+   ${block.type==='faq'?html`<details class="builder-faq"><summary>${block.title||'Une question ?'}</summary><p>${block.text||''}</p></details>`:null}
+   ${block.type==='newsletter'?html`<div class="builder-rich"><h2>${block.title||'Restez informé'}</h2><p>${block.text||'Découvrez nos nouveautés.'}</p><button class="bt" onClick=${()=>go('acct')}>${block.buttonLabel||'Créer mon compte'}</button></div>`:null}
+   ${block.type==='custom_links'?html`<div class="builder-rich"><h2>${block.title||'Explorer'}</h2><button class="bt g" onClick=${()=>go(target(block))}>${block.buttonLabel||'Découvrir'}</button></div>`:null}
+   ${block.type==='spacer'?html`<div style=${{height:Math.max(12,Math.min(180,Number(block.limit)||48))}}></div>`:null}
+  </section>`;
+ })}</div>`;
 };
 const HomeProductDrawers=()=>{
   const {go}=useContext(X);
