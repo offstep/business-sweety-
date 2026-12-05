@@ -891,21 +891,14 @@ const HeroCarousel=({go})=>{
 
 const InspirationCarousel=()=>{
  const {go}=useContext(X),track=React.useRef(null);
- const uploaded=[
-  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/add8ddf9-2900-4e98-bdcb-e8cd9d749eee.jpeg',
-  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/7f02e58f-823c-4efe-b322-70d21476a54f.jpeg',
-  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/793bfd57-5f90-41b0-92a1-4f032de2a036.jpeg',
-  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/2ed088c1-fdae-45ed-80b1-17e2a1245edf.jpeg',
-  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/92fd4fa1-68d1-4630-96df-96c54439b942.jpeg',
-  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/c7f02ad2-616c-4ae5-b1d9-d87d8c705cad.jpeg'
- ];
- const moments=uploaded.map((image,i)=>({image,tag:'SWEETY EDIT · 0'+(i+1),title:'Le style se vit partout',copy:'Découvrez notre univers.',target:'catalogue'}));
+ const uploaded=['https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/add8ddf9-2900-4e98-bdcb-e8cd9d749eee.jpeg','https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/7f02e58f-823c-4efe-b322-70d21476a54f.jpeg','https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/793bfd57-5f90-41b0-92a1-4f032de2a036.jpeg','https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/c7f02ad2-616c-4ae5-b1d9-d87d8c705cad.jpeg'];
+ const cards=uploaded.map((image,i)=>({image,tag:'SWEETY EDIT · 0'+(i+1),title:'Le style se vit partout',copy:'Découvrez notre univers.'}));
  const products=P.filter(p=>p&&p.images?.[0]).slice(0,4);
- const cards=[...moments,...products.map((p,i)=>({image:p.images[0],tag:'SÉLECTION SWEETY · 0'+(i+7),title:p.n,copy:F(deal(p)?p.s:p.p),product:p}))];
+ const all=[...cards,...products.map((p,i)=>({image:p.images[0],tag:'SÉLECTION SWEETY · 0'+(i+5),title:p.n,copy:F(deal(p)?p.s:p.p),product:p}))];
  const move=dir=>track.current?.scrollBy({left:dir*Math.min(track.current.clientWidth*.78,380),behavior:'smooth'});
  return html`<section class="inspire-wrap" aria-label="Galerie inspiration Sweety">
   <div class="inspire-head"><div><small>UN PEU D’INSPIRATION</small><h2>Le style se vit partout.</h2></div><div class="inspire-controls"><button type="button" aria-label="Images précédentes" onClick=${()=>move(-1)}>‹</button><button type="button" aria-label="Images suivantes" onClick=${()=>move(1)}>›</button></div></div>
-  <div class="inspire-track" ref=${track}>${cards.map((item,i)=>html`<button type="button" class="inspire-card" key=${item.product?.id||item.tag} onClick=${()=>item.product?go('product',{id:item.product.id}):go(item.target||'catalogue')}>
+  <div class="inspire-track" ref=${track}>${all.map((item,i)=>html`<button type="button" class="inspire-card" key=${item.product?.id||item.tag} onClick=${()=>item.product?go('product',{id:item.product.id}):go('catalogue')}>
    <img src=${item.image} alt=${item.title} loading=${i<2?'eager':'lazy'}/><span class="inspire-card-arrow">↗</span><span class="inspire-card-copy"><small>${item.tag}</small><b>${item.title}</b><span>${item.copy}</span></span>
   </button>`)}</div>
  </section>`;
@@ -918,7 +911,7 @@ const CollectionRail=()=>{
  return html`<section class="collection-rail-section">
   <div class="collection-rail-head"><div><small>CHOISISSEZ VOTRE UNIVERS</small><h2>Les collections Sweety</h2></div><div class="collection-rail-controls"><button type="button" aria-label="Collections précédentes" onClick=${()=>move(-1)}>‹</button><button type="button" aria-label="Collections suivantes" onClick=${()=>move(1)}>›</button></div></div>
   <div class="collection-rail" ref=${track} onScroll=${onScroll}>${entries.map(item=>html`<button type="button" class="collection-rail-card" key=${item.name} onClick=${()=>go('catalogue',{cat:item.name})}>
-   <span class="collection-rail-art"><img src=${item.image} alt=${item.name} loading="lazy"/></span><span class="collection-rail-overlay"></span><span class="collection-rail-copy"><small>COLLECTION · 0${item.i+1}</small><b>${item.name}</b><span>${item.products.length} modèle${item.products.length>1?'s':''} à découvrir</span><em>Explorer l’univers ↗</em></span>
+   <span class="collection-rail-art"><img src=${item.image} alt=${item.name} loading="lazy"/></span><span class="collection-rail-overlay"></span><span class="collection-rail-copy"><small>COLLECTION · 0${item.i+1}</small><b>${item.name}</b><em class="collection-3d-chip">Explorer <b>↗</b></em></span>
   </button>`)}</div><div class="collection-rail-progress" aria-hidden="true"><span style=${{width:Math.max(12,progress)+'%'}}></span></div>
  </section>`;
 };
@@ -948,7 +941,18 @@ const LookMoment=()=>{
     </div>
   </section>`;
 };
-const HS=[{k:'hero',on:1},{k:'photoA',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'photoB',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'photoC',on:1},{k:'news',on:1},{k:'photoD',on:1}];
+const CollectionEditorial=()=>{
+ const {go}=useContext(X);
+ const image='https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/2ed088c1-fdae-45ed-80b1-17e2a1245edf.jpeg';
+ return html`<section class="collection-editorial" aria-label="Éditorial collections Sweety"><img src=${image} alt="Sélection mode Sweety" loading="lazy"/><div class="collection-editorial-shade"></div><div class="collection-editorial-copy"><small>SWEETY COLLECTIONS</small><h2>À chacune son style.</h2><button type="button" class="collection-3d-button" onClick=${()=>go('catalogue')}>Explorer <b>↗</b></button></div></section>`;
+};
+const NewBalance1906Spotlight=()=>{
+ const {go}=useContext(X);
+ const productId='ea72a9d5-601d-4a12-9b54-aae82f29fdac';
+ const image='https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/92fd4fa1-68d1-4630-96df-96c54439b942.jpeg';
+ return html`<section class="nb1906-spotlight" aria-label="New Balance 1906R"><button type="button" class="nb1906-spotlight-card" onClick=${()=>go('product',{id:productId})}><img src=${image} alt="New Balance 1906R — sélection Sweety" loading="lazy"/><span class="nb1906-spotlight-shade"></span><span class="nb1906-spotlight-copy"><small>THE ICON · NEW BALANCE</small><strong>1906R</strong><em>Découvrir le modèle <b>↗</b></em></span><span class="nb1906-spotlight-orbit"></span></button></section>`;
+};
+const HS=[{k:'hero',on:1},{k:'photoA',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'collectionEditorial',on:1},{k:'photoB',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'nb1906Spotlight',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'photoC',on:1},{k:'news',on:1},{k:'photoD',on:1}];
 const LifestyleScene=({slot=0})=>{const {go}=useContext(X);const scenes=[{image:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=85',alt:'Silhouette mode dans une rue ensoleillée',eyebrow:'SWEETY · CITY MOOD',title:'La ville est votre terrain de style.',copy:'Des baskets qui suivent chacun de vos pas.',cta:'Explorer la collection',layout:'wide'},{image:'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=85',alt:'Éditorial mode en extérieur',eyebrow:'THE EVERYDAY EDIT',title:'L’allure se joue dans les détails.',copy:'Composez votre silhouette, affirmez votre démarche.',cta:'Trouver mon style',layout:'split'},{image:'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=85',alt:'Sélection de mode et accessoires',eyebrow:'CURATED FOR YOU',title:'Moins de règles. Plus de personnalité.',copy:'Les essentiels qui donnent du caractère à vos looks.',cta:'Voir les nouveautés',layout:'wide'},{image:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1800&q=85',alt:'Portrait mode en lumière naturelle',eyebrow:'SWEETY MOMENTS',title:'Votre style, votre histoire.',copy:'Trouvez la paire qui vous ressemble.',cta:'Découvrir Sweety',layout:'split'}];const scene=scenes[slot%scenes.length];const featured=P.filter(p=>p&&p.images?.[0]).slice(slot%3,(slot%3)+1)[0];return React.createElement('section',{className:'lifestyle-scene lifestyle-scene-'+slot+' '+scene.layout,'aria-label':scene.eyebrow},React.createElement('img',{className:'lifestyle-scene-image',src:scene.image,alt:scene.alt,loading:'lazy'}),React.createElement('div',{className:'lifestyle-scene-shade'}),React.createElement('div',{className:'lifestyle-scene-content'},React.createElement('small',null,scene.eyebrow),React.createElement('h2',null,scene.title),React.createElement('p',null,scene.copy),React.createElement('button',{type:'button',onClick:()=>go('catalogue')},scene.cta,React.createElement('span',null,'↗'))),featured?React.createElement('button',{type:'button',className:'lifestyle-scene-product',onClick:()=>go('product',{id:featured.id})},React.createElement('img',{src:featured.images[0],alt:featured.n,loading:'lazy'}),React.createElement('span',null,React.createElement('small',null,'À PORTER'),React.createElement('b',null,featured.n),React.createElement('strong',null,F(deal(featured)?featured.s:featured.p)))):null)};
 const EDIT0={on:1,title:'Notre sélection',text:'Les modèles que nous mettons en avant en ce moment.',ids:[3,1,5,2]};
 const PartnerAds=({placement='accueil'})=>{
@@ -974,7 +978,7 @@ brands:()=>html`<${Brands}/>`,
 edit:()=>ed.on?html`<${Sec} t=${ed.title}><p class="pr" style=${{margin:'-8px 0 16px'}}>${ed.text}</p><${Grid} l=${ed.ids.map(i=>P.find(p=>p.id==i)).filter(Boolean)}/><//>`:null,
 look:()=>html`<${LookMoment}/>`,
 mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button class="mt" key=${s} style=${{background:T(P.find(p=>p.st==s))+'40'}} onClick=${()=>go('catalogue',{st:s})}><${Shoe} c=${T(P.find(p=>p.st==s))} v=${i%3} src=${VISUALS['style_'+vslug(s)]}/><b class="mtl">${s}</b></button>`)}</div><//>`,
-cols:()=>html`<${CollectionRail}/>`,
+cols:()=>html`<${CollectionRail}/>`,collectionEditorial:()=>html`<${CollectionEditorial}/>`,nb1906Spotlight:()=>html`<${NewBalance1906Spotlight}/>`,
 promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
 return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}</div>`};
@@ -1387,3 +1391,21 @@ async function startSweetyStore(){
 startSweetyStore();
 
 </script></body></html>
+/* SWEETY — éditorial collections + spotlight New Balance 1906R */
+.collection-rail-copy{gap:8px}.collection-rail-copy>span{display:none}
+.collection-rail-copy em.collection-3d-chip{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;width:max-content;min-width:124px;margin-top:10px;padding:10px 14px;border-radius:999px;background:linear-gradient(145deg,#fff,#e8e3dc);color:#171717;font-size:12px;font-style:normal;font-weight:850;box-shadow:0 5px 0 #aaa39a,0 10px 18px #0003;transform:translateZ(42px);transition:transform .2s,box-shadow .2s}
+.collection-rail-card:hover .collection-3d-chip{transform:translateY(-3px) translateZ(48px);box-shadow:0 8px 0 #aaa39a,0 15px 22px #0003}.collection-3d-chip b{font-size:16px}
+.collection-editorial{position:relative;height:clamp(190px,30vw,330px);margin:8px 0 34px;overflow:hidden;border-radius:24px;isolation:isolate;background:#27231f;box-shadow:0 18px 38px #0002}
+.collection-editorial>img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s}.collection-editorial:hover>img{transform:scale(1.035)}
+.collection-editorial-shade{position:absolute;inset:0;background:linear-gradient(90deg,#111b 0%,#1116 42%,transparent 100%)}
+.collection-editorial-copy{position:absolute;left:clamp(20px,5vw,58px);top:50%;transform:translateY(-50%);color:#fff;display:grid;gap:10px}
+.collection-editorial-copy small,.nb1906-spotlight-copy small{font-size:10px;font-weight:850;letter-spacing:.2em}.collection-editorial-copy h2{font:600 clamp(25px,4vw,43px)/1.05 'Playfair Display',Georgia,serif;margin:0}
+.collection-3d-button{display:inline-flex;align-items:center;gap:24px;justify-content:space-between;width:max-content;min-width:140px;padding:12px 17px;border:0;border-radius:999px;background:linear-gradient(145deg,#fff,#e8e3dc);color:#171717;font-size:12px;font-weight:850;box-shadow:0 5px 0 #aaa39a,0 12px 22px #0004;transition:transform .2s,box-shadow .2s}
+.collection-3d-button:hover{transform:translateY(-4px);box-shadow:0 9px 0 #aaa39a,0 18px 26px #0004}.collection-3d-button:active{transform:translateY(2px);box-shadow:0 2px 0 #aaa39a,0 5px 10px #0003}
+.nb1906-spotlight{margin:clamp(22px,4vw,42px) 0 34px}.nb1906-spotlight-card{position:relative;display:block;width:100%;height:clamp(220px,34vw,390px);overflow:hidden;padding:0;border:0;border-radius:24px;background:#242321;color:#fff;text-align:left;isolation:isolate;box-shadow:0 18px 42px #0002}
+.nb1906-spotlight-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s}.nb1906-spotlight-card:hover>img{transform:scale(1.045)}
+.nb1906-spotlight-shade{position:absolute;inset:0;background:linear-gradient(90deg,#090909b8 0%,#0909094c 43%,transparent 75%)}
+.nb1906-spotlight-copy{position:absolute;left:clamp(20px,5vw,60px);top:50%;transform:translateY(-50%);display:grid;gap:9px}.nb1906-spotlight-copy strong{font:700 clamp(48px,9vw,100px)/.9 'Playfair Display',Georgia,serif;letter-spacing:-.06em}
+.nb1906-spotlight-copy em{display:inline-flex;align-items:center;gap:14px;width:max-content;margin-top:8px;padding:12px 16px;border-radius:999px;background:linear-gradient(145deg,#fff,#e7e2da);color:#171717;font-size:12px;font-style:normal;font-weight:850;box-shadow:0 5px 0 #aaa39a,0 12px 22px #0004;transition:transform .2s}.nb1906-spotlight-card:hover .nb1906-spotlight-copy em{transform:translateY(-4px)}.nb1906-spotlight-copy em b{font-size:17px}
+.nb1906-spotlight-orbit{position:absolute;right:8%;top:12%;width:clamp(110px,19vw,220px);aspect-ratio:1;border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 16px #ffffff0b,0 0 0 34px #ffffff08;pointer-events:none}
+@media(max-width:700px){.collection-editorial{height:210px;border-radius:18px;margin-bottom:26px}.collection-editorial-copy{left:18px}.nb1906-spotlight-card{height:230px;border-radius:18px}.nb1906-spotlight-copy{left:19px}.nb1906-spotlight-shade{background:linear-gradient(90deg,#090909b8,#0909094c 68%,transparent)}}
