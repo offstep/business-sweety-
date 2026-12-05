@@ -203,7 +203,8 @@ export function Popups() {
 }
 
 // ---------- Publicités partenaires ----------
-const FL = { hero_banner: 'Bannière principale', small_panel: 'Petit panneau', carousel: 'Carrousel publicitaire', home_block: "Bloc promotionnel d'accueil" };
+const FL = { hero_banner: 'Grand panneau / bannière', small_panel: 'Panneau publicitaire', carousel: 'Carrousel publicitaire', home_block: "Bloc promotionnel d'accueil" };
+const SECTORS = ['Tous secteurs','Commerce','Restauration','Beauté & bien-être','Mode & accessoires','Téléphonie & informatique','Immobilier','Automobile & transport','Voyage & hôtellerie','Santé','Éducation & formation','Services professionnels','Loisirs & événements','Autre'];
 export function Ads() {
   const { note } = useAdmin();
   const { data, reload } = useLoad(async () => {
@@ -214,7 +215,7 @@ export function Ads() {
   if (!data) return <Loading />;
   return (
     <>
-      <h1>Publicités partenaires</h1>
+      <h1>Monétisation & publicités</h1><p className="muted">Gère les annonceurs de tous secteurs, leurs panneaux, leurs périodes de diffusion et les performances des campagnes.</p>
       {data.list.length ? data.list.map((a) => {
         const s = data.stats[a.id] ?? { impression: 0, click: 0 };
         const ctr = s.impression ? ((s.click / s.impression) * 100).toFixed(1) : '0.0';
@@ -222,19 +223,19 @@ export function Ads() {
           <div className="float-card block head" key={a.id}>
             <div className="sup2"><span className="mini mini--lg"><Thumb u={a.image_url} /></span>
               <div><strong>{a.business_name}</strong> <Badge on={a.is_active} /><div>{a.title}</div>
-                <div className="muted">{FL[a.format]} · {a.placement}{period(a)}</div><div className="muted">{s.impression} impressions · {s.click} clics · {ctr} %</div></div></div>
+                <div className="muted">{FL[a.format] || a.format} · {a.sector || 'Tous secteurs'} · {a.placement}{period(a)}</div><div className="muted">{s.impression} impressions · {s.click} clics · {ctr} %</div></div></div>
             <div className="inline-actions"><Toggle t="ads" id={a.id} on={a.is_active} onDone={reload} /><Del t="ads" id={a.id} onDone={reload} /></div>
           </div>
         );
       }) : <p className="muted">Aucune publicité.</p>}
-      <h2>Nouvelle publicité</h2>
+      <h2>Créer un panneau publicitaire / une campagne</h2>
       <Form className="float-card form-col" reset onSubmit={async (f) => {
         const { error } = await sb.from('ads').insert({ business_name: String(f.get('business_name')).trim(), title: String(f.get('title')).trim(), description: String(f.get('description')).trim() || null,
           image_url: await upload(f.get('image'), 'ads'), logo_url: await upload(f.get('logo'), 'ads'), cta_label: String(f.get('cta_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null,
-          format: f.get('format'), placement: String(f.get('placement')).trim() || 'accueil', starts_at: iso(f.get('starts_at')), ends_at: iso(f.get('ends_at')), is_active: true });
+          format: f.get('format'), sector: f.get('sector') || 'Tous secteurs', placement: String(f.get('placement')).trim() || 'accueil', starts_at: iso(f.get('starts_at')), ends_at: iso(f.get('ends_at')), is_active: true });
         if (error) throw error; note('Publicité créée.'); reload();
       }}>
-        <label>Nom du commerce<input name="business_name" required /></label>
+        <div className="two"><label>Nom du commerce / annonceur<input name="business_name" required /></label><label>Secteur d’activité<select name="sector">{SECTORS.map((s) => <option key={s} value={s}>{s}</option>)}</select></label></div>
         <label>Titre<input name="title" required /></label>
         <label>Description<textarea name="description" rows={3} /></label>
         <div className="two"><label>Image publicitaire<input name="image" type="file" accept="image/*" /></label><label>Logo<input name="logo" type="file" accept="image/*" /></label></div>
