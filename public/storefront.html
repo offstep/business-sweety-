@@ -975,6 +975,68 @@ header>.w{max-width:1320px}
 @media(max-width:700px){.hero-carousel:has(.hero-slide .bt){aspect-ratio:4/3;border-radius:16px;margin:12px 0 18px}.hero-carousel:has(.hero-slide .bt) .hero-slide .im{inset:0 0 46px!important}.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{height:46px;min-height:46px;padding:2px 10px!important}.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{min-height:36px;padding:6px 14px;font-size:12px}.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:4px;right:8px;gap:5px}.hero-carousel:has(.hero-slide .bt) .hero-controls>button{width:26px;height:26px;font-size:18px}}
 
 
+
+/* SWEETY MOTION LAYER — interactions fluides, sans modifier les composants métier */
+.card{
+  --tilt-x:0deg;--tilt-y:0deg;
+  transform:perspective(1000px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x));
+  transform-style:preserve-3d;
+  transition:transform .28s cubic-bezier(.2,.75,.25,1),filter .28s;
+}
+.card>a{display:block;transform:translateZ(0);transform-style:preserve-3d}
+.card .tile{
+  transform:translateZ(0);
+  transform-style:preserve-3d;
+  transition:transform .42s cubic-bezier(.2,.75,.25,1),box-shadow .42s,border-radius .42s;
+}
+.card .tile img,.card .tile svg{
+  transform:translateZ(8px) scale(1);
+  transition:transform .55s cubic-bezier(.2,.75,.25,1),filter .4s;
+}
+.card h3,.card .pr{transition:transform .35s ease}
+.card .fav{transition:transform .22s cubic-bezier(.2,.8,.2,1),background .22s,box-shadow .22s}
+.card .fav:active{transform:scale(.84)}
+@media(hover:hover) and (pointer:fine){
+  .card.is-tilting .tile{box-shadow:0 22px 38px #0000001c;border-radius:18px}
+  .card.is-tilting .tile img,.card.is-tilting .tile svg{transform:translateZ(22px) scale(1.045)}
+  .card.is-tilting h3,.card.is-tilting .pr{transform:translateZ(7px)}
+  .card:hover .fav{box-shadow:0 5px 16px #0002}
+}
+@media(hover:none), (pointer:coarse){
+  .card:active{transform:perspective(700px) scale(.975)}
+  .card:active .tile{transform:scale(.985);box-shadow:0 10px 24px #0002}
+  .card:active .tile img,.card:active .tile svg{transform:scale(1.035)}
+  .card .fav:active{transform:scale(.88)}
+}
+.tile,.mn,.compare-photo,.clt,.mt,.pb,.hero-carousel,.deals-home-banner{
+  transform-style:preserve-3d;
+  -webkit-tap-highlight-color:transparent;
+}
+.tile img,.mn img,.compare-photo img{transition:transform .55s cubic-bezier(.2,.75,.25,1),filter .4s}
+@media(hover:hover) and (pointer:fine){
+  .card:hover .tile img,.mn:hover img{transform:scale(1.055)}
+  .hero-carousel .hero-slide .im img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .hero-carousel:hover .hero-slide .im img{transform:scale(1.035)}
+  .clt:hover,.mt:hover{box-shadow:0 16px 34px #00000018}
+}
+.bt,.pay,.chip,.cmb,.ar,.dx,.ic,.fav,.compare-swatch{
+  -webkit-tap-highlight-color:transparent;
+  transform-origin:center;
+}
+.bt:active,.pay:active,.chip:active,.cmb:active,.ar:active,.dx:active,.ic:active,.compare-swatch:active{
+  transform:scale(.96);
+}
+.sweety-scroll-progress{
+  position:fixed;top:0;left:0;width:100%;height:3px;z-index:100;
+  pointer-events:none;background:var(--ac);transform:scaleX(0);transform-origin:left center;
+  opacity:.82;will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){
+  .card,.card .tile,.card .tile img,.card .tile svg,.bt,.pay,.chip,.cmb,.ar,.dx,.ic,.fav,.compare-swatch,.clt,.mt{
+    transition:none!important;animation:none!important;transform:none!important;
+  }
+}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1568,6 +1630,49 @@ async function startSweetyStore(){
     root.innerHTML='<div style="max-width:620px;margin:12vh auto;padding:28px;text-align:center"><h1>La boutique est momentanément indisponible</h1><p>Impossible de charger le catalogue depuis notre base sécurisée. Réessayez dans quelques instants.</p><button class="bt" onclick="location.reload()">Réessayer</button></div>';
   }
 }
+
+/* Interactions 3D légères : activées uniquement avec une souris/stylet précis. */
+(()=>{
+  const root=document.getElementById('root');
+  if(!root)return;
+  const progress=document.createElement('div');
+  progress.className='sweety-scroll-progress';
+  progress.setAttribute('aria-hidden','true');
+  document.body.appendChild(progress);
+  let raf=0;
+  const updateProgress=()=>{
+    raf=0;
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    progress.style.transform='scaleX('+(max>0?Math.min(1,Math.max(0,window.scrollY/max)):0)+')';
+  };
+  window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(updateProgress)},{passive:true});
+  window.addEventListener('resize',updateProgress,{passive:true});
+  updateProgress();
+  if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  let active=null;
+  root.addEventListener('pointermove',event=>{
+    const card=event.target.closest?.('.card');
+    if(!card||event.pointerType!=='mouse'){if(active){active.classList.remove('is-tilting');active.style.removeProperty('--tilt-x');active.style.removeProperty('--tilt-y');active=null;}return;}
+    if(active&&active!==card){active.classList.remove('is-tilting');active.style.removeProperty('--tilt-x');active.style.removeProperty('--tilt-y');}
+    active=card;
+    const rect=card.getBoundingClientRect();
+    const x=(event.clientX-rect.left)/rect.width-.5;
+    const y=(event.clientY-rect.top)/rect.height-.5;
+    card.style.setProperty('--tilt-x',(x*7).toFixed(2)+'deg');
+    card.style.setProperty('--tilt-y',(-y*7).toFixed(2)+'deg');
+    card.classList.add('is-tilting');
+  },{passive:true});
+  root.addEventListener('pointerout',event=>{
+    if(!active)return;
+    const next=event.relatedTarget;
+    if(next&&active.contains(next))return;
+    active.classList.remove('is-tilting');
+    active.style.removeProperty('--tilt-x');
+    active.style.removeProperty('--tilt-y');
+    active=null;
+  },{passive:true});
+})();
+
 startSweetyStore();
 
 </script></body></html>
