@@ -515,6 +515,22 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 .drawer-door-image{aspect-ratio:1.15;background:var(--tile);border-radius:10px;display:grid;place-items:center;overflow:hidden;color:var(--ac);font-size:30px}.drawer-door b{font-size:14px}.drawer-door small{font-size:11px;color:var(--mu)}.drawer-door-arrow{font-size:11px;text-decoration:underline;margin-top:2px}.drawer-empty{margin:0;color:var(--mu);text-align:center;padding:20px}
 .home-extra-products{width:100%}.home-extra-products-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--mu);font-size:13px}.home-extra-products-head button{border:0;background:none;text-decoration:underline;color:var(--fg)}
 @media(max-width:560px){.drawer-front{grid-template-columns:58px 1fr auto;gap:10px;padding:12px}.drawer-front-art{width:58px;height:58px}.drawer-front-copy b{font-size:17px}.drawer-front-copy>span{font-size:11px}.drawer-handle{display:none}.drawer-open-label{font-size:0}.drawer-open-label b{font-size:20px}.drawer-interior{padding:10px}.drawer-door{padding:7px}}
+
+/* Panneaux publicitaires partenaires tous secteurs */
+.partner-ad-zone{padding-top:18px;padding-bottom:18px;border-block:1px solid var(--ln)}
+.partner-ad-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.partner-ad-heading span{font:700 11px 'Manrope',sans-serif;letter-spacing:.16em;color:var(--mu)}
+.partner-ad-heading small,.partner-ad-label{font-size:10px;letter-spacing:.12em;color:var(--mu)}
+.partner-ad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.partner-ad-card{position:relative;display:grid;grid-template-columns:minmax(110px,.8fr) minmax(0,1.2fr);gap:14px;align-items:center;min-height:150px;padding:12px;border:1px solid var(--ln);border-radius:18px;background:var(--tile);text-decoration:none;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.partner-ad-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #0002}
+.partner-ad-image{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:var(--bg)}
+.partner-ad-image img{width:100%;height:100%;object-fit:cover;display:block}
+.partner-ad-copy{display:grid;gap:5px;min-width:0}.partner-ad-copy small{color:var(--mu);font-size:11px}.partner-ad-copy b{font:700 18px 'Bricolage Grotesque',sans-serif}.partner-ad-copy>span{font-size:13px;color:var(--mu)}.partner-ad-copy i{font-style:normal;font-size:12px;font-weight:700;text-decoration:underline;margin-top:4px}
+.partner-ad-logo{width:36px;height:36px;object-fit:contain;border-radius:8px;background:var(--bg)}
+.partner-ad-billboard{grid-column:1/-1;grid-template-columns:minmax(0,1.6fr) minmax(180px,.8fr);min-height:220px;padding:16px}.partner-ad-billboard .partner-ad-image{grid-column:2;grid-row:1;aspect-ratio:16/7}.partner-ad-billboard .partner-ad-copy{grid-column:1;grid-row:1;padding:12px}
+.partner-ad-label{position:absolute;right:12px;top:10px;z-index:1;background:var(--bg);padding:4px 8px;border-radius:20px}
+@media(max-width:560px){.partner-ad-card{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:9px;min-height:126px}.partner-ad-copy b{font-size:15px}.partner-ad-billboard{grid-template-columns:1fr;gap:10px}.partner-ad-billboard .partner-ad-image,.partner-ad-billboard .partner-ad-copy{grid-column:1;grid-row:auto}.partner-ad-billboard .partner-ad-image{aspect-ratio:16/7}}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -528,7 +544,7 @@ window.__sweetySb=createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:
 const {useState,useEffect,useContext,createContext}=React,html=htm.bind(React.createElement),X=createContext();
 const F=n=>n.toLocaleString('fr-FR')+' FCFA',COL={Noir:'#1b1b1d',Blanc:'#f3efe8',Rose:'#e7a6b8',Beige:'#cbb596',Bleu:'#3b5b8c'};
 /* Catalogue, variantes et stocks chargés depuis Supabase. */
-let P=[], A=[];
+let P=[], A=[], ADS=[];
 let STY=[], CATS=[], SZ=[], NOW=new Date();
 let VISUALS={};
 const vslug=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
@@ -569,6 +585,13 @@ const HeroCarousel=({go})=>{
 };
 const HS=[{k:'hero',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'news',on:1}];
 const EDIT0={on:1,title:'Notre sélection',text:'Les modèles que nous mettons en avant en ce moment.',ids:[3,1,5,2]};
+const PartnerAds=({placement='accueil'})=>{
+  const items=ADS.filter(ad=>ad&&ad.is_active!==false&&ad.placement===placement&&ad.image_url);
+  const [seen,setSeen]=useState([]);
+  useEffect(()=>{items.forEach(ad=>{if(!seen.includes(ad.id)){setSeen(old=>old.includes(ad.id)?old:[...old,ad.id]);sb.rpc('record_ad_event',{p_ad:ad.id,p_type:'impression'}).then(({error})=>{if(error)console.warn('Statistique publicitaire indisponible',error)});}})},[items.map(x=>x.id).join('|')]);
+  if(!items.length)return null;
+  return html`<section class="partner-ad-zone sec" aria-label="Publicités partenaires"><div class="partner-ad-heading"><span>PARTENAIRES SWEETY</span><small>Publicité</small></div><div class="partner-ad-grid">${items.map(ad=>html`<a class=${'partner-ad-card '+(ad.format==='hero_banner'?'partner-ad-billboard':'')} href=${ad.link_url||'#'} target="_blank" rel="sponsored noopener noreferrer" key=${ad.id} onClick=${()=>sb.rpc('record_ad_event',{p_ad:ad.id,p_type:'click'}).then(({error})=>error&&console.warn(error))}><span class="partner-ad-label">PUBLICITÉ · ${ad.sector||'PARTENAIRE'}</span><span class="partner-ad-image"><img src=${ad.image_url} alt=${ad.title||ad.business_name} loading="lazy"/></span><span class="partner-ad-copy">${ad.logo_url&&html`<img class="partner-ad-logo" src=${ad.logo_url} alt="" loading="lazy"/>`}<small>${ad.business_name}</small><b>${ad.title}</b>${ad.description&&html`<span>${ad.description}</span>`}${ad.cta_label&&html`<i>${ad.cta_label} ↗</i>`}</span></a>`)}</div></section>`;
+};
 const Home=()=>{const {go,ed}=useContext(X),R={
 hero:()=>html`<${HeroCarousel} go=${go}/>`,
 new:()=>html`<${Sec} t="Nouveautés" to="new"><${Grid} l=${byNew.slice(0,4)}/><//>`,
@@ -584,7 +607,7 @@ mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button
 cols:()=>html`<${Sec} t="Collections"><div class="cl">${CATS.map((c,i)=>html`<button class="clt" key=${c} onClick=${()=>go('catalogue',{cat:c})}><span class="m"><${Shoe} c=${T(P.find(p=>p.cat==c))} v=${i%3} src=${VISUALS['category_'+vslug(c)]}/></span><b>${c}</b><small>${P.filter(p=>p.cat==c).length} modèle${P.filter(p=>p.cat==c).length>1?'s':''}</small></button>`)}</div><//>`,
 promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
-return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}<${HomeProductDrawers}/><${HomeExtraSections}/></div>`};
+return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}<${PartnerAds} placement="accueil"/><${HomeProductDrawers}/><${HomeExtraSections}/></div>`};
 
 const HomeProductDrawers=()=>{
   const {go}=useContext(X);
@@ -800,9 +823,12 @@ async function loadSweetyData(){
     sb.from('option_types').select('id,product_id,name,kind,position').order('position'),
     sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,image_ids,is_available,position').order('position'),
     sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
-    sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true)
+    sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true),
+    sb.from('ads').select('*').eq('is_active',true)
   ]);
-  const [productsResult,categoriesResult,imagesResult,typesResult,valuesResult,availabilityResult,zonesResult]=requests;
+  const [productsResult,categoriesResult,imagesResult,typesResult,valuesResult,availabilityResult,zonesResult,adsResult]=requests;
+  ADS=adsResult?.error?[]:(adsResult?.data||[]).filter(ad=>(!ad.starts_at||new Date(ad.starts_at)<=new Date())&&(!ad.ends_at||new Date(ad.ends_at)>=new Date()));
+  if(adsResult?.error)console.warn('Publicités partenaires indisponibles :',adsResult.error);
   if(productsResult.error)throw productsResult.error;
   for(const [name,result] of [['catégories',categoriesResult],['images',imagesResult],['options',typesResult],['valeurs d’options',valuesResult],['disponibilités',availabilityResult],['livraisons',zonesResult]]){
     if(result.error)console.warn('Données secondaires Sweety indisponibles ('+name+') :',result.error);
