@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "slug": "sweety-original",
+  "name": "Sweety — Boutique actuelle",
+  "version": "1.0.0",
+  "sections": [],
+  "templates": {
+    "home": [],
+    "catalog": [],
+    "new": [],
+    "deals": [],
+    "product": [],
+    "finder": [],
+    "favorites": [],
+    "compare": [],
+    "cart": [],
+    "checkout": [],
+    "account": [],
+    "orders": [],
+    "gallery": [],
+    "about": [],
+    "contact": [],
+    "faq": [],
+    "shipping": [],
+    "legal": []
+  },
+  "settings": {
+    "colors": {
+      "background": "#fbfaf7",
+      "text": "#141414",
+      "muted": "#6d6a65",
+      "accent": "#3f5a4e",
+      "surface": "#f0ede7",
+      "border": "#e6e2da"
+    }
+  }
+}
