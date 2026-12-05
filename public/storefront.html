@@ -646,6 +646,19 @@ const F=n=>n.toLocaleString('fr-FR')+' FCFA',COL={Noir:'#1b1b1d',Blanc:'#f3efe8'
 let P=[], A=[], ADS=[];
 let STY=[], CATS=[], SZ=[], NOW=new Date();
 let VISUALS={};
+let ACTIVE_THEME=null;
+const themeAssetUrl=path=>{
+  if(!ACTIVE_THEME||typeof path!=='string'||!path.startsWith('assets/'))return path||'';
+  const {data}=sb.storage.from('store-themes').getPublicUrl(`${ACTIVE_THEME.assets_prefix}/${path}`);
+  return data?.publicUrl||'';
+};
+const applyThemeSettings=theme=>{
+  const colors=theme?.manifest?.settings?.colors||{},root=document.documentElement;
+  const safeColor=value=>typeof value==='string'&&/^(#[0-9a-f]{3,8}|rgba?\([\d.,%\s]+\)|hsla?\([\d.,%\s]+\))$/i.test(value);
+  if(safeColor(colors.background))root.style.setProperty('--bg',colors.background);
+  if(safeColor(colors.text))root.style.setProperty('--fg',colors.text);
+  if(safeColor(colors.accent))root.style.setProperty('--ac',colors.accent);
+};
 const vslug=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const isNew=p=>(NOW-new Date(p.d))/864e5<45,deal=p=>p.s&&(!p.end||new Date(p.end)>=NOW),has=(p,s)=>Object.values(p.av).some(a=>a.includes(s)),pct=p=>Math.round(100-p.s/p.p*100);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -733,8 +746,15 @@ return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key
 const BUILDER_PAGE_KEYS={home:'home',catalogue:'catalog',new:'new',deals:'deals',product:'product',finder:'finder',favs:'favorites',compare:'compare',cart:'cart',checkout:'checkout',confirm:'checkout',acct:'account',orders:'orders',login:'account',register:'account',gal:'gallery',about:'about',contact:'contact',faq:'faq',shipping:'shipping',legal:'legal'};
 const builderPageKey=name=>BUILDER_PAGE_KEYS[name]||null;
 const BuilderPageSections=({pageKey})=>{
- const page=VISUALS.builder_pages?.[pageKey],blocks=(Array.isArray(page?.blocks)?page.blocks:[]).filter(b=>b&&b.active!==false),{go}=useContext(X);
- if(!page||!blocks.length)return null;
+ const page=VISUALS.builder_pages?.[pageKey],theme=ACTIVE_THEME?.manifest||{},themeIds=Array.isArray(theme.templates?.[pageKey])?theme.templates[pageKey]:[];
+ const themeBlocks=themeIds.map(id=>{
+  const section=(theme.sections||[]).find(item=>item&&item.id===id&&item.enabled!==false);
+  if(!section)return null;
+  const settings=section.settings&&typeof section.settings==='object'?section.settings:{};
+  return {id:section.id,type:section.type,title:settings.title||'',text:settings.text||settings.description||'',image:themeAssetUrl(settings.image||settings.src||''),buttonLabel:settings.buttonLabel||settings.ctaLabel||'',buttonUrl:settings.buttonUrl||settings.href||'',category:settings.category||'',limit:settings.limit||4,background:settings.background||'',align:settings.align||'left',active:true};
+ }).filter(Boolean);
+ const blocks=[...themeBlocks,...(Array.isArray(page?.blocks)?page.blocks:[])].filter(b=>b&&b.active!==false),{go}=useContext(X);
+ if(!blocks.length)return null;
  const target=b=>{const v=String(b.buttonUrl||'catalogue').replace('/','');return ['home','catalogue','new','deals','gal','finder','favs','cart','acct','orders','about','contact','faq','shipping','legal'].includes(v)?v:'catalogue'};
  return html`<div class="builder-page-sections">${blocks.map(block=>{
   const products=P.filter(p=>!block.category||p.cat===block.category).slice(0,Number(block.limit)||4);
@@ -971,6 +991,12 @@ async function loadSweetyData(){
   const {data:visualRow,error:visualError}=await sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle();
   if(visualError){console.warn('Visuels Sweety indisponibles, utilisation des visuels par défaut :',visualError);VISUALS={};}
   else VISUALS=visualRow?.config||{};
+  try{
+    const {data:activeTheme,error:themeError}=await sb.from('store_themes').select('id,slug,name,version,manifest,assets_prefix').eq('status','active').maybeSingle();
+    if(themeError)throw themeError;
+    ACTIVE_THEME=activeTheme||null;
+    applyThemeSettings(ACTIVE_THEME);
+  }catch(themeError){ACTIVE_THEME=null;console.warn('Thème actif indisponible, conservation du thème actuel :',themeError);}
   const requests=await Promise.all([
     sb.from('products').select('id,category_id,name,slug,description,price,stock,is_active,is_popular,created_at').eq('is_active',true).order('created_at',{ascending:false}),
     sb.from('categories').select('id,name,is_active,position').eq('is_active',true).order('position'),
