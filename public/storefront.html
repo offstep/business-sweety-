@@ -500,6 +500,21 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 .visual-landing-copy h1{font-size:clamp(36px,6vw,68px);margin:10px 0 16px}
 .visual-landing-copy p{white-space:pre-line;color:var(--mu);font-size:18px;line-height:1.7;margin:0 auto 24px}
 @media(max-width:700px){.home-extra{grid-template-columns:1fr;padding:14px;gap:14px}.home-extra-copy h2{font-size:30px}.home-extra-media video{aspect-ratio:4/3}.visual-landing{padding:12px}.visual-landing-copy{margin:26px auto 48px}.visual-landing-copy p{font-size:16px}}
+
+/* Tiroirs produits : un tiroir s’ouvre et révèle ses portes de collections. */
+.home-drawers{padding-top:26px}.drawer-hint{font-size:13px;color:var(--mu)}
+.drawer-list{display:grid;gap:14px}.product-drawer{border:1px solid var(--ln);border-radius:20px;overflow:hidden;background:var(--tile);box-shadow:0 10px 26px #00000008}
+.drawer-front{width:100%;border:0;background:linear-gradient(110deg,var(--tile),color-mix(in srgb,var(--ac) 10%,var(--tile)));display:grid;grid-template-columns:76px 1fr auto auto;align-items:center;gap:16px;padding:14px 18px;text-align:left;min-height:112px}
+.drawer-front-art{width:76px;height:76px;border-radius:14px;overflow:hidden;background:var(--bg);display:grid;place-items:center}.drawer-front-art img,.drawer-door-image img{width:100%;height:100%;object-fit:cover}.drawer-art-mark{font:700 48px 'Cormorant Garamond',serif;color:var(--ac)}
+.drawer-front-copy{display:grid;gap:3px}.drawer-front-copy small{font-size:10px;letter-spacing:.16em;color:var(--mu)}.drawer-front-copy b{font:700 21px 'Bricolage Grotesque',sans-serif}.drawer-front-copy>span{font-size:13px;color:var(--mu)}
+.drawer-handle{width:58px;height:13px;border-radius:20px;background:linear-gradient(#d9d4cb,#a9a398);display:flex;justify-content:center;align-items:center;gap:4px;box-shadow:inset 0 1px 2px #fff9,0 2px 3px #0002}.drawer-handle i{width:3px;height:3px;border-radius:50%;background:#777}
+.drawer-open-label{font-size:12px;white-space:nowrap}.drawer-open-label b{font-size:18px;margin-left:5px}
+.drawer-interior{padding:16px;background:color-mix(in srgb,var(--bg) 80%,var(--tile));border-top:1px solid var(--ln);animation:drawerOpen .3s ease-out}@keyframes drawerOpen{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.drawer-doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:700px){.drawer-doors{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.drawer-door{border:1px solid var(--ln);border-radius:15px;background:var(--bg);padding:10px;text-align:left;display:grid;gap:6px;transition:transform .2s,box-shadow .2s}.drawer-door:hover{transform:translateY(-3px);box-shadow:0 10px 20px #0002}
+.drawer-door-image{aspect-ratio:1.15;background:var(--tile);border-radius:10px;display:grid;place-items:center;overflow:hidden;color:var(--ac);font-size:30px}.drawer-door b{font-size:14px}.drawer-door small{font-size:11px;color:var(--mu)}.drawer-door-arrow{font-size:11px;text-decoration:underline;margin-top:2px}.drawer-empty{margin:0;color:var(--mu);text-align:center;padding:20px}
+.home-extra-products{width:100%}.home-extra-products-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--mu);font-size:13px}.home-extra-products-head button{border:0;background:none;text-decoration:underline;color:var(--fg)}
+@media(max-width:560px){.drawer-front{grid-template-columns:58px 1fr auto;gap:10px;padding:12px}.drawer-front-art{width:58px;height:58px}.drawer-front-copy b{font-size:17px}.drawer-front-copy>span{font-size:11px}.drawer-handle{display:none}.drawer-open-label{font-size:0}.drawer-open-label b{font-size:20px}.drawer-interior{padding:10px}.drawer-door{padding:7px}}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -569,14 +584,33 @@ mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button
 cols:()=>html`<${Sec} t="Collections"><div class="cl">${CATS.map((c,i)=>html`<button class="clt" key=${c} onClick=${()=>go('catalogue',{cat:c})}><span class="m"><${Shoe} c=${T(P.find(p=>p.cat==c))} v=${i%3} src=${VISUALS['category_'+vslug(c)]}/></span><b>${c}</b><small>${P.filter(p=>p.cat==c).length} modèle${P.filter(p=>p.cat==c).length>1?'s':''}</small></button>`)}</div><//>`,
 promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
-return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}<${HomeExtraSections}/></div>`};
+return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}<${HomeProductDrawers}/><${HomeExtraSections}/></div>`};
+
+const HomeProductDrawers=()=>{
+  const {go}=useContext(X);
+  const [opened,setOpened]=useState(null);
+  const drawers=(Array.isArray(VISUALS.home_drawers)?VISUALS.home_drawers:[]).filter(d=>d&&d.active!==false);
+  if(!drawers.length)return null;
+  return html`<section class="home-drawers sec"><div class="sh"><h2>Les tiroirs Sweety</h2><span class="drawer-hint">Ouvre un tiroir, choisis ta porte</span></div>
+    <div class="drawer-list">${drawers.map((drawer,index)=>html`<article class=${'product-drawer '+(opened===drawer.id?'is-open':'')} key=${drawer.id||index}>
+      <button class="drawer-front" type="button" aria-expanded=${opened===drawer.id} onClick=${()=>setOpened(opened===drawer.id?null:(drawer.id||String(index)))}>
+        <span class="drawer-front-art">${drawer.cover?html`<img src=${drawer.cover} alt="" loading="lazy"/>`:html`<span class="drawer-art-mark">S</span>`}</span>
+        <span class="drawer-front-copy"><small>SWEETY · COLLECTION</small><b>${drawer.title||'Explorer les produits'}</b><span>${drawer.text||'Ouvre pour découvrir nos sélections'}</span></span>
+        <span class="drawer-handle"><i></i><i></i><i></i></span><span class="drawer-open-label">${opened===(drawer.id||String(index))?'Fermer':'Ouvrir'} <b>↗</b></span>
+      </button>
+      ${opened===(drawer.id||String(index))&&html`<div class="drawer-interior"><div class="drawer-doors">${(drawer.doors||[]).filter(door=>door&&door.active!==false).map((door,i)=>html`<button class="drawer-door" key=${door.id||i} type="button" onClick=${()=>go('catalogue',door.category?{cat:door.category}:{})}>
+        <span class="drawer-door-image">${door.image?html`<img src=${door.image} alt="" loading="lazy"/>`:html`<span>✦</span>`}</span><b>${door.title||door.category||'Découvrir'}</b><small>${door.text||door.category||'Voir la sélection'}</small><span class="drawer-door-arrow">Explorer ↗</span>
+      </button>`)}</div>${!(drawer.doors||[]).some(door=>door&&door.active!==false)&&html`<p class="drawer-empty">Ce tiroir n’a pas encore de portes.</p>`}</div>`}
+    </article>`)}</div>
+  </section>`;
+};
 const HomeExtraSections=()=>{
   const sections=(Array.isArray(VISUALS.home_sections)?VISUALS.home_sections:[]).filter(x=>x&&x.active!==false);
   const {go}=useContext(X);
   if(!sections.length)return null;
   return html`<div class="home-extra-sections">${sections.map(section=>html`<section class=${'home-extra '+(section.type==='video'?'video-section':'page-section')} key=${section.id}>
     <div class="home-extra-copy"><span class="hero-kicker">${section.type==='video'?'SWEETY · EN MOUVEMENT':'À DÉCOUVRIR'}</span><h2>${section.title||''}</h2>${section.text&&html`<p>${section.text}</p>`}</div>
-    ${section.type==='video'?(section.mediaUrl?html`<div class="home-extra-media"><video src=${section.mediaUrl} controls muted loop autoplay playsInline preload="metadata" aria-label=${section.title||'Vidéo Sweety'}></video></div>`:html`<div class="home-extra-placeholder">Ajoute ta vidéo depuis l’administration</div>`):html`<button class="home-page-teaser" type="button" onClick=${()=>go('visualPage',{id:section.id})}><span class="home-page-image">${section.mediaUrl?html`<img src=${section.mediaUrl} alt="" loading="lazy"/>`:html`<span>IMAGE À AJOUTER</span>`}</span><span class="home-page-open">${section.buttonLabel||'Découvrir'} <b>↗</b></span></button>`}
+    ${section.type==='video'?(section.mediaUrl?html`<div class="home-extra-media"><video src=${section.mediaUrl} controls muted loop autoplay playsInline preload="metadata" aria-label=${section.title||'Vidéo Sweety'}></video></div>`:html`<div class="home-extra-placeholder">Ajoute ta vidéo depuis l’administration</div>`):section.type==='page'?html`<button class="home-page-teaser" type="button" onClick=${()=>go('visualPage',{id:section.id})}><span class="home-page-image">${section.mediaUrl?html`<img src=${section.mediaUrl} alt="" loading="lazy"/>`:html`<span>IMAGE À AJOUTER</span>`}</span><span class="home-page-open">${section.buttonLabel||'Découvrir'} <b>↗</b></span></button>`:html`<div class="home-extra-products"><div class="home-extra-products-head"><span>${section.category||'Toute la boutique'}</span><button type="button" onClick=${()=>go('catalogue',section.category?{cat:section.category}:{})}>Tout voir ↗</button></div><${Grid} l=${P.filter(p=>!section.category||p.cat===section.category).slice(0,4)}/></div>`}
   </section>`)}</div>`;
 };
 const VisualLanding=({id,go})=>{
@@ -756,8 +790,8 @@ const userShape=u=>u?({id:u.id,nom:u.user_metadata?.full_name||u.user_metadata?.
 window.__sweetyMapUser=userShape;
 async function loadSweetyData(){
   const {data:visualRow,error:visualError}=await sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle();
-  if(visualError)throw visualError;
-  VISUALS=visualRow?.config||{};
+  if(visualError){console.warn('Visuels Sweety indisponibles, utilisation des visuels par défaut :',visualError);VISUALS={};}
+  else VISUALS=visualRow?.config||{};
   const requests=await Promise.all([
     sb.from('products').select('id,category_id,name,slug,description,price,stock,is_active,is_popular,created_at').eq('is_active',true).order('created_at',{ascending:false}),
     sb.from('categories').select('id,name,is_active,position').eq('is_active',true).order('position'),
@@ -767,8 +801,15 @@ async function loadSweetyData(){
     sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
     sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true)
   ]);
-  for(const r of requests){if(r.error)throw r.error;}
-  const [products,categories,images,types,values,availability,zones]=requests.map(r=>r.data||[]);
+  const [productsResult,categoriesResult,imagesResult,typesResult,valuesResult,availabilityResult,zonesResult]=requests;
+  if(productsResult.error)throw productsResult.error;
+  for(const [name,result] of [['catégories',categoriesResult],['images',imagesResult],['options',typesResult],['valeurs d’options',valuesResult],['disponibilités',availabilityResult],['livraisons',zonesResult]]){
+    if(result.error)console.warn('Données secondaires Sweety indisponibles ('+name+') :',result.error);
+  }
+  const products=productsResult.data||[],categories=categoriesResult.error?[]:(categoriesResult.data||[]),
+    images=imagesResult.error?[]:(imagesResult.data||[]),types=typesResult.error?[]:(typesResult.data||[]),
+    values=valuesResult.error?[]:(valuesResult.data||[]),availability=availabilityResult.error?[]:(availabilityResult.data||[]),
+    zones=zonesResult.error?[]:(zonesResult.data||[]);
   const categoryById=new Map(categories.map(x=>[x.id,x.name]));
   const imagesByProduct=new Map(),imageById=new Map(),typesByProduct=new Map(),valuesByType=new Map(),availabilityByProduct=new Map();
   for(const row of images){imageById.set(row.id,row);if(!imagesByProduct.has(row.product_id))imagesByProduct.set(row.product_id,[]);imagesByProduct.get(row.product_id).push(row);}
