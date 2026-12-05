@@ -19,7 +19,9 @@ const CURRENT_STORE_THEME = {
       muted: '#6d6a65',
       accent: '#3f5a4e',
       surface: '#f0ede7',
-      border: '#e6e2da'
+      border: '#e6e2da',
+      success: '#2f7a4f',
+      error: '#b23a3a'
     }
   }
 };
