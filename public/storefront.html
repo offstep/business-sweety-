@@ -916,6 +916,9 @@ header>.w{max-width:1320px}
  .hd>.logo{font-size:27px}
  .header-actions>.ic{width:35px;height:35px;flex-basis:35px}
 }
+
+/* Nettoyage des flèches décoratives bleues et des contrôles fléchés */
+.hero-controls,.inspire-controls,.collection-rail-controls,.inspire-card-arrow,.look-featured-arrow,.drawer-door-arrow,.drawer-open-label b{display:none!important}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1065,7 +1068,7 @@ const PartnerAds=({placement='accueil'})=>{
 };
 const Home=()=>{const {go,ed}=useContext(X),R={
 hero:()=>html`<${HeroCarousel} go=${go}/>`,
-photoA:()=>html`<section class="sweety-photo-banner" aria-label="Image éditoriale Sweety"><img src="https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/f5fb00c5-fc65-47e9-bc70-65176f6ab125.jpg" alt="Collection Sweety" loading="eager"/></section>`,
+photoA:()=>html`<${InspirationCarousel}/>`,
 photoB:()=>React.createElement(LifestyleScene,{slot:1}),
 photoC:()=>React.createElement(LifestyleScene,{slot:2}),
 photoD:()=>React.createElement(LifestyleScene,{slot:3}),
