@@ -39,6 +39,58 @@ export default function StorefrontVisuals() {
   }, []);
 
   const slides = Array.isArray(config.hero_slides) ? config.hero_slides : [];
+
+  const extraSections = Array.isArray(config.home_sections) ? config.home_sections : [];
+  const blankSection = (type='video') => ({
+    id: `home_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
+    type, active: true, title: type === 'video' ? 'La boutique en mouvement' : 'Découvrir notre univers',
+    text: '', mediaUrl: '', pageTitle: 'Bienvenue dans notre sélection',
+    pageText: '', pageMediaUrl: '', pageMediaType: 'image',
+    buttonLabel: 'Découvrir la collection', buttonTarget: 'catalogue',
+  });
+  async function uploadSectionMedia(index, field, file) {
+    if (!file) return;
+    const isVideo = file.type.startsWith('video/');
+    if (field.toLowerCase().includes('video') && !isVideo) return setError('Choisis un fichier vidéo.');
+    if (!field.toLowerCase().includes('video') && !file.type.startsWith('image/')) return setError('Choisis une image.');
+    const limit = isVideo ? 35 : 5;
+    if (file.size > limit * 1024 * 1024) return setError(`Fichier trop lourd (${limit} Mo maximum).`);
+    const key = `section_${index}_${field}`;
+    setBusy(key); setError(''); setNotice('');
+    try {
+      const ext = (file.name.split('.').pop() || (isVideo ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `storefront/${isVideo ? 'videos' : 'sections'}/${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await sb.storage.from('media').upload(path, file, {
+        contentType: file.type, cacheControl: '31536000', upsert: false,
+      });
+      if (uploadError) throw uploadError;
+      const url = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+      setConfig((current) => {
+        const next = [...(current.home_sections || [])];
+        next[index] = { ...next[index], [field]: url };
+        return { ...current, home_sections: next };
+      });
+      setNotice('Média importé. Enregistre les changements pour le publier.');
+    } catch (e) { setError(e.message || 'Import impossible.'); }
+    finally { setBusy(''); }
+  }
+  function patchSection(index, patch) {
+    setConfig((current) => {
+      const next = [...(current.home_sections || [])];
+      next[index] = { ...next[index], ...patch };
+      return { ...current, home_sections: next };
+    });
+  }
+  function moveSection(index, delta) {
+    setConfig((current) => {
+      const next = [...(current.home_sections || [])];
+      const target = index + delta;
+      if (target < 0 || target >= next.length) return current;
+      [next[index], next[target]] = [next[target], next[index]];
+      return { ...current, home_sections: next };
+    });
+  }
+
   const slots = useMemo(() => [
     ...CORE,
     ...categories.map((category) => ({
@@ -152,6 +204,69 @@ export default function StorefrontVisuals() {
           ))}
         </div>
         <button className="btn btn--ghost" type="button" style={{marginTop:12}} onClick={()=>setConfig(c=>({...c,hero_slides:[...(c.hero_slides||[]),blankSlide()]}))}>+ Ajouter une bannière</button>
+      </div>
+
+      <div className="float-card" style={{ padding: 16, marginBottom: 20 }}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+          <div><strong>Sections vidéo et pages immersives</strong><p className="muted">Ajoute des vidéos directement sur l’accueil ou crée des sections qui ouvrent une vraie page de présentation dans la boutique.</p></div>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            <button className="btn btn--ghost" type="button" onClick={()=>setConfig(c=>({...c,home_sections:[...(c.home_sections||[]),blankSection('video')]}))}>+ Section vidéo</button>
+            <button className="btn" type="button" onClick={()=>setConfig(c=>({...c,home_sections:[...(c.home_sections||[]),blankSection('page')]}))}>+ Section avec prépage</button>
+          </div>
+        </div>
+        <div style={{display:'grid',gap:14,marginTop:16}}>
+          {extraSections.map((section,index)=>(
+            <article className="float-card" key={section.id || index} style={{padding:14,border:'1px solid var(--line,#e7e2da)'}}>
+              <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',flexWrap:'wrap'}}>
+                <strong>{section.type==='video'?'Section vidéo':'Section qui ouvre une prépage'} · {index+1}</strong>
+                <div style={{display:'flex',gap:6,alignItems:'center'}}>
+                  <button type="button" className="btn btn--ghost sm" disabled={index===0} onClick={()=>moveSection(index,-1)}>↑</button>
+                  <button type="button" className="btn btn--ghost sm" disabled={index===extraSections.length-1} onClick={()=>moveSection(index,1)}>↓</button>
+                  <button type="button" className="btn btn--ghost sm" onClick={()=>patchSection(index,{active:section.active===false})}>{section.active===false?'Activer':'Désactiver'}</button>
+                  <button type="button" className="link-danger" onClick={()=>setConfig(c=>({...c,home_sections:(c.home_sections||[]).filter((_,i)=>i!==index)}))}>Supprimer</button>
+                </div>
+              </div>
+              <div className="two" style={{marginTop:12}}>
+                <label>Type de section
+                  <select value={section.type||'video'} onChange={e=>patchSection(index,{type:e.target.value})}>
+                    <option value="video">Vidéo sur l’accueil</option><option value="page">Carte qui ouvre une prépage</option>
+                  </select>
+                </label>
+                <label>Titre sur l’accueil<input value={section.title||''} onChange={e=>patchSection(index,{title:e.target.value})} placeholder="Titre de la section"/></label>
+              </div>
+              <label style={{display:'block',marginTop:10}}>Texte sur l’accueil<textarea rows={2} value={section.text||''} onChange={e=>patchSection(index,{text:e.target.value})} placeholder="Petite phrase de présentation"/></label>
+              {section.type==='video' ? (
+                <div style={{display:'grid',gap:8,marginTop:10}}>
+                  {section.mediaUrl && <video src={section.mediaUrl} controls muted playsInline style={{width:'100%',maxHeight:300,background:'#111',borderRadius:12}}/>}
+                  <label className="btn btn--ghost sm" style={{display:'inline-flex',justifyContent:'center'}}>
+                    {busy===`section_${index}_mediaUrl`?'Importation…':section.mediaUrl?'Remplacer la vidéo':'Importer une vidéo'}
+                    <input hidden type="file" accept="video/mp4,video/webm,video/quicktime" disabled={!!busy} onChange={e=>{uploadSectionMedia(index,'mediaUrl',e.target.files?.[0]);e.target.value='';}}/>
+                  </label>
+                  <small className="muted">MP4, WebM ou MOV · 35 Mo maximum. La vidéo sera muette et en boucle sur l’accueil, avec contrôles disponibles.</small>
+                </div>
+              ) : (
+                <div style={{display:'grid',gap:8,marginTop:10}}>
+                  {section.mediaUrl && <img src={section.mediaUrl} alt="" style={{width:'100%',maxHeight:220,objectFit:'cover',borderRadius:12}}/>}
+                  <label className="btn btn--ghost sm" style={{display:'inline-flex',justifyContent:'center'}}>
+                    {busy===`section_${index}_mediaUrl`?'Importation…':section.mediaUrl?'Remplacer la photo':'Importer la photo de couverture'}
+                    <input hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={!!busy} onChange={e=>{uploadSectionMedia(index,'mediaUrl',e.target.files?.[0]);e.target.value='';}}/>
+                  </label>
+                  <div className="two">
+                    <label>Titre de la prépage<input value={section.pageTitle||''} onChange={e=>patchSection(index,{pageTitle:e.target.value})}/></label>
+                    <label>Texte du bouton<input value={section.buttonLabel||''} onChange={e=>patchSection(index,{buttonLabel:e.target.value})}/></label>
+                  </div>
+                  <label>Contenu de la prépage<textarea rows={4} value={section.pageText||''} onChange={e=>patchSection(index,{pageText:e.target.value})} placeholder="Présente la collection, l’histoire, les produits ou la campagne…"/></label>
+                  <label>Destination du bouton de la prépage
+                    <select value={section.buttonTarget||'catalogue'} onChange={e=>patchSection(index,{buttonTarget:e.target.value})}>
+                      <option value="catalogue">Catalogue</option><option value="new">Nouveautés</option><option value="deals">Bons plans</option><option value="finder">Trouver ma paire</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+            </article>
+          ))}
+          {!extraSections.length && <p className="muted">Aucune section personnalisée pour le moment. Ajoute une vidéo ou une prépage ci-dessus.</p>}
+        </div>
       </div>
 
       <h2>Autres images de la boutique</h2>
