@@ -524,7 +524,7 @@ const HeroCarousel=({go})=>{
   const goTo=(slide)=>go(slide.buttonTarget||'catalogue');
   return html`<section class="hero hero-nb hero-carousel" aria-label="Bannières promotionnelles">
     ${list.map((slide,i)=>html`<div key=${slide.id||i} class=${'hero-slide '+(i===active?'active':'')} aria-hidden=${i!==active}>
-      <div class="im"><img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} ${i===0?'fetchpriority="high"':'loading="lazy"'}/></div>
+      <div class="im"><img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'}/></div>
       <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}
       ${slide.buttonLabel&&html`<div class="hero-actions"><button class="bt" onClick=${()=>goTo(slide)}>${slide.buttonLabel}</button></div>`}</div>
     </div>`)}
