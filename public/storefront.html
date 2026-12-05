@@ -891,14 +891,17 @@ const HeroCarousel=({go})=>{
 
 const InspirationCarousel=()=>{
  const {go}=useContext(X),track=React.useRef(null);
- const products=P.filter(p=>p&&p.images?.[0]).slice(0,4);
- const moments=[
-  {image:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85',tag:'CITY EDIT · 01',title:'Le style en mouvement',copy:'L’inspiration se trouve à chaque coin de rue.',target:'catalogue'},
-  {image:'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85',tag:'STREET MOOD · 02',title:'Affirmez votre allure',copy:'Des silhouettes qui ne passent pas inaperçues.',target:'catalogue'},
-  {image:'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85',tag:'THE EDIT · 03',title:'Les détails font tout',copy:'Composez votre prochain look.',target:'new'},
-  {image:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=85',tag:'SWEETY MOMENTS · 04',title:'Votre prochain coup de cœur',copy:'Trouvez la paire qui vous ressemble.',target:'catalogue'}
+ const uploaded=[
+  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/add8ddf9-2900-4e98-bdcb-e8cd9d749eee.jpeg',
+  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/7f02e58f-823c-4efe-b322-70d21476a54f.jpeg',
+  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/793bfd57-5f90-41b0-92a1-4f032de2a036.jpeg',
+  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/2ed088c1-fdae-45ed-80b1-17e2a1245edf.jpeg',
+  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/92fd4fa1-68d1-4630-96df-96c54439b942.jpeg',
+  'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/c7f02ad2-616c-4ae5-b1d9-d87d8c705cad.jpeg'
  ];
- const cards=[...moments,...products.map((p,i)=>({image:p.images[0],tag:'SÉLECTION SWEETY · 0'+(i+5),title:p.n,copy:F(deal(p)?p.s:p.p),product:p}))];
+ const moments=uploaded.map((image,i)=>({image,tag:'SWEETY EDIT · 0'+(i+1),title:'Le style se vit partout',copy:'Découvrez notre univers.',target:'catalogue'}));
+ const products=P.filter(p=>p&&p.images?.[0]).slice(0,4);
+ const cards=[...moments,...products.map((p,i)=>({image:p.images[0],tag:'SÉLECTION SWEETY · 0'+(i+7),title:p.n,copy:F(deal(p)?p.s:p.p),product:p}))];
  const move=dir=>track.current?.scrollBy({left:dir*Math.min(track.current.clientWidth*.78,380),behavior:'smooth'});
  return html`<section class="inspire-wrap" aria-label="Galerie inspiration Sweety">
   <div class="inspire-head"><div><small>UN PEU D’INSPIRATION</small><h2>Le style se vit partout.</h2></div><div class="inspire-controls"><button type="button" aria-label="Images précédentes" onClick=${()=>move(-1)}>‹</button><button type="button" aria-label="Images suivantes" onClick=${()=>move(1)}>›</button></div></div>
