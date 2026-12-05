@@ -11,8 +11,8 @@ import { Home as Content } from './pages/admin/Content.jsx';
 import Analytics from './pages/admin/Analytics.jsx';
 import MediaLibrary from './pages/admin/MediaLibrary.jsx';
 import StorefrontVisuals from './pages/admin/StorefrontVisuals.jsx';
+import StoreBuilder from './pages/admin/StoreBuilder.jsx';
 import { Ads } from './pages/admin/Content.jsx';
-
 
 export default function App() {
   return (
@@ -27,6 +27,7 @@ export default function App() {
           <Route path="contenu" element={<Content />} />
           <Route path="medias" element={<MediaLibrary />} />
           <Route path="visuels" element={<StorefrontVisuals />} />
+          <Route path="editeur" element={<StoreBuilder />} />
           <Route path="publicites" element={<Ads />} />
           <Route path="categories" element={<Categories />} />
           <Route path="reglages" element={<Settings />} />
