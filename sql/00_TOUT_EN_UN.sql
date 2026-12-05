@@ -323,3 +323,7 @@ select * from (values
   ('info',     'Une question ? Écris-nous', 'Sur chaque fiche produit, un bouton te met en contact direct avec la vendeuse sur WhatsApp.', 'catalogue.html')
 ) as v(kind, title, body, link_url)
 where not exists (select 1 from notifications);
+
+
+-- Migration 16 : secteur d’activité des annonceurs publicitaires.
+alter table public.ads add column if not exists sector text not null default 'Tous secteurs';
