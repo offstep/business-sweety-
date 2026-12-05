@@ -728,7 +728,7 @@ const LookMoment=()=>{
     </div>
   </section>`;
 };
-const HS=[{k:'hero',on:1},{k:'photoA',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'photoB',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'photoC',on:1},{k:'news',on:1}];
+const HS=[{k:'hero',on:1},{k:'photoA',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'photoB',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'photoC',on:1},{k:'news',on:1},{k:'photoD',on:1}];
 const ProductImageBand=({slot=0})=>{const {go}=useContext(X),items=P.filter(p=>p&&p.images?.[0]);if(!items.length)return null;const start=(slot*2)%items.length,chosen=[items[start],items[(start+1)%items.length]].filter((p,i,a)=>p&&a.findIndex(x=>x.id===p.id)===i);if(!chosen.length)return null;return React.createElement('section',{className:'product-image-band product-image-band-'+slot,'aria-label':'Sélection de chaussures'},chosen.map(p=>React.createElement('button',{type:'button',className:'product-image-tile',key:p.id,onClick:()=>go('product',{id:p.id})},React.createElement('img',{src:p.images[0],alt:p.n,loading:'lazy'}),React.createElement('span',{className:'product-image-shade'}),React.createElement('span',{className:'product-image-copy'},React.createElement('small',null,'LA SÉLECTION SWEETY'),React.createElement('b',null,p.n),React.createElement('strong',null,F(deal(p)?p.s:p.p)),React.createElement('i',null,'Découvrir ',React.createElement('em',null,'↗'))))))};
 const EDIT0={on:1,title:'Notre sélection',text:'Les modèles que nous mettons en avant en ce moment.',ids:[3,1,5,2]};
 const PartnerAds=({placement='accueil'})=>{
@@ -743,6 +743,7 @@ hero:()=>html`<${HeroCarousel} go=${go}/>`,
 photoA:()=>React.createElement(ProductImageBand,{slot:0}),
 photoB:()=>React.createElement(ProductImageBand,{slot:1}),
 photoC:()=>React.createElement(ProductImageBand,{slot:2}),
+photoD:()=>React.createElement(ProductImageBand,{slot:3}),
 new:()=>html`<${Sec} t="Nouveautés" to="new"><${Grid} l=${byNew.slice(0,4)}/><//>`,
 best:()=>html`<${Sec} t="Meilleures ventes" to="catalogue"><${Grid} l=${best.slice(0,4)}/><//>`,
 deals:()=>html`<${Sec} t="Bons plans" to="deals"><${Grid} l=${P.filter(deal).slice(0,4)}/><//>`,
