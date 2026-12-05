@@ -27,17 +27,14 @@ export default function AdminLayout() {
   );
 
   const links = [
-    ['/admin/dashboard', 'Tableau de bord'],
-    ['/admin/editeur-live', 'Éditeur visuel live'],
-    ['/admin/editeur', 'Éditeur de boutique'],
-    ['/admin/themes', 'Thèmes & installation'],
+    ['/admin/dashboard', 'Vue d’ensemble'],
     ['/admin', 'Produits'],
     ['/admin/ventes', 'Commandes'],
+    ['/admin/categories', 'Catégories'],
     ['/admin/contenu', 'Contenu'],
     ['/admin/medias', 'Médiathèque'],
-    ['/admin/visuels', 'Visuels boutique'],
-    ['/admin/publicites', 'Monétisation & publicités'],
-    ['/admin/categories', 'Catégories'],
+    ['/admin/editeur-live', 'Éditeur visuel'],
+    ['/admin/themes', 'Thèmes'],
     ['/admin/reglages', 'Réglages'],
     ['/admin/administrateurs', 'Équipe'],
   ];
