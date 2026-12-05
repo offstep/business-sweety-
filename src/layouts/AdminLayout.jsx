@@ -29,6 +29,7 @@ export default function AdminLayout() {
   const links = [
     ['/admin/dashboard', 'Tableau de bord'],
     ['/admin/editeur', 'Éditeur de boutique'],
+    ['/admin/themes', 'Thèmes & installation'],
     ['/admin', 'Produits'],
     ['/admin/ventes', 'Commandes'],
     ['/admin/contenu', 'Contenu'],
