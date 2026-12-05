@@ -557,6 +557,54 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 .look-stage{min-height:260px;aspect-ratio:4/3}.look-stage-image{object-position:center}.look-stage-shade{background:linear-gradient(90deg,rgba(15,13,20,.78),rgba(15,13,20,.25) 100%)}.look-stage-copy{left:18px;right:18px;max-width:80%}.look-stage-copy h2{font-size:32px}.look-stage-copy p{font-size:13px}.look-open{padding:10px 14px;font-size:13px}
 .look-stage-count{right:12px;bottom:12px}.look-stage-count b{font-size:22px}.look-stage-count span{font-size:9px}.look-drawer{padding:14px}.look-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.look-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.look-product>span{height:104px}}
 @media(prefers-reduced-motion:reduce){.look-drawer{animation:none}.look-gallery-photo img{transition:none}}
+/* Nouvelle direction visuelle : bannière ample et Look éditorial sans tiroir. */
+.hero-carousel{aspect-ratio:16/6!important;max-height:560px!important;min-height:0!important;margin:24px 0 34px;border-radius:26px}
+.hero-carousel .hero-slide .tx{max-width:52%;padding:clamp(28px,5vw,64px)}
+.hero-carousel .hero-slide h1{font-size:clamp(34px,5vw,64px);line-height:1.02;max-width:680px}
+.hero-carousel .hero-slide p{font-size:clamp(14px,1.45vw,18px);max-width:500px;line-height:1.5}
+.hero-carousel .hero-controls{bottom:20px;right:24px}
+.look-moment{background:transparent;border-radius:0;overflow:visible;margin:42px 0}
+.look-editorial{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:18px;align-items:stretch}
+.look-stage{aspect-ratio:4/5;min-height:470px;border-radius:24px}
+.look-stage-image{object-position:center 40%}
+.look-stage-shade{background:linear-gradient(90deg,rgba(10,10,12,.68),rgba(10,10,12,.15) 80%)}
+.look-stage-copy{left:clamp(24px,4vw,54px);max-width:520px}
+.look-stage-copy h2{font-size:clamp(38px,5vw,64px);max-width:470px}
+.look-stage-copy p{font-size:16px;max-width:360px}
+.look-open{border-radius:4px;padding:14px 20px;letter-spacing:.02em}
+.look-featured{display:flex;flex-direction:column;justify-content:center;gap:0;padding:22px 20px;border:1px solid var(--ln);border-radius:24px;background:var(--bg)}
+.look-featured-heading{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.look-featured-heading span{font-size:20px;font-weight:900;letter-spacing:.08em}
+.look-featured-heading small{font-size:9px;letter-spacing:.18em;color:var(--mu)}
+.look-featured-product{display:grid;grid-template-columns:92px minmax(0,1fr) 20px;gap:12px;align-items:center;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--ln);background:transparent;color:var(--fg)}
+.look-featured-image{width:92px;height:92px;display:grid;place-items:center;background:var(--tile);border-radius:12px;overflow:hidden}
+.look-featured-image img{width:100%;height:100%;object-fit:contain}
+.look-featured-copy{display:grid;gap:5px;min-width:0}
+.look-featured-copy small{font-size:9px;letter-spacing:.12em;color:var(--mu)}
+.look-featured-copy b{font-size:14px;line-height:1.25}
+.look-featured-copy strong{font-size:13px}
+.look-featured-arrow{font-size:20px;color:var(--mu)}
+.look-featured-all{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:14px 0 2px;border:0;border-top:1px solid var(--ln);background:transparent;color:var(--fg);font-size:13px;font-weight:800}
+.look-featured-all b{font-size:20px}
+@media(max-width:700px){
+ .hero-carousel{aspect-ratio:4/3!important;max-height:none!important;min-height:0!important;margin:14px 0 24px;border-radius:18px}
+ .hero-carousel .hero-slide .tx{max-width:82%;padding:18px 18px 46px}
+ .hero-carousel .hero-slide h1{font-size:clamp(29px,8vw,42px);line-height:1.02}
+ .hero-carousel .hero-slide p{font-size:13px;line-height:1.4;margin:8px 0 12px}
+ .hero-carousel .hero-slide .hero-kicker{font-size:9px}
+ .hero-carousel .hero-slide .hero-actions .bt{min-height:42px;padding:10px 15px;font-size:12px}
+ .hero-carousel .hero-controls{bottom:10px;right:12px}
+ .hero-carousel .hero-controls>button{width:30px;height:30px}
+ .look-moment{margin:30px 0}
+ .look-editorial{grid-template-columns:1fr;gap:12px}
+ .look-stage{aspect-ratio:4/5;min-height:0;border-radius:18px}
+ .look-stage-copy{left:20px;right:20px;max-width:82%}
+ .look-stage-copy h2{font-size:clamp(34px,9vw,46px)}
+ .look-stage-copy p{font-size:13px}
+ .look-featured{padding:16px;border-radius:18px}
+ .look-featured-product{grid-template-columns:76px minmax(0,1fr) 18px;gap:10px;padding:10px 0}
+ .look-featured-image{width:76px;height:76px}
+}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -611,20 +659,24 @@ const HeroCarousel=({go})=>{
   </section>`;
 };
 const LookMoment=()=>{
-  const {go}=useContext(X),[opened,setOpened]=useState(false);
-  const featured=best.slice(0,4),gallery=featured.flatMap(p=>(p.images||[]).slice(0,2).map((url,index)=>({p,url,index}))).slice(0,8);
-  const cover=VISUALS.look||gallery[0]?.url||featured[0]?.images?.[0];
+  const {go}=useContext(X);
+  const featured=best.slice(0,3),cover=VISUALS.look||featured.find(p=>p.images?.[0])?.images?.[0];
   return html`<section class="look-moment sec">
-    <div class="look-stage">
-      ${cover&&html`<img class="look-stage-image" src=${cover} alt="Look du moment Sweety" loading="lazy"/>`}
-      <div class="look-stage-shade"></div>
-      <div class="look-stage-copy"><small>SWEETY · INSPIRATION</small><h2>Le look du moment</h2><p>Découvre les pièces qui composent notre sélection.</p><button class="look-open" type="button" aria-expanded=${opened} onClick=${()=>setOpened(v=>!v)}>${opened?'Refermer le tiroir':'Ouvrir le tiroir'} <b>${opened?'−':'＋'}</b></button></div>
-      <div class="look-stage-count"><b>${gallery.length||featured.length}</b><span>visuels à découvrir</span></div>
+    <div class="look-editorial">
+      <div class="look-stage">
+        ${cover&&html`<img class="look-stage-image" src=${cover} alt="Sélection mode du moment Sweety" loading="lazy"/>`}
+        <div class="look-stage-shade"></div>
+        <div class="look-stage-copy"><small>SWEETY · INSPIRATION</small><h2>Le look du moment</h2><p>Les modèles qui donnent le ton cette semaine.</p><button class="look-open" type="button" onClick=${()=>go('catalogue')}>Explorer la sélection <b>↗</b></button></div>
+      </div>
+      <div class="look-featured">
+        <div class="look-featured-heading"><span>À DÉCOUVRIR</span><small>LA SÉLECTION SWEETY</small></div>
+        ${featured.map((p,i)=>html`<button type="button" class="look-featured-product" key=${p.id} onClick=${()=>go('product',{id:p.id})}>
+          <span class="look-featured-image"><img src=${p.images?.[0]||''} alt=${p.n} loading="lazy"/></span>
+          <span class="look-featured-copy"><small>0${i+1} · SÉLECTION</small><b>${p.n}</b><strong>${F(deal(p)?p.s:p.p)}</strong></span><span class="look-featured-arrow">↗</span>
+        </button>`)}
+        <button type="button" class="look-featured-all" onClick=${()=>go('catalogue')}>Voir tous les modèles <b>→</b></button>
+      </div>
     </div>
-    ${opened&&html`<div class="look-drawer"><div class="look-drawer-head"><div><small>LA SÉLECTION SWEETY</small><h3>À glisser dans ton look</h3></div><button type="button" onClick=${()=>setOpened(false)} aria-label="Fermer le tiroir">×</button></div>
-      <div class="look-gallery">${gallery.map((item,i)=>html`<button type="button" class="look-gallery-photo" key=${item.p.id+'-'+i} onClick=${()=>go('product',{id:item.p.id})}><img src=${item.url} alt=${item.p.n} loading="lazy"/><span>${item.p.n}</span></button>`)}</div>
-      <div class="look-products">${featured.map(p=>html`<button type="button" class="look-product" key=${p.id} onClick=${()=>go('product',{id:p.id})}><span><img src=${p.images?.[0]||''} alt=${p.n} loading="lazy"/></span><b>${p.n}</b><small>${F(deal(p)?p.s:p.p)}</small></button>`)}</div>
-    </div>`}
   </section>`;
 };
 const HS=[{k:'hero',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'news',on:1}];
