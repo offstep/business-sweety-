@@ -242,7 +242,7 @@ export function Ads() {
         <div className="two"><label>Texte du bouton<input name="cta_label" placeholder="Réserver" /></label><label>Lien de destination<input name="link_url" type="url" placeholder="https://" /></label></div>
         <div className="two">
           <label>Format<select name="format">{Object.entries(FL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-          <label>Emplacement<select name="placement"><option value="accueil">Page d'accueil</option><option value="produit">Fiches produit</option><option value="catalogue">Catalogue</option></select></label>
+          <label>Emplacement<select name="placement"><option value="hero">Bannière principale (dans le carrousel)</option><option value="accueil">Page d'accueil (zone partenaires)</option><option value="produit">Fiches produit</option><option value="catalogue">Catalogue</option></select></label>
         </div>
         <DateFields /><button className="btn" type="submit">Créer la publicité</button>
       </Form>
