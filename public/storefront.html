@@ -719,6 +719,102 @@ h1,h2,h3,.logo,.logo2{font-family:'Space Grotesk',sans-serif;letter-spacing:-.04
 }
 @media(prefers-reduced-motion:reduce){.inspire-track,.collection-rail{scroll-behavior:auto}.inspire-card,.collection-rail-card,.inspire-card img{transition:none}}
 
+
+/* SWEETY — finition premium de l’en-tête et du look éditorial */
+header{background:color-mix(in srgb,var(--bg) 91%,transparent);box-shadow:0 8px 26px #17171408;border-bottom:1px solid color-mix(in srgb,var(--ln) 72%,transparent);transition:background .25s,box-shadow .25s}
+header>.w{max-width:1320px}
+.hd{min-height:78px;padding:12px 0;gap:clamp(10px,1.6vw,22px)}
+.logo{font-size:36px!important;letter-spacing:.13em!important;color:var(--sweety-ink,var(--fg));position:relative}
+.logo:after{content:"";display:block;width:24px;height:2px;background:var(--ac);margin:7px auto 0;transform:scaleX(.7);transition:transform .25s}
+.logo:hover:after{transform:scaleX(1.35)}
+.hd>.ic{width:42px;height:42px;border:1px solid transparent;background:transparent;border-radius:50%;display:grid;place-items:center;color:var(--fg);transition:background .2s,border-color .2s,transform .2s}
+.hd>.ic:hover{background:var(--tile);border-color:var(--ln);transform:translateY(-2px)}
+.hd>.ic.mb{background:transparent;border:0}
+.hd .sr{max-width:440px}
+.sr input{height:43px;border-radius:24px;border-color:var(--ln);background:color-mix(in srgb,var(--tile) 72%,var(--bg));padding-inline:18px;transition:border-color .2s,box-shadow .2s,background .2s}
+.sr input:focus{outline:none;border-color:var(--ac);background:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 12%,transparent)}
+.nav{justify-content:center;gap:clamp(16px,2.6vw,36px);padding:0 0 13px;font-size:10px;letter-spacing:.15em}
+.nav button{padding:7px 0 9px;font-weight:700}
+.nav button:after{height:2px;border-radius:2px}
+@media(min-width:1000px){
+ .hd{grid-template-columns:minmax(160px,1fr) minmax(260px,420px) auto auto auto auto!important;min-height:76px}
+ .hd>.logo{grid-column:1;justify-self:start}
+ .hd>.sr{grid-column:2;max-width:420px}
+ .hd>.ic[aria-label="Favoris"]{grid-column:3}
+ .hd>.ic[aria-label="Notifications"]{grid-column:4}
+ .hd>.ic[aria-label="Mon compte"]{grid-column:5;display:grid}
+ .hd>.ic[aria-label="Panier"]{grid-column:6}
+}
+@media(max-width:999px){
+ header>.w{padding-inline:14px}
+ .hd{grid-template-columns:38px minmax(0,1fr) 36px 36px 36px!important;grid-template-rows:48px auto;gap:5px;min-height:0;padding:8px 0 10px}
+ .hd>.ic.mb{grid-column:1;grid-row:1;width:36px;height:36px}
+ .hd>.logo{grid-column:2;grid-row:1;justify-self:start;font-size:29px!important}
+ .hd>.logo:after{width:18px;margin-top:4px}
+ .hd>.ic[aria-label="Favoris"]{grid-column:3;grid-row:1}
+ .hd>.ic[aria-label="Notifications"]{grid-column:4;grid-row:1}
+ .hd>.ic[aria-label="Panier"]{grid-column:5;grid-row:1}
+ .hd>.ic[aria-label="Mon compte"]{display:none}
+ .hd>.ic{width:36px;height:36px}
+ .hd>.sr{grid-column:1/-1;grid-row:2;width:100%;max-width:none;padding:0;margin:3px 0 0}
+ .sr input{height:41px}
+ .nav{display:none}
+}
+@media(max-width:380px){.hd{grid-template-columns:34px minmax(0,1fr) 32px 32px 32px!important;gap:3px}.hd>.ic{width:32px;height:34px}.hd>.logo{font-size:26px!important}}
+.look-moment{margin:clamp(34px,5vw,66px) 0;padding:0;background:transparent}
+.look-moment-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}
+.look-moment-heading>div>small{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--mu)}
+.look-moment-heading h2{font:600 clamp(32px,5vw,54px)/1 'Playfair Display',Georgia,serif;letter-spacing:-.045em;margin:7px 0}
+.look-moment-heading h2 span{color:var(--ac)}
+.look-moment-heading p{margin:0;color:var(--mu);font-size:14px}
+.look-moment-heading>button{border:0;border-bottom:1px solid var(--fg);background:none;padding:8px 0;color:var(--fg);font-size:12px;font-weight:800;white-space:nowrap}
+.look-moment-heading>button b{margin-left:12px;font-size:17px}
+.look-moment-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:16px;min-height:490px}
+.look-moment-scene{position:relative;min-height:490px;overflow:hidden;border-radius:24px;background:#33302d;color:white;isolation:isolate}
+.look-moment-scene>img,.look-moment-scene-shade{position:absolute;inset:0;width:100%;height:100%}
+.look-moment-scene>img{z-index:-2;object-fit:cover;object-position:center 40%;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.look-moment-scene:hover>img{transform:scale(1.04)}
+.look-moment-scene-shade{z-index:-1;background:linear-gradient(90deg,#10100f9c,#10100f20 88%),linear-gradient(0deg,#10100f40,transparent 60%)}
+.look-moment-scene-copy{position:absolute;left:clamp(22px,4vw,52px);bottom:clamp(26px,4vw,48px);display:grid;gap:12px;max-width:440px}
+.look-moment-scene-copy small{font-size:9px;font-weight:800;letter-spacing:.2em;color:#f0ddc6}
+.look-moment-scene-copy strong{font:600 clamp(42px,5vw,68px)/.94 'Playfair Display',Georgia,serif;letter-spacing:-.045em}
+.look-moment-scene-copy>span{font-size:13px;color:#ffffffdc}
+.look-moment-scene-index{position:absolute;top:22px;left:24px;font-size:9px;letter-spacing:.16em;color:#ffffffd0}
+.look-moment-feature{display:flex;flex-direction:column;min-width:0;padding:clamp(18px,2.8vw,30px);border:1px solid var(--ln);border-radius:24px;background:var(--tile);overflow:hidden}
+.look-moment-feature-top{display:flex;justify-content:space-between;gap:10px;font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--mu)}
+.look-moment-product-art{position:relative;isolation:isolate;flex:1;min-height:230px;margin:14px 0 12px;border:0;border-radius:18px;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--ac) 13%,var(--bg)),var(--tile) 68%);display:grid;place-items:center;overflow:hidden;perspective:900px}
+.look-moment-product-orbit{position:absolute;width:72%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);border-radius:50%;transform:rotateX(66deg) rotateZ(-18deg);box-shadow:0 18px 0 -17px color-mix(in srgb,var(--ac) 55%,transparent),0 34px 0 -33px color-mix(in srgb,var(--ac) 38%,transparent)}
+.look-moment-product-art img{position:relative;z-index:1;width:86%;height:220px;object-fit:contain;filter:drop-shadow(0 24px 15px #0002);transform:rotate(-9deg) translateZ(25px);transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .55s}
+.look-moment-product-art:hover img{transform:rotate(-3deg) translateY(-8px) translateZ(45px) scale(1.06);filter:drop-shadow(0 32px 18px #0003)}
+.look-moment-product-art>i{position:absolute;right:12px;top:12px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--bg);font-style:normal;z-index:2}
+.look-moment-product-info>small{font-size:9px;letter-spacing:.17em;font-weight:800;color:var(--mu)}
+.look-moment-product-info h3{font-size:clamp(20px,2.3vw,27px);margin:5px 0 7px}
+.look-moment-product-info>div{display:flex;align-items:center;gap:10px}
+.look-moment-product-info strong{font-size:16px}
+.look-moment-product-info del{font-size:12px;color:var(--mu)}
+.look-moment-cta{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:13px 0;border:0;border-top:1px solid var(--ln);background:transparent;text-align:left;font-size:12px;font-weight:800}
+.look-moment-cta b{font-size:19px}
+.look-moment-picker{display:flex;gap:8px;margin-top:10px}
+.look-moment-picker button{position:relative;width:54px;height:48px;padding:3px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);opacity:.62;transition:opacity .2s,border-color .2s,transform .2s}
+.look-moment-picker button.active{opacity:1;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);transform:translateY(-3px)}
+.look-moment-picker img{width:100%;height:100%;object-fit:contain}
+.look-moment-picker span{position:absolute;right:4px;top:2px;font-size:8px;font-weight:800;color:var(--fg)}
+@media(max-width:760px){
+ .look-moment{margin:30px 0}
+ .look-moment-heading{align-items:flex-start;flex-direction:column;gap:10px}
+ .look-moment-heading h2{font-size:38px}
+ .look-moment-heading p{font-size:12px}
+ .look-moment-layout{grid-template-columns:1fr;gap:10px}
+ .look-moment-scene{min-height:360px;border-radius:18px}
+ .look-moment-scene-copy{left:20px;bottom:24px;gap:9px}
+ .look-moment-scene-copy strong{font-size:clamp(43px,12vw,58px)}
+ .look-moment-feature{padding:15px;border-radius:18px}
+ .look-moment-product-art{min-height:205px;margin:10px 0}
+ .look-moment-product-art img{height:190px}
+ .look-moment-picker button{width:50px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.look-moment-scene>img,.look-moment-product-art img,.look-moment-picker button{transition:none}}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -825,22 +921,26 @@ const CollectionRail=()=>{
 };
 
 const LookMoment=()=>{
-  const {go}=useContext(X);
-  const featured=best.slice(0,3),cover=VISUALS.look||featured.find(p=>p.images?.[0])?.images?.[0];
-  return html`<section class="look-moment sec">
-    <div class="look-editorial">
-      <div class="look-stage">
-        ${cover&&html`<img class="look-stage-image" src=${cover} alt="Sélection mode du moment Sweety" loading="lazy"/>`}
-        <div class="look-stage-shade"></div>
-        <div class="look-stage-copy"><small>SWEETY · INSPIRATION</small><h2>Le look du moment</h2><p>Les modèles qui donnent le ton cette semaine.</p><button class="look-open" type="button" onClick=${()=>go('catalogue')}>Explorer la sélection <b>↗</b></button></div>
+  const {go}=useContext(X),featured=(best.length?best:P).filter(p=>p&&p.images?.[0]).slice(0,4);
+  const [active,setActive]=useState(0),p=featured[active]||featured[0];
+  const cover=VISUALS.look||'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1600&q=85';
+  if(!p)return null;
+  return html`<section class="look-moment sec" aria-label="Le look du moment">
+    <div class="look-moment-heading"><div><small>SWEETY · THE EDIT</small><h2>Le look du moment<span>.</span></h2><p>Une pièce, une attitude. Votre prochaine paire coup de cœur.</p></div><button type="button" onClick=${()=>go('catalogue')}>Toute la sélection <b>↗</b></button></div>
+    <div class="look-moment-layout">
+      <div class="look-moment-scene">
+        <img src=${cover} alt="Éditorial mode Sweety" loading="lazy"/>
+        <div class="look-moment-scene-shade"></div>
+        <div class="look-moment-scene-copy"><small>À CHAQUE PAS, VOTRE STYLE</small><strong>Make it<br/>your moment.</strong><span>Découvrez les modèles qui font la différence.</span></div>
+        <span class="look-moment-scene-index">S / 01 — 2026</span>
       </div>
-      <div class="look-featured">
-        <div class="look-featured-heading"><span>À DÉCOUVRIR</span><small>LA SÉLECTION SWEETY</small></div>
-        ${featured.map((p,i)=>html`<button type="button" class="look-featured-product" key=${p.id} onClick=${()=>go('product',{id:p.id})}>
-          <span class="look-featured-image"><img src=${p.images?.[0]||''} alt=${p.n} loading="lazy"/></span>
-          <span class="look-featured-copy"><small>0${i+1} · SÉLECTION</small><b>${p.n}</b><strong>${F(deal(p)?p.s:p.p)}</strong></span><span class="look-featured-arrow">↗</span>
-        </button>`)}
-        <button type="button" class="look-featured-all" onClick=${()=>go('catalogue')}>Voir tous les modèles <b>→</b></button>
+      <div class="look-moment-feature">
+        <div class="look-moment-feature-top"><span>LE CHOIX DE LA SEMAINE</span><span>0${String(active+1).padStart(2,'0')} / 0${String(featured.length).padStart(2,'0')}</span></div>
+        <button class="look-moment-product-art" type="button" aria-label=${'Voir '+p.n} onClick=${()=>go('product',{id:p.id})}>
+          <span class="look-moment-product-orbit"></span><img src=${p.images[0]} alt=${p.n} loading="lazy"/><i>↗</i>
+        </button>
+        <div class="look-moment-product-info"><small>SELECTED BY SWEETY</small><h3>${p.n}</h3><div><strong>${F(deal(p)?p.s:p.p)}</strong>${deal(p)&&html`<del>${F(p.p)}</del>`}</div><button type="button" class="look-moment-cta" onClick=${()=>go('product',{id:p.id})}>Découvrir le modèle <b>↗</b></button></div>
+        <div class="look-moment-picker" aria-label="Choisir le modèle vedette">${featured.map((item,i)=>html`<button type="button" key=${item.id} class=${i===active?'active':''} aria-label=${'Afficher '+item.n} aria-pressed=${i===active} onClick=${()=>setActive(i)}><img src=${item.images[0]} alt="" loading="lazy"/><span>0${i+1}</span></button>`)}</div>
       </div>
     </div>
   </section>`;
