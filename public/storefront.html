@@ -957,18 +957,18 @@ header>.w{max-width:1320px}
  .hero-carousel .hero-slide.hero-image-portrait .tx{right:10px;bottom:10px}
 }
 
-/* Bannière événement : visuel prioritaire, CTA séparé sous l'image */
-.hero-carousel:has(.hero-slide .bt){height:auto!important;min-height:0!important;aspect-ratio:16/7;display:block;background:#f4f1ed;border-radius:22px;overflow:hidden;box-shadow:none!important}
-.hero-carousel:has(.hero-slide .bt) .hero-slide{display:block!important;inset:0}
-.hero-carousel:has(.hero-slide .bt) .hero-slide .im{position:absolute;inset:0 0 58px!important;width:100%;height:auto!important;display:flex;align-items:center;justify-content:center;background:#f4f1ed}
+/* Bannière événement : image entière, bouton dans une vraie zone sous l'image */
+.hero-carousel:has(.hero-slide .bt){height:auto!important;min-height:0!important;aspect-ratio:auto!important;display:block!important;background:#f4f1ed;border-radius:22px;overflow:hidden;box-shadow:none!important}
+.hero-carousel:has(.hero-slide .bt) .hero-slide{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;width:100%;height:auto!important;min-height:0!important}
+.hero-carousel:has(.hero-slide .bt) .hero-slide .im{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:16/7;display:flex;align-items:center;justify-content:center;background:#f4f1ed}
 .hero-carousel:has(.hero-slide .bt) .hero-slide .im img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center;background:#f4f1ed}
 .hero-carousel:has(.hero-slide .bt) .hero-slide:before{display:none!important}
-.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{position:absolute!important;z-index:3;left:0;right:0;bottom:0;width:100%;max-width:none!important;height:58px;padding:8px 16px!important;display:flex;align-items:center;justify-content:flex-end;background:#fff}
+.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:3;width:100%;max-width:none!important;height:60px;min-height:60px;padding:8px 18px!important;margin:0!important;display:flex!important;align-items:center;justify-content:flex-start;background:#fff;box-shadow:none!important}
 .hero-carousel:has(.hero-slide .bt) .hero-slide .hero-kicker,.hero-carousel:has(.hero-slide .bt) .hero-slide h1,.hero-carousel:has(.hero-slide .bt) .hero-slide p{display:none!important}
-.hero-carousel:has(.hero-slide .bt) .hero-slide .hero-actions{margin:0!important}
-.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{min-height:40px;padding:10px 22px;border-radius:999px;background:#24211f!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;font-size:13px;font-weight:750;transform:none!important}
-.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:70px;right:14px;left:auto;transform:none}
-@media(max-width:700px){.hero-carousel:has(.hero-slide .bt){aspect-ratio:4/3;border-radius:16px;margin:12px 0 18px}.hero-carousel:has(.hero-slide .bt) .hero-slide .im{inset:0 0 54px!important}.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{height:54px;padding:6px 12px!important}.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{min-height:38px;padding:9px 18px;font-size:12px}.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:64px;right:10px}}
+.hero-carousel:has(.hero-slide .bt) .hero-slide .hero-actions{margin:0!important;padding:0!important;display:flex!important;align-items:center}
+.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{position:static!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;padding:10px 22px;border-radius:999px;background:#24211f!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;font-size:13px;font-weight:750;transform:none!important}
+.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:72px;right:14px;left:auto;transform:none}
+@media(max-width:700px){.hero-carousel:has(.hero-slide .bt){border-radius:16px;margin:12px 0 18px}.hero-carousel:has(.hero-slide .bt) .hero-slide .im{aspect-ratio:4/3}.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{height:56px;min-height:56px;padding:7px 12px!important}.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{min-height:40px;padding:9px 18px;font-size:12px}.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:68px;right:10px}}
 
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
