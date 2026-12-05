@@ -618,6 +618,18 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 .builder-gallery img{max-height:560px}
 .builder-faq{max-width:760px;margin:0 auto}
 @media(max-width:720px){.builder-hero,.builder-image-text{grid-template-columns:1fr}.builder-home-block{padding:16px;border-radius:16px}.builder-hero>img,.builder-image-text>img{max-height:360px}.builder-hero-copy h2,.builder-image-text h2,.builder-rich h2{font-size:30px}}
+
+/* Éditeur de pages : rendu commun pour chaque modèle */
+.builder-page-block{padding:clamp(18px,4vw,42px);border-radius:22px;overflow:hidden;margin:22px auto;max-width:1240px}
+.builder-hero,.builder-image-text{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.builder-hero>img,.builder-image-text>img,.builder-gallery img{width:100%;max-height:460px;object-fit:cover;border-radius:18px}
+.builder-hero-copy h2,.builder-image-text h2,.builder-rich h2,.builder-products h2,.builder-video h2,.builder-gallery h2{font-size:clamp(26px,4vw,42px);margin:0 0 12px}
+.builder-hero-copy p,.builder-image-text p,.builder-rich p,.builder-video p{color:var(--mu);max-width:620px}
+.builder-rich{max-width:760px;margin:auto;padding:18px 0}
+.builder-video video{width:100%;max-height:560px;object-fit:cover;border-radius:18px;background:var(--tile)}
+.builder-gallery img{max-height:560px}.builder-faq{max-width:760px;margin:0 auto}
+.builder-announcement{font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+@media(max-width:720px){.builder-hero,.builder-image-text{grid-template-columns:1fr}.builder-page-block{padding:16px;border-radius:16px}.builder-hero>img,.builder-image-text>img{max-height:360px}.builder-hero-copy h2,.builder-image-text h2,.builder-rich h2{font-size:30px}}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -716,25 +728,31 @@ mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button
 cols:()=>html`<${Sec} t="Collections"><div class="cl">${CATS.map((c,i)=>html`<button class="clt" key=${c} onClick=${()=>go('catalogue',{cat:c})}><span class="m"><${Shoe} c=${T(P.find(p=>p.cat==c))} v=${i%3} src=${VISUALS['category_'+vslug(c)]}/></span><b>${c}</b><small>${P.filter(p=>p.cat==c).length} modèle${P.filter(p=>p.cat==c).length>1?'s':''}</small></button>`)}</div><//>`,
 promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
-return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}<${PartnerAds} placement="accueil"/><${HomeProductDrawers}/><${HomeExtraSections}/><${BuilderHomeSections}/></div>`};
+return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}<${PartnerAds} placement="accueil"/><${HomeProductDrawers}/><${HomeExtraSections}/><${BuilderPageSections} pageKey="home"/></div>`};
 
-const BuilderHomeSections=()=>{
-  const blocks=(VISUALS.builder_pages?.home?.blocks||[]).filter(block=>block&&block.active!==false);
-  const {go}=useContext(X);
-  if(!blocks.length)return null;
-  return html`<div class="builder-home-sections">${blocks.map(block=>html`<section class="builder-home-block sec" key=${block.id} style=${{background:block.background||'transparent',textAlign:block.align||'left'}}>
-    ${block.type==='announcement'?html`<div class="builder-announcement">${block.text||block.title}</div>`:null}
-    ${block.type==='hero'?html`<div class="builder-hero">${block.image&&html`<img src=${block.image} alt="" loading="lazy"/>`}<div class="builder-hero-copy"><span class="hero-kicker">SWEETY · SÉLECTION</span><h2>${block.title||''}</h2>${block.text&&html`<p>${block.text}</p>`}${block.buttonLabel&&html`<button class="bt" onClick=${()=>go('catalogue')}>${block.buttonLabel}</button>`}</div></div>`:null}
-    ${['image','image_text'].includes(block.type)?html`<div class="builder-image-text">${block.image&&html`<img src=${block.image} alt="" loading="lazy"/>`}<div><h2>${block.title||''}</h2>${block.text&&html`<p>${block.text}</p>`}${block.buttonLabel&&html`<button class="bt g" onClick=${()=>go('catalogue')}>${block.buttonLabel}</button>`}</div></div>`:null}
-    ${block.type==='rich_text'?html`<div class="builder-rich"><h2>${block.title||''}</h2><p>${block.text||''}</p></div>`:null}
-    ${['collection','product_grid'].includes(block.type)?html`<div class="builder-products"><div class="sh"><h2>${block.title||'Notre sélection'}</h2><button onClick=${()=>go('catalogue')}>Tout voir ↗</button></div><${Grid} l=${P.slice(0,4)}/></div>`:null}
-    ${block.type==='video'?html`<div class="builder-video"><h2>${block.title||''}</h2>${block.text&&html`<p>${block.text}</p>`}${block.image&&html`<video src=${block.image} controls muted loop playsInline preload="metadata"></video>`}</div>`:null}
-    ${block.type==='gallery'?html`<div class="builder-gallery"><h2>${block.title||''}</h2>${block.image&&html`<img src=${block.image} alt="" loading="lazy"/>`}</div>`:null}
-    ${block.type==='testimonials'?html`<div class="builder-rich"><span>★★★★★</span><h2>${block.title||'Vos avis'}</h2><p>“${block.text||'Une belle expérience Sweety.'}”</p></div>`:null}
-    ${block.type==='faq'?html`<details class="builder-faq"><summary>${block.title||'Une question ?'}</summary><p>${block.text||''}</p></details>`:null}
-    ${block.type==='newsletter'?html`<div class="builder-rich"><h2>${block.title||'Restez informé'}</h2><p>${block.text||'Découvrez nos nouveautés.'}</p><button class="bt" onClick=${()=>go('acct')}>${block.buttonLabel||'Créer mon compte'}</button></div>`:null}
-    ${block.type==='custom_links'?html`<div class="builder-rich"><h2>${block.title||'Explorer'}</h2><button class="bt g" onClick=${()=>go('catalogue')}>${block.buttonLabel||'Découvrir'}</button></div>`:null}
-  </section>`)}</div>`;
+const BUILDER_PAGE_KEYS={home:'home',catalogue:'catalog',new:'catalog',deals:'catalog',product:'product',cart:'cart',checkout:'checkout',confirm:'checkout',acct:'account',orders:'account',login:'account',register:'account',about:'about',contact:'contact',faq:'faq',shipping:'shipping',legal:'legal'};
+const builderPageKey=name=>BUILDER_PAGE_KEYS[name]||null;
+const BuilderPageSections=({pageKey})=>{
+ const page=VISUALS.builder_pages?.[pageKey],blocks=(Array.isArray(page?.blocks)?page.blocks:[]).filter(b=>b&&b.active!==false),{go}=useContext(X);
+ if(!page||!blocks.length)return null;
+ const target=b=>['home','catalogue','new','deals','gal','finder','favs','cart','acct','orders','about','contact','faq','shipping','legal'].includes(b.buttonUrl)?b.buttonUrl:'catalogue';
+ return html\`<div class="builder-page-sections">\${blocks.map(block=>{
+  const products=P.filter(p=>!block.category||p.cat===block.category).slice(0,Number(block.limit)||4);
+  return html\`<section class="builder-page-block sec" key=\${block.id} style=\${{background:block.background||'transparent',textAlign:block.align||'left'}}>
+   \${block.type==='announcement'?html\`<div class="builder-announcement">\${block.text||block.title}</div>\`:null}
+   \${block.type==='hero'?html\`<div class="builder-hero">\${block.image&&html\`<img src=\${block.image} alt="" loading="lazy"/>\`}<div class="builder-hero-copy"><span class="hero-kicker">SWEETY · SÉLECTION</span><h2>\${block.title||''}</h2>\${block.text&&html\`<p>\${block.text}</p>\`}\${block.buttonLabel&&html\`<button class="bt" onClick=\${()=>go(target(block))}>\${block.buttonLabel}</button>\`}</div></div>\`:null}
+   \${['image','image_text'].includes(block.type)?html\`<div class="builder-image-text">\${block.image&&html\`<img src=\${block.image} alt="" loading="lazy"/>\`}<div><h2>\${block.title||''}</h2>\${block.text&&html\`<p>\${block.text}</p>\`}\${block.buttonLabel&&html\`<button class="bt g" onClick=\${()=>go(target(block))}>\${block.buttonLabel}</button>\`}</div></div>\`:null}
+   \${block.type==='rich_text'?html\`<div class="builder-rich"><h2>\${block.title||''}</h2><p>\${block.text||''}</p></div>\`:null}
+   \${['collection','product_grid'].includes(block.type)?html\`<div class="builder-products"><div class="sh"><h2>\${block.title||'Notre sélection'}</h2><button onClick=\${()=>go('catalogue',block.category?{cat:block.category}:{})}>Tout voir ↗</button></div><\${Grid} l=\${products}/></div>\`:null}
+   \${block.type==='video'?html\`<div class="builder-video"><h2>\${block.title||''}</h2>\${block.text&&html\`<p>\${block.text}</p>\`}\${block.image&&html\`<video src=\${block.image} controls muted loop playsInline preload="metadata"></video>\`}</div>\`:null}
+   \${block.type==='gallery'?html\`<div class="builder-gallery"><h2>\${block.title||''}</h2>\${block.image&&html\`<img src=\${block.image} alt="" loading="lazy"/>\`}</div>\`:null}
+   \${block.type==='testimonials'?html\`<div class="builder-rich"><span>★★★★★</span><h2>\${block.title||'Vos avis'}</h2><p>“\${block.text||'Une belle expérience Sweety.'}”</p></div>\`:null}
+   \${block.type==='faq'?html\`<details class="builder-faq"><summary>\${block.title||'Une question ?'}</summary><p>\${block.text||''}</p></details>\`:null}
+   \${block.type==='newsletter'?html\`<div class="builder-rich"><h2>\${block.title||'Restez informé'}</h2><p>\${block.text||'Découvrez nos nouveautés.'}</p><button class="bt" onClick=\${()=>go('acct')}>\${block.buttonLabel||'Créer mon compte'}</button></div>\`:null}
+   \${block.type==='custom_links'?html\`<div class="builder-rich"><h2>\${block.title||'Explorer'}</h2><button class="bt g" onClick=\${()=>go(target(block))}>\${block.buttonLabel||'Découvrir'}</button></div>\`:null}
+   \${block.type==='spacer'?html\`<div style=\${{height:Math.max(12,Math.min(180,Number(block.limit)||48))}}></div>\`:null}
+  </section>\`;
+ })}</div>\`;
 };
 const HomeProductDrawers=()=>{
   const {go}=useContext(X);
@@ -935,13 +953,13 @@ const go=(n,x)=>{if(n=='cart'&&window.innerWidth>=900){setPanel(true);setMn(fals
 add=l=>{setCart(c=>c.find(x=>x.k==l.k)?c.map(x=>x.k==l.k?{...x,q:Math.min(5,x.q+l.q)}:x):[...c,l]);setModal({k:'add',item:l})},buyNow=l=>{setCart([l]);setPanel(false);user?go('checkout'):setModal({k:'login'})},cnt=cart.reduce((a,l)=>a+l.q,0),addH=t=>setHist(h=>[t,...h.filter(x=>x!=t)].slice(0,6)),clrH=()=>setHist([]),togC=id=>setCmp(c=>c.includes(id)?c.filter(i=>i!=id):c.length>=3?c:[...c,id]),addAl=a=>setAlerts(l=>l.some(x=>x.id==a.id&&x.c==a.c&&x.s==a.s&&x.t==a.t)?l:[...l,a]),delAl=i=>setAlerts(l=>l.filter((_,j)=>j!=i));
 const V={home:Home,catalogue:()=>html`<${Catalogue} key=${(r.cat||'')+(r.st||'')} c0=${r.cat} s0=${r.st}/>`,finder:Finder,compare:Compare,admin:Admin,favs:Favs,cart:CartView,login:Login,register:Reg,checkout:()=>html`<${Checkout}/>`,confirm:Confirm,acct:()=>html`<${Acct}/>`,orders:()=>html`<${Acct} orders=${1}/>`,
 new:()=>html`<${Page} t="Nouveautés" note="Les derniers modèles ajoutés." l=${byNew}/>`,deals:()=>html`<${Page} t="Bons plans" note="Promotions en cours." l=${P.filter(deal)}/>`,
-gal:()=>html`<div class="w sec"><h2 style=${{marginBottom:16}}>Galerie</h2><${Gal}/></div>`,visualPage:()=>html`<${VisualLanding} id=${r.id} go=${go}/>`,product:()=>html`<${Prod} id=${r.id}/>`}[r.n];
+gal:()=>html`<div class="w sec"><h2 style=${{marginBottom:16}}>Galerie</h2><${Gal}/></div>`,about:()=>html`<div class="w sec"><h1>À propos</h1></div>`,contact:()=>html`<div class="w sec"><h1>Contact</h1></div>`,faq:()=>html`<div class="w sec"><h1>Questions fréquentes</h1></div>`,shipping:()=>html`<div class="w sec"><h1>Livraison & retours</h1></div>`,legal:()=>html`<div class="w sec"><h1>Informations légales</h1></div>`,visualPage:()=>html`<${VisualLanding} id=${r.id} go=${go}/>`,product:()=>html`<${Prod} id=${r.id}/>`}[r.n];
 return html`<${X.Provider} value=${{go,add,buyNow,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg}}><header><div class="w"><div class="hd"><button class="ic mb" aria-label="Menu" onClick=${()=>setMn(true)}>${I.menu}</button><button class="logo" aria-label="Sweety Store, accueil" onClick=${()=>go('home')}>SWEETY</button>
 <${Search}/>
 <button class="ic" aria-label="Favoris" onClick=${()=>go('favs')}>${I.heart}${favs.length>0&&html`<i>${favs.length}</i>`}</button><button class="ic" aria-label="Mon compte" onClick=${()=>go('acct')}>${I.user}</button><button class="ic" aria-label="Panier" onClick=${()=>go('cart')}>${I.bag}${cnt>0&&html`<i>${cnt}</i>`}</button></div>
 <nav class="nav" aria-label="Navigation principale">${NAV.map(([k,t])=>html`<button key=${k} class=${r.n==k?'on':''} onClick=${()=>go(k)}>${t}</button>`)}</nav></div></header>
 ${mn&&html`<div class="dr" onClick=${()=>setMn(false)}><div onClick=${e=>e.stopPropagation()}><b style=${{fontSize:22}}>SWEETY</b>${NAV.map(([k,t])=>html`<button class="l" key=${k} onClick=${()=>go(k)}>${t}</button>`)}</div></div>`}
-<main><${V}/></main>${cmp.length>0&&r.n!='compare'&&html`<div class="cb"><span>${cmp.length} à comparer</span><button class="bt" onClick=${()=>go('compare')}>Comparer</button><button class="cx" aria-label="Vider la comparaison" onClick=${()=>setCmp([])}>✕</button></div>`}
+<main><${V}/><${BuilderPageSections} pageKey=${builderPageKey(r.n)}/></main>${cmp.length>0&&r.n!='compare'&&html`<div class="cb"><span>${cmp.length} à comparer</span><button class="bt" onClick=${()=>go('compare')}>Comparer</button><button class="cx" aria-label="Vider la comparaison" onClick=${()=>setCmp([])}>✕</button></div>`}
 <${Modal}/>${panel&&html`<div class="dr cvo" onClick=${()=>setPanel(false)}><aside class="cvs" onClick=${e=>e.stopPropagation()} style=${{position:'relative'}}><button class="dx" aria-label="Fermer le panier" onClick=${()=>setPanel(false)}>${I.x}</button><${CartView} panel=${true}/></aside></div>`}${toast&&html`<div class="ts" role="status"><span>${toast.t}</span>${toast.a&&html`<button onClick=${()=>{go('favs');setToast(null)}}>${toast.a}</button>`}</div>`}<footer class="fo"><div class="w c"><div><h4 style=${{fontSize:22}}>SWEETY</h4><p>Chaussures, baskets et accessoires de mode.</p></div>
 <div><h4>Navigation</h4>${NAV.slice(0,6).map(([k,t])=>html`<button key=${k} onClick=${()=>go(k)}>${t}</button>`)}</div>
 <div><h4>Informations</h4><p>Livraison · Retours · Conditions générales</p><p>Contact : à renseigner</p></div><div><h4>Réseaux</h4><p>Liens à renseigner</p><button onClick=${()=>{window.top.location.hash='/admin'}}>Administration</button></div></div><div class="w" style=${{marginTop:20}}>© 2026 Sweety Store</div></footer><//>`};
