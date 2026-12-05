@@ -987,7 +987,7 @@ const HeroCarousel=({go})=>{
     </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(i===active?'active':'')} aria-hidden=${i!==active}>
       <div class="im"><img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'}/></div>
       <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}
-      ${slide.buttonLabel&&html`<div class="hero-actions"><button class="bt" onClick=${()=>goTo(slide)}>${slide.buttonLabel}</button></div>`}</div>
+      ${slide.buttonLabel&&html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`}</div>
     </div>`)}
     ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente" onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i} aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>setActive(i)}></button>`)}</div><button type="button" aria-label="Bannière suivante" onClick=${()=>step(1)}>›</button></div>`}
   </section>`;
