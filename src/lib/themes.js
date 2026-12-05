@@ -9,7 +9,7 @@ const ALLOWED_MIME = new Set(['image/jpeg','image/png','image/webp','image/gif',
 
 function assert(condition, message) { if (!condition) throw new Error(message); }
 function safeAssetPath(path) {
-  const value = String(path || '').replace(/\\\\/g, '/');
+  const value = String(path || '').replace(/\\/g, '/');
   assert(value.startsWith('assets/'), 'Les fichiers du thème doivent être dans assets/.');
   assert(!value.split('/').some(part => !part || part === '.' || part === '..'), 'Chemin de fichier invalide.');
   assert(/^[a-zA-Z0-9._/-]+$/.test(value), 'Nom de fichier non autorisé.');
@@ -21,7 +21,7 @@ export function validateThemeManifest(manifest) {
   assert(new Blob([JSON.stringify(manifest)]).size <= MAX_MANIFEST_BYTES, 'Manifest supérieur à 256 Ko.');
   assert(manifest.schemaVersion === 1, 'Version de manifest non prise en charge.');
   assert(typeof manifest.name === 'string' && manifest.name.trim().length > 0 && manifest.name.length <= 80, 'Nom de thème invalide.');
-  assert(typeof manifest.version === 'string' && /^\\d+\\.\\d+\\.\\d+([+-][a-zA-Z0-9.-]+)?$/.test(manifest.version), 'Version attendue au format x.y.z.');
+  assert(typeof manifest.version === 'string' && /^\d+\.\d+\.\d+([+-][a-zA-Z0-9.-]+)?$/.test(manifest.version), 'Version attendue au format x.y.z.');
   assert(Array.isArray(manifest.sections) && manifest.sections.length <= 80, '80 sections maximum.');
   assert(!('scripts' in manifest) && !('javascript' in manifest) && !('html' in manifest), 'Code exécutable interdit.');
   const ids = new Set();
@@ -30,7 +30,7 @@ export function validateThemeManifest(manifest) {
     assert(typeof section.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(section.id), 'ID de section invalide.');
     assert(!ids.has(section.id), 'ID de section dupliqué.');
     ids.add(section.id);
-    assert(ALLOWED_TYPES.has(section.type), `Type de section non pris en charge : ${section.type || 'inconnu'}.`);
+    assert(ALLOWED_TYPES.has(section.type), \`Type de section non pris en charge : \${section.type || 'inconnu'}.\`);
     assert(!('script' in section) && !('html' in section) && !('javascript' in section), 'Code exécutable interdit dans une section.');
   }
   if (manifest.assets !== undefined) {
@@ -51,7 +51,7 @@ export async function getActiveStoreTheme() {
   return data;
 }
 
-/** files: [{ path: 'assets/file.webp', file: File }]. Themes are declarative JSON, never executable code. */
+/** files: [{ path: 'assets/file.webp', file: File }]. Packages are declarative, never executable code. */
 export async function installStoreTheme({ manifest, files = [], activate = false }) {
   validateThemeManifest(manifest);
   assert(Array.isArray(files) && files.length <= MAX_FILES, '80 fichiers maximum.');
@@ -61,43 +61,42 @@ export async function installStoreTheme({ manifest, files = [], activate = false
     const path = safeAssetPath(item?.path);
     const file = item?.file;
     assert(typeof File !== 'undefined' && file instanceof File, 'Fichier de thème manquant.');
-    assert(ALLOWED_MIME.has(file.type), `Format non autorisé : ${file.type || file.name}.`);
+    assert(ALLOWED_MIME.has(file.type), \`Format non autorisé : \${file.type || file.name}.\`);
     assert(file.size > 0 && file.size <= MAX_PACKAGE_BYTES, 'Fichier vide ou trop volumineux.');
-    if (expected.size) assert(expected.has(path), `Fichier non déclaré : ${path}.`);
+    if (expected.size) assert(expected.has(path), \`Fichier non déclaré : \${path}.\`);
     return { path, file };
   });
   if (expected.size) {
     const uploaded = new Set(prepared.map(item => item.path));
-    for (const path of expected) assert(uploaded.has(path), `Fichier déclaré manquant : ${path}.`);
+    for (const path of expected) assert(uploaded.has(path), \`Fichier déclaré manquant : \${path}.\`);
   }
   const { data: authData, error: authError } = await sb.auth.getUser();
   if (authError) throw authError;
   assert(authData?.user, 'Connexion administrateur requise.');
-  const slug = String(manifest.slug || manifest.name).normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const slug = String(manifest.slug || manifest.name).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   assert(slug.length > 0 && slug.length <= 80, 'Slug invalide.');
 
-  const { data: theme, error: insertError } = await sb.from('store_themes').insert({
-    slug, name: manifest.name.trim(), version: manifest.version, schema_version: 1,
-    manifest, assets_prefix: 'pending', status: 'installed', installed_by: authData.user.id,
-  }).select('id').single();
+  const themeId = crypto.randomUUID();
+  const { error: insertError } = await sb.from('store_themes').insert({
+    id: themeId, slug, name: manifest.name.trim(), version: manifest.version,
+    schema_version: 1, manifest, assets_prefix: themeId, status: 'installed',
+    installed_by: authData.user.id,
+  });
   if (insertError) throw insertError;
-  const prefix = theme.id;
-  const { error: prefixError } = await sb.from('store_themes').update({ assets_prefix: prefix }).eq('id', theme.id);
-  if (prefixError) { await sb.from('store_themes').delete().eq('id',theme.id); throw prefixError; }
 
   const uploadedPaths = [];
   try {
     for (const item of prepared) {
-      const storagePath = `${prefix}/${item.path}`;
+      const storagePath = \`\${themeId}/\${item.path}\`;
       const { error } = await sb.storage.from(THEME_BUCKET).upload(storagePath,item.file,{contentType:item.file.type,cacheControl:'31536000',upsert:false});
       if (error) throw error;
       uploadedPaths.push(storagePath);
     }
-    if (activate) await activateStoreTheme(theme.id);
-    return { id: theme.id, slug, status: activate ? 'active' : 'installed' };
+    if (activate) await activateStoreTheme(themeId);
+    return { id: themeId, slug, status: activate ? 'active' : 'installed' };
   } catch (error) {
     if (uploadedPaths.length) await sb.storage.from(THEME_BUCKET).remove(uploadedPaths);
-    await sb.from('store_themes').delete().eq('id',theme.id);
+    await sb.from('store_themes').delete().eq('id',themeId);
     throw error;
   }
 }
