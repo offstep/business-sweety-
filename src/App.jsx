@@ -12,6 +12,7 @@ import Analytics from './pages/admin/Analytics.jsx';
 import MediaLibrary from './pages/admin/MediaLibrary.jsx';
 import StorefrontVisuals from './pages/admin/StorefrontVisuals.jsx';
 import StoreBuilder from './pages/admin/StoreBuilder.jsx';
+import ThemeManager from './pages/admin/ThemeManager.jsx';
 import { Ads } from './pages/admin/Content.jsx';
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="medias" element={<MediaLibrary />} />
           <Route path="visuels" element={<StorefrontVisuals />} />
           <Route path="editeur" element={<StoreBuilder />} />
+          <Route path="themes" element={<ThemeManager />} />
           <Route path="publicites" element={<Ads />} />
           <Route path="categories" element={<Categories />} />
           <Route path="reglages" element={<Settings />} />
