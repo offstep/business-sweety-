@@ -1356,9 +1356,12 @@ async function loadSweetyData(){
     sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true),
     sb.from('ads').select('*').eq('is_active',true),
     sb.from('popups').select('*').eq('is_active',true).order('created_at',{ascending:false}),
-    sb.from('notifications').select('*').eq('is_active',true).order('created_at',{ascending:false})
+    sb.from('notifications').select('*').eq('is_active',true).order('created_at',{ascending:false}),
+    sb.from('promotions').select('type,threshold_kind,threshold,discount_percent,applies_to_all,starts_at,ends_at,is_active').eq('is_active',true)
   ]);
-  const [productsResult,categoriesResult,imagesResult,typesResult,valuesResult,availabilityResult,zonesResult,adsResult,popupsResult,notificationsResult]=requests;
+  const [productsResult,categoriesResult,imagesResult,typesResult,valuesResult,availabilityResult,zonesResult,adsResult,popupsResult,notificationsResult,promotionsResult]=requests;
+  const nowForPromotions=new Date();
+  const globalDiscount=(promotionsResult?.error?[]:(promotionsResult?.data||[])).filter(p=>p.applies_to_all&&['quantity_discount','amount_discount'].includes(p.type)&&p.discount_percent>=1&&(!p.starts_at||new Date(p.starts_at)<=nowForPromotions)&&(!p.ends_at||new Date(p.ends_at)>=nowForPromotions)&&(p.type!=='quantity_discount'||(p.threshold_kind==='quantity'&&Number(p.threshold)<=1))).reduce((best,p)=>Math.max(best,Number(p.discount_percent)||0),0);
   ADS=adsResult?.error?[]:(adsResult?.data||[]).filter(ad=>(!ad.starts_at||new Date(ad.starts_at)<=new Date())&&(!ad.ends_at||new Date(ad.ends_at)>=new Date()));
   if(adsResult?.error)console.warn('Publicités partenaires indisponibles :',adsResult.error);
   POPUPS=popupsResult?.error?[]:(popupsResult?.data||[]);
@@ -1402,7 +1405,7 @@ async function loadSweetyData(){
     const colorImageLists=Object.fromEntries(colors.map(x=>[x.label,(x.image_ids?.length?x.image_ids:(x.image_id?[x.image_id]:[])).map(id=>imageById.get(id)?.url).filter(Boolean)]).filter(x=>x[1].length));
     const colorImages=Object.fromEntries(Object.entries(colorImageLists).map(([label,urls])=>[label,urls[0]]));
     return {id:raw.id,n:raw.name,cat:categoryById.get(raw.category_id)||'Chaussures',st:categoryById.get(raw.category_id)||'Chaussures',
-      p:Number(raw.price)||0,d:raw.created_at,pop:raw.is_popular?100:0,av,images:productImages,coverImage:raw.cover_image_url||null,colorMeta,colorImages,colorImageLists,
+      p:Number(raw.price)||0,s:globalDiscount?Math.round((Number(raw.price)||0)*(1-globalDiscount/100)):null,d:raw.created_at,pop:raw.is_popular?100:0,av,images:productImages,coverImage:raw.cover_image_url||null,colorMeta,colorImages,colorImageLists,
       sizeOptionName:sizeOpt?.name||'Pointure',colorOptionName:colorOpt?.name||null,extraOptions,description:raw.description||''};
   }).filter(p=>p.p>0);
   A=[];
