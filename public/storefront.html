@@ -935,6 +935,27 @@ header>.w{max-width:1320px}
 .deals-page>.partner-ad-zone{padding-top:8px}
 @media(max-width:560px){.deals-home-banner{min-height:250px;padding:20px;border-radius:18px}.deals-home-copy{max-width:100%}.deals-home-copy strong{font-size:clamp(29px,9vw,40px)}.deals-home-heading{margin-top:22px}}
 
+
+/* RÈGLE GLOBALE DES VISUELS : mesurer les dimensions natives de chaque image au chargement,
+   calculer son ratio largeur/hauteur, puis adapter la hauteur de la section à ce ratio
+   dans des limites lisibles. Ne jamais imposer une hauteur fixe ni déformer l'image.
+   Les affiches portrait sont affichées intégralement, sans texte éditorial superposé. */
+.hero-carousel{min-height:0!important;height:clamp(300px,min(68vw,calc(100vw / var(--hero-image-ratio,1.6))),560px)!important}
+.hero-carousel .hero-slide .im img{object-fit:cover}
+.hero-carousel .hero-slide.hero-image-portrait .im{background:#171412}
+.hero-carousel .hero-slide.hero-image-portrait .im img{object-fit:contain}
+.hero-carousel .hero-slide.hero-image-portrait .tx{position:absolute;left:auto;right:14px;bottom:14px;padding:0;max-width:none}
+.hero-carousel .hero-slide.hero-image-portrait .hero-kicker,
+.hero-carousel .hero-slide.hero-image-portrait h1,
+.hero-carousel .hero-slide.hero-image-portrait p{display:none}
+.hero-carousel .hero-slide.hero-image-portrait .bt{padding:10px 18px;font-size:13px}
+@media(max-width:700px){
+ .hero-carousel{height:clamp(280px,min(78vw,calc(100vw / var(--hero-image-ratio,1.6))),460px)!important;margin:10px 0;border-radius:18px}
+ .hero-carousel .hero-slide:not(.hero-image-portrait) .tx{padding:18px;max-width:88%}
+ .hero-carousel .hero-slide:not(.hero-image-portrait) h1{font-size:clamp(25px,7vw,36px);line-height:1.04}
+ .hero-carousel .hero-slide:not(.hero-image-portrait) p{font-size:13px;line-height:1.4;margin:8px 0 12px}
+ .hero-carousel .hero-slide.hero-image-portrait .tx{right:10px;bottom:10px}
+}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1001,7 +1022,7 @@ const HeroCarousel=({go})=>{
       <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
       ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} ↗</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
     </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(i===active?'active':'')} aria-hidden=${i!==active}>
-      <div class="im"><img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'}/></div>
+      <div class="im"><img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/></div>
       <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}
       ${slide.buttonLabel&&html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`}</div>
     </div>`)}
