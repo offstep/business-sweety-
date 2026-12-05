@@ -9,6 +9,7 @@ export default function ProductForm({ product, categories, images = [], onSaved,
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState(p.name ?? '');
+  const [coverBusy, setCoverBusy] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
@@ -58,6 +59,25 @@ export default function ProductForm({ product, categories, images = [], onSaved,
     } finally { setBusy(false); }
   }
 
+  async function setCover(id) {
+    if (!product?.id || coverBusy) return;
+    setErr(''); setCoverBusy(true);
+    try {
+      // Réordonne les photos existantes : la couverture reçoit une position prioritaire.
+      const ordered = [...images].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+      const rest = ordered.filter((im) => im.id !== id);
+      for (let i = 0; i < rest.length; i++) {
+        const { error } = await sb.from('product_images').update({ position: i + 1 }).eq('id', rest[i].id);
+        if (error) throw error;
+      }
+      const { error } = await sb.from('product_images').update({ position: 0 }).eq('id', id);
+      if (error) throw error;
+      onChanged();
+    } catch (x) {
+      setErr(x.message || String(x));
+    } finally { setCoverBusy(false); }
+  }
+
   async function removeImage(id) {
     const { error } = await sb.from('product_images').delete().eq('id', id);
     if (error) setErr(error.message); else onChanged();
@@ -92,7 +112,7 @@ export default function ProductForm({ product, categories, images = [], onSaved,
       {product && <>
         <h2>Galerie</h2>
         <div className="grid grid--thumbs">
-          {images.map((im) => <div key={im.id} className="float-card thumb"><Img src={im.url} ratio="img-frame--square" alt={im.alt ?? ''} /><div style={{ padding: 8, textAlign: 'center' }}><button className="link-danger" onClick={() => removeImage(im.id)}>Retirer</button></div></div>)}
+          {images.map((im, index) => <div key={im.id} className="float-card thumb"><Img src={im.url} ratio="img-frame--square" alt={im.alt ?? ''} /><div style={{ padding: 8, display: 'grid', gap: 7, textAlign: 'center' }}>{index === 0 ? <strong className="msg msg--ok" style={{ margin: 0 }}>★ Couverture actuelle</strong> : <button type="button" className="btn btn--ghost" disabled={coverBusy} onClick={() => setCover(im.id)}>{coverBusy ? 'Mise à jour…' : 'Définir comme couverture'}</button>}<button type="button" className="link-danger" onClick={() => removeImage(im.id)}>Retirer</button></div></div>)}
           {!images.length && <p className="muted">Aucune photo pour le moment.</p>}
         </div>
         <button className="link-danger" onClick={removeProduct}>Supprimer ce produit</button>
