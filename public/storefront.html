@@ -539,7 +539,7 @@ const shareProduct=async(p,price)=>{const url=location.href,title=p.n+' – '+F(
 const Prod=({id})=>{const {add,buyNow,go,cmp,togC,addAl,favs,tog,setModal}=useContext(X),[ct,setCt]=useState(''),[am,setAm]=useState(''),p=P.find(x=>x.id==id),cols=Object.keys(p.av),[c,setC]=useState(cols[0]),[s,setS]=useState(null),[q,setQ]=useState(1),[i,setI]=useState(0),[fs,setFs]=useState(false),tr=React.useRef(),N=Math.max(1,p.images?.length||1);
 useEffect(()=>{setC(Object.keys(p.av)[0]);setS(null);setQ(1);setAm('')},[id]);
 useEffect(()=>{setI(0);if(tr.current)tr.current.scrollTo({left:0})},[c,id]);
-const activeImages=p.colorImages?.[c]?[p.colorImages[c],...(p.images||[]).filter(url=>url!==p.colorImages[c])]:p.images,ok=s&&p.av[c].includes(s),alts=s&&!ok?cols.filter(x=>p.av[x].includes(s)):[],sim=P.filter(x=>x.id!=p.id&&(x.cat==p.cat||x.st==p.st)).slice(0,4),pr=deal(p)?p.s:p.p,
+const chosenColorImages=p.colorImageLists?.[c]||(p.colorImages?.[c]?[p.colorImages[c]]:[]),activeImages=[...chosenColorImages,...(p.images||[]).filter(url=>!chosenColorImages.includes(url))],ok=s&&p.av[c].includes(s),alts=s&&!ok?cols.filter(x=>p.av[x].includes(s)):[],sim=P.filter(x=>x.id!=p.id&&(x.cat==p.cat||x.st==p.st)).slice(0,4),pr=deal(p)?p.s:p.p,
 nav=k=>{const n=(k+N)%N;setI(n);if(tr.current)tr.current.scrollTo({left:n*tr.current.clientWidth,behavior:'smooth'})},
 pickC=x=>{if(!p.av[x].length){setModal({k:'unavail',c:x});return}setC(x);setAm('');if(s&&!p.av[x].includes(s))setModal({k:'alt',c:x,s,alts:cols.filter(y=>p.av[y].includes(s)),pick:setC})};
 return html`<div class="w sec"><div class="pg"><div><div class="gl"><div class="cr" ref=${tr} onScroll=${e=>setI(Math.round(e.target.scrollLeft/e.target.clientWidth))}>${Array.from({length:Math.max(1,activeImages?.length||0)},(_,k)=>html`<div class="sl" key=${k}><${Shoe} c=${COL[c]} v=${k} src=${activeImages?.[k]} alt=${p.n+' '+c}/></div>`)}</div>
@@ -552,7 +552,7 @@ ${s&&!ok&&html`<div class="alt" role="status"><h4>Cette combinaison n’est pas 
 ${s&&!ok&&html`<form class="alt" noValidate onSubmit=${e=>{e.preventDefault();const t=ct.trim();if(!/^\S+@\S+\.\S+$/.test(t)&&t.replace(/\D/g,'').length<8){setAm('err');return}addAl({id:p.id,n:p.n,c,s,t});setAm('ok');setCt('')}}><h4>Être prévenu du retour en stock</h4><p style=${{margin:'0 0 10px',color:'var(--mu)'}}>Pointure ${s}, ${c}.</p><div style=${{display:'flex',gap:8,flexWrap:'wrap'}}><input aria-label="E-mail ou téléphone" placeholder="E-mail ou téléphone" value=${ct} onInput=${e=>{setCt(e.target.value);setAm('')}} style=${{flex:'1 1 180px',height:44,borderRadius:12,border:'1px solid var(--ln)',padding:'0 12px',background:'var(--bg)'}}/><button class="bt">Me prévenir</button></div><p class=${am=='ok'?'ms':'er'} role="status">${am=='ok'?'Alerte enregistrée.':am?'Saisissez un e-mail ou un numéro valide.':''}</p></form>`}
 <div style=${{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}><div class="q"><button aria-label="Moins" onClick=${()=>setQ(Math.max(1,q-1))}>−</button><span>${q}</span><button aria-label="Plus" onClick=${()=>setQ(Math.min(5,q+1))}>+</button></div>
 <button class="bt product-add" disabled=${!ok} onClick=${()=>add({k:p.id+c+s,id:p.id,n:p.n,price:pr,c,s,q,tint:p.colorMeta?.[c]||COL[c]||'#d8d3ca',image:p.colorImages?.[c]||p.images?.[0],options:{...p.extraOptions,[p.sizeOptionName]:String(s),...(p.colorOptionName?{[p.colorOptionName]:c}:{})}})}>${!s?'Choisissez une pointure':ok?'Ajouter au panier':'Indisponible'}</button></div>
-<button class="bt product-buy-now" disabled=${!ok} onClick=${()=>buyNow({k:p.id+c+s,id:p.id,n:p.n,price:pr,c,s,q,tint:p.colorMeta?.[c]||COL[c]||'#d8d3ca',image:p.images?.[0],options:{...p.extraOptions,[p.sizeOptionName]:String(s),...(p.colorOptionName?{[p.colorOptionName]:c}:{})}})}>⚡ Acheter maintenant</button><div class="product-trust"><div><span>♧</span><b>Livraison<br/>rapide</b></div><div><span>◇</span><b>Paiement<br/>sécurisé</b></div><div><span>♧</span><b>Assistance<br/>24/7</b></div><div><span>↺</span><b>Retour<br/>facile</b></div></div><div style=${{display:'flex',gap:10,flexWrap:'wrap',marginTop:14}}><button class="bt g share-product" aria-label="Partager ce produit" onClick=${()=>shareProduct(p,pr)}>${I.share}<span>Partager</span></button><button class="bt g" onClick=${()=>togC(p.id)}>${cmp.includes(p.id)?'Retirer de la comparaison':'Comparer'}</button><button class="bt g wishlist-product" aria-label="Ajouter à la liste d’envies" aria-pressed=${favs.includes(p.id)} onClick=${()=>tog(p.id)}>${I.heart}<span>${favs.includes(p.id)?'Dans ma liste':'Liste d’envies'}</span></button></div></div></div>
+<button class="bt product-buy-now" disabled=${!ok} onClick=${()=>buyNow({k:p.id+c+s,id:p.id,n:p.n,price:pr,c,s,q,tint:p.colorMeta?.[c]||COL[c]||'#d8d3ca',image:p.colorImages?.[c]||p.images?.[0],options:{...p.extraOptions,[p.sizeOptionName]:String(s),...(p.colorOptionName?{[p.colorOptionName]:c}:{})}})}>⚡ Acheter maintenant</button><div class="product-trust"><div><span>♧</span><b>Livraison<br/>rapide</b></div><div><span>◇</span><b>Paiement<br/>sécurisé</b></div><div><span>♧</span><b>Assistance<br/>24/7</b></div><div><span>↺</span><b>Retour<br/>facile</b></div></div><div style=${{display:'flex',gap:10,flexWrap:'wrap',marginTop:14}}><button class="bt g share-product" aria-label="Partager ce produit" onClick=${()=>shareProduct(p,pr)}>${I.share}<span>Partager</span></button><button class="bt g" onClick=${()=>togC(p.id)}>${cmp.includes(p.id)?'Retirer de la comparaison':'Comparer'}</button><button class="bt g wishlist-product" aria-label="Ajouter à la liste d’envies" aria-pressed=${favs.includes(p.id)} onClick=${()=>tog(p.id)}>${I.heart}<span>${favs.includes(p.id)?'Dans ma liste':'Liste d’envies'}</span></button></div></div></div>
 
 <section class="sec"><details open><summary>Description complète</summary><div>${p.n} : modèle ${p.cat.toLowerCase()} de style ${p.st.toLowerCase()}. ${p.description||"Découvrez ce modèle de notre collection Sweety Store."}</div></details>
 <details id="sweety-size-guide"><summary>Guide des pointures</summary><div>Mesurez votre pied en centimètres et comparez au tableau de pointures de la boutique. En cas de doute, choisissez la pointure supérieure.</div></details>
@@ -682,7 +682,7 @@ async function loadSweetyData(){
     sb.from('categories').select('id,name,is_active,position').eq('is_active',true).order('position'),
     sb.from('product_images').select('id,product_id,url,alt,position').order('position'),
     sb.from('option_types').select('id,product_id,name,kind,position').order('position'),
-    sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,is_available,position').order('position'),
+    sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,image_ids,is_available,position').order('position'),
     sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
     sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true)
   ]);
@@ -714,9 +714,10 @@ async function loadSweetyData(){
     }
     const productImages=(imagesByProduct.get(raw.id)||[]).map(x=>x.url).filter(Boolean);
     const colorMeta=Object.fromEntries(colors.map(x=>[x.label,x.color_hex]).filter(x=>x[1]));
-    const colorImages=Object.fromEntries(colors.map(x=>[x.label,imageById.get(x.image_id)?.url]).filter(x=>x[1]));
+    const colorImageLists=Object.fromEntries(colors.map(x=>[x.label,(x.image_ids?.length?x.image_ids:(x.image_id?[x.image_id]:[])).map(id=>imageById.get(id)?.url).filter(Boolean)]).filter(x=>x[1].length));
+    const colorImages=Object.fromEntries(Object.entries(colorImageLists).map(([label,urls])=>[label,urls[0]]));
     return {id:raw.id,n:raw.name,cat:categoryById.get(raw.category_id)||'Chaussures',st:categoryById.get(raw.category_id)||'Chaussures',
-      p:Number(raw.price)||0,d:raw.created_at,pop:raw.is_popular?100:0,av,images:productImages,colorMeta,colorImages,
+      p:Number(raw.price)||0,d:raw.created_at,pop:raw.is_popular?100:0,av,images:productImages,colorMeta,colorImages,colorImageLists,
       sizeOptionName:sizeOpt?.name||'Pointure',colorOptionName:colorOpt?.name||null,extraOptions,description:raw.description||''};
   }).filter(p=>p.p>0);
   A=[];
@@ -729,7 +730,7 @@ async function loadSweetyData(){
   const validIds=new Set(P.map(p=>p.id));
   const savedCart=ld('sw-cart',[]);
   const safeCart=savedCart.filter(item=>validIds.has(item.id)&&P.find(p=>p.id===item.id)?.av?.[item.c]?.includes(Number(item.s)))
-    .map(item=>{const p=P.find(x=>x.id===item.id);return {...item,n:p.n,price:p.p,image:p.images?.[0],tint:p.colorMeta?.[item.c]||COL[item.c]||'#d8d3ca'};});
+    .map(item=>{const p=P.find(x=>x.id===item.id);return {...item,n:p.n,price:p.p,image:p.colorImages?.[item.c]||p.images?.[0],tint:p.colorMeta?.[item.c]||COL[item.c]||'#d8d3ca'};});
   sv('sw-cart',safeCart);
   sv('sw-fav',ld('sw-fav',[]).filter(id=>validIds.has(id)));
   sv('sw-cmp',ld('sw-cmp',[]).filter(id=>validIds.has(id)));
