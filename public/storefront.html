@@ -539,6 +539,8 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 .hero-carousel .hero-slide .tx{max-width:55%;padding:clamp(18px,4vw,42px)}.hero-carousel .hero-slide h1{font-size:clamp(24px,3.7vw,48px);line-height:1.04}
 .hero-carousel .hero-slide p{font-size:clamp(12px,1.35vw,16px);margin:8px 0 14px;max-width:440px}.hero-carousel .hero-slide .hero-kicker{font-size:10px;margin-bottom:8px}
 .hero-carousel .hero-controls{bottom:12px;left:auto;right:16px;transform:none}.hero-carousel .hero-controls>button{width:32px;height:32px;font-size:20px}.hero-carousel .hero-dots{gap:6px}.hero-carousel .hero-dots button{width:7px;height:7px}.hero-carousel .hero-dots button.on{width:19px}
+.hero-carousel .hero-ad-slide{text-decoration:none;color:#fff;cursor:pointer}.hero-carousel .hero-ad-tag{position:absolute;z-index:3;top:16px;right:18px;padding:6px 10px;border:1px solid #ffffff70;border-radius:20px;background:#17171766;color:#fff;font:700 9px 'Manrope',sans-serif;letter-spacing:.14em;backdrop-filter:blur(8px)}.hero-carousel .hero-ad-slide .hero-kicker{display:inline-flex;padding:6px 10px;border:1px solid #ffffff70;border-radius:20px;background:#17171755;letter-spacing:.12em}.hero-carousel .hero-ad-slide .bt{display:inline-block;font-style:normal}
+@media(max-width:700px){.hero-carousel .hero-ad-tag{top:9px;right:9px;padding:4px 7px;font-size:7px}.hero-carousel .hero-ad-slide .tx{max-width:82%}.hero-carousel .hero-ad-slide .hero-kicker{font-size:8px;padding:4px 7px}}
 .tile.tile-nb1906{background:#f7f7f5;padding:2%;isolation:isolate}.card .tile.tile-nb1906 img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal!important;transform:scale(1.12);background:transparent!important}
 .look-moment{display:grid;gap:0;overflow:hidden;border-radius:24px;background:#17151d;margin:24px 0}.look-stage{position:relative;min-height:330px;aspect-ratio:16/7;overflow:hidden;background:#28242d}
 .look-stage-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}.look-stage-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,13,20,.82),rgba(15,13,20,.34) 52%,rgba(15,13,20,.02))}
@@ -681,14 +683,21 @@ useEffect(()=>{if(i)return;const o=new IntersectionObserver(([e])=>{if(e.isInter
 return html`<div ref=${ref} class=${'rv '+(i?'in':'')}>${children}</div>`};
 const HeroCarousel=({go})=>{
   const slides=(Array.isArray(VISUALS.hero_slides)?VISUALS.hero_slides:[]).filter(x=>x&&x.image);
-  const list=slides.length?slides:[{image:VISUALS.hero||"images/inspiration/d88b11a9-2230-4434-99ba-822bb6d510d3_067904F2-0B46-4DFA-AF2C-37BF6C125ABB.jpeg",kicker:"SÉLECTION SWEETY · NEW BALANCE",title:"Le confort prend une nouvelle allure.",subtitle:"Des lignes iconiques, un style affirmé. Découvrez notre sélection New Balance.",buttonLabel:"Découvrir New Balance",buttonTarget:"catalogue"}];
+  const baseSlides=slides.length?slides:[{image:VISUALS.hero||"images/inspiration/d88b11a9-2230-4434-99ba-822bb6d510d3_067904F2-0B46-4DFA-AF2C-37BF6C125ABB.jpeg",kicker:"SÉLECTION SWEETY · NEW BALANCE",title:"Le confort prend une nouvelle allure.",subtitle:"Des lignes iconiques, un style affirmé. Découvrez notre sélection New Balance.",buttonLabel:"Découvrir New Balance",buttonTarget:"catalogue"}];
+  const adSlides=ADS.filter(ad=>ad&&ad.is_active!==false&&ad.placement==='hero'&&ad.image_url).map(ad=>({...ad,id:'ad-'+ad.id,ad:true,image:ad.image_url}));
+  const list=[...baseSlides,...adSlides];
   const [active,setActive]=useState(0),touchStart=React.useRef(null);
   useEffect(()=>{setActive(0)},[list.length]);
   useEffect(()=>{if(list.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(()=>setActive(i=>(i+1)%list.length),Math.max(3,Math.min(12,Number(VISUALS.hero_interval)||5))*1000);return()=>clearInterval(timer)},[list.length,active]);
+  useEffect(()=>{const slide=list[active];if(slide?.ad)sb.rpc('record_ad_event',{p_ad:slide.id.slice(3),p_type:'impression'}).then(({error})=>error&&console.warn('Statistique publicitaire indisponible',error));},[active]);
   const goTo=(slide)=>go(slide.buttonTarget||'catalogue'),step=delta=>setActive(i=>(i+delta+list.length)%list.length);
   const touchEnd=e=>{if(touchStart.current===null)return;const dx=e.changedTouches[0].clientX-touchStart.current;touchStart.current=null;if(Math.abs(dx)>42)step(dx<0?1:-1)};
-  return html`<section class="hero hero-nb hero-carousel" aria-label="Bannières promotionnelles" onTouchStart=${e=>{touchStart.current=e.touches[0].clientX}} onTouchEnd=${touchEnd}>
-    ${list.map((slide,i)=>html`<div key=${slide.id||i} class=${'hero-slide '+(i===active?'active':'')} aria-hidden=${i!==active}>
+  return html`<section class="hero hero-nb hero-carousel" aria-label="Bannières promotionnelles et publicités partenaires" onTouchStart=${e=>{touchStart.current=e.touches[0].clientX}} onTouchEnd=${touchEnd}>
+    ${list.map((slide,i)=>slide.ad?html`<a key=${slide.id} href=${slide.link_url||'#'} target=${slide.link_url?'_blank':undefined} rel="sponsored noopener noreferrer" class=${'hero-slide hero-ad-slide '+(i===active?'active':'')} aria-hidden=${i!==active} onClick=${()=>sb.rpc('record_ad_event',{p_ad:slide.id.slice(3),p_type:'click'}).then(({error})=>error&&console.warn(error))}>
+      <div class="im"><img src=${slide.image} alt=${slide.title||slide.business_name||'Publicité partenaire Sweety'} loading=${i===0?'eager':'lazy'}/></div>
+      <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
+      ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} ↗</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
+    </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(i===active?'active':'')} aria-hidden=${i!==active}>
       <div class="im"><img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'}/></div>
       <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}
       ${slide.buttonLabel&&html`<div class="hero-actions"><button class="bt" onClick=${()=>goTo(slide)}>${slide.buttonLabel}</button></div>`}</div>
