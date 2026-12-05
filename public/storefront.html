@@ -479,6 +479,27 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
  .hero-controls{bottom:16px}
 }
 @media(prefers-reduced-motion:reduce){.hero-carousel .hero-slide{transition:none}}
+
+/* Sections éditoriales vidéo et mini-pages configurables */
+.home-extra-sections{display:grid;gap:34px;margin:34px 0}
+.home-extra{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);align-items:center;gap:24px;padding:22px;border:1px solid var(--ln);border-radius:22px;background:var(--tile);overflow:hidden}
+.home-extra-copy h2{font-size:clamp(26px,3vw,40px);margin:6px 0 10px}
+.home-extra-copy p{color:var(--mu);max-width:430px}
+.home-extra-media video{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:cover;background:#111;border-radius:16px}
+.home-extra-placeholder{min-height:210px;border-radius:16px;background:#d8d2c8;display:grid;place-items:center;color:#514b42}
+.home-page-teaser{display:block;text-align:left;border:0;padding:0;background:transparent;min-width:0}
+.home-page-image{display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#d8d2c8;color:#514b42}
+.home-page-image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.home-page-teaser:hover .home-page-image img{transform:scale(1.035)}
+.home-page-open{display:flex;justify-content:space-between;align-items:center;padding:14px 2px 0;font-weight:700}
+.visual-landing{max-width:1100px;margin:0 auto;padding:18px}
+.visual-back{border:1px solid var(--ln);background:var(--tile);border-radius:30px;padding:10px 16px;margin-bottom:18px}
+.visual-landing-media{border-radius:22px;overflow:hidden;background:#161616;max-height:650px}
+.visual-landing-media img,.visual-landing-media video{width:100%;max-height:650px;object-fit:cover;display:block}
+.visual-landing-copy{max-width:760px;margin:34px auto 70px;text-align:center}
+.visual-landing-copy h1{font-size:clamp(36px,6vw,68px);margin:10px 0 16px}
+.visual-landing-copy p{white-space:pre-line;color:var(--mu);font-size:18px;line-height:1.7;margin:0 auto 24px}
+@media(max-width:700px){.home-extra{grid-template-columns:1fr;padding:14px;gap:14px}.home-extra-copy h2{font-size:30px}.home-extra-media video{aspect-ratio:4/3}.visual-landing{padding:12px}.visual-landing-copy{margin:26px auto 48px}.visual-landing-copy p{font-size:16px}}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -548,7 +569,24 @@ mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button
 cols:()=>html`<${Sec} t="Collections"><div class="cl">${CATS.map((c,i)=>html`<button class="clt" key=${c} onClick=${()=>go('catalogue',{cat:c})}><span class="m"><${Shoe} c=${T(P.find(p=>p.cat==c))} v=${i%3} src=${VISUALS['category_'+vslug(c)]}/></span><b>${c}</b><small>${P.filter(p=>p.cat==c).length} modèle${P.filter(p=>p.cat==c).length>1?'s':''}</small></button>`)}</div><//>`,
 promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
-return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}</div>`};
+return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}<${HomeExtraSections}/></div>`};
+const HomeExtraSections=()=>{
+  const sections=(Array.isArray(VISUALS.home_sections)?VISUALS.home_sections:[]).filter(x=>x&&x.active!==false);
+  const {go}=useContext(X);
+  if(!sections.length)return null;
+  return html`<div class="home-extra-sections">${sections.map(section=>html`<section class=${'home-extra '+(section.type==='video'?'video-section':'page-section')} key=${section.id}>
+    <div class="home-extra-copy"><span class="hero-kicker">${section.type==='video'?'SWEETY · EN MOUVEMENT':'À DÉCOUVRIR'}</span><h2>${section.title||''}</h2>${section.text&&html`<p>${section.text}</p>`}</div>
+    ${section.type==='video'?(section.mediaUrl?html`<div class="home-extra-media"><video src=${section.mediaUrl} controls muted loop playsInline preload="metadata" aria-label=${section.title||'Vidéo Sweety'}></video></div>`:html`<div class="home-extra-placeholder">Ajoute ta vidéo depuis l’administration</div>`):html`<button class="home-page-teaser" type="button" onClick=${()=>go('visualPage',{id:section.id})}><span class="home-page-image">${section.mediaUrl?html`<img src=${section.mediaUrl} alt="" loading="lazy"/>`:html`<span>IMAGE À AJOUTER</span>`}</span><span class="home-page-open">${section.buttonLabel||'Découvrir'} <b>↗</b></span></button>`}
+  </section>`)}</div>`;
+};
+const VisualLanding=({id,go})=>{
+  const section=(Array.isArray(VISUALS.home_sections)?VISUALS.home_sections:[]).find(x=>x.id===id&&x.active!==false);
+  if(!section)return html`<div class="w sec"><h2>Cette page n’est pas disponible.</h2><button class="bt" onClick=${()=>go('home')}>Retour à l’accueil</button></div>`;
+  return html`<main class="visual-landing"><button class="visual-back" onClick=${()=>go('home')}>← Retour à l’accueil</button>
+    ${section.mediaUrl&&html`<div class="visual-landing-media">${section.type==='video'?html`<video src=${section.mediaUrl} controls playsInline preload="metadata"></video>`:html`<img src=${section.mediaUrl} alt=${section.pageTitle||section.title||'Sweety'} />`}</div>`}
+    <article class="visual-landing-copy"><span class="hero-kicker">SWEETY · ÉDITION SPÉCIALE</span><h1>${section.pageTitle||section.title||'Découvrir Sweety'}</h1><p>${section.pageText||section.text||''}</p><button class="bt" onClick=${()=>go(section.buttonTarget||'catalogue')}>${section.buttonLabel||'Découvrir la collection'}</button></article>
+  </main>`;
+};
 const News=()=>{const [e,setE]=useState(''),[m,setM]=useState('');
 return html`<section class="sec ed"><div><h2>Restez informé</h2><p>Nouveautés et bons plans dans votre boîte mail.</p></div><form noValidate onSubmit=${ev=>{ev.preventDefault();setM(/^\S+@\S+\.\S+$/.test(e)?'ok':'Saisissez une adresse e-mail valide.')}}><div class="fl"><input type="email" aria-label="E-mail" placeholder="vous@exemple.com" value=${e} onInput=${x=>setE(x.target.value)} style=${{width:'100%',height:44,borderRadius:12,border:'1px solid var(--ln)',padding:'0 12px',background:'var(--bg)'}}/></div><button class="bt">S’inscrire</button><p class=${m=='ok'?'ms':'er'}>${m=='ok'?'Merci pour votre inscription.':m}</p></form></section>`};
 const Gal=()=>{const looks=[
@@ -702,7 +740,7 @@ const go=(n,x)=>{if(n=='cart'&&window.innerWidth>=900){setPanel(true);setMn(fals
 add=l=>{setCart(c=>c.find(x=>x.k==l.k)?c.map(x=>x.k==l.k?{...x,q:Math.min(5,x.q+l.q)}:x):[...c,l]);setModal({k:'add',item:l})},buyNow=l=>{setCart([l]);setPanel(false);user?go('checkout'):setModal({k:'login'})},cnt=cart.reduce((a,l)=>a+l.q,0),addH=t=>setHist(h=>[t,...h.filter(x=>x!=t)].slice(0,6)),clrH=()=>setHist([]),togC=id=>setCmp(c=>c.includes(id)?c.filter(i=>i!=id):c.length>=3?c:[...c,id]),addAl=a=>setAlerts(l=>l.some(x=>x.id==a.id&&x.c==a.c&&x.s==a.s&&x.t==a.t)?l:[...l,a]),delAl=i=>setAlerts(l=>l.filter((_,j)=>j!=i));
 const V={home:Home,catalogue:()=>html`<${Catalogue} key=${(r.cat||'')+(r.st||'')} c0=${r.cat} s0=${r.st}/>`,finder:Finder,compare:Compare,admin:Admin,favs:Favs,cart:CartView,login:Login,register:Reg,checkout:()=>html`<${Checkout}/>`,confirm:Confirm,acct:()=>html`<${Acct}/>`,orders:()=>html`<${Acct} orders=${1}/>`,
 new:()=>html`<${Page} t="Nouveautés" note="Les derniers modèles ajoutés." l=${byNew}/>`,deals:()=>html`<${Page} t="Bons plans" note="Promotions en cours." l=${P.filter(deal)}/>`,
-gal:()=>html`<div class="w sec"><h2 style=${{marginBottom:16}}>Galerie</h2><${Gal}/></div>`,product:()=>html`<${Prod} id=${r.id}/>`}[r.n];
+gal:()=>html`<div class="w sec"><h2 style=${{marginBottom:16}}>Galerie</h2><${Gal}/></div>`,visualPage:()=>html`<${VisualLanding} id=${r.id} go=${go}/>`,product:()=>html`<${Prod} id=${r.id}/>`}[r.n];
 return html`<${X.Provider} value=${{go,add,buyNow,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg}}><header><div class="w"><div class="hd"><button class="ic mb" aria-label="Menu" onClick=${()=>setMn(true)}>${I.menu}</button><button class="logo" aria-label="Sweety Store, accueil" onClick=${()=>go('home')}>SWEETY</button>
 <${Search}/>
 <button class="ic" aria-label="Favoris" onClick=${()=>go('favs')}>${I.heart}${favs.length>0&&html`<i>${favs.length}</i>`}</button><button class="ic" aria-label="Mon compte" onClick=${()=>go('acct')}>${I.user}</button><button class="ic" aria-label="Panier" onClick=${()=>go('cart')}>${I.bag}${cnt>0&&html`<i>${cnt}</i>`}</button></div>
