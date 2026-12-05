@@ -1,6 +1,29 @@
 import { useCallback, useEffect, useState } from 'react';
 import { activateStoreTheme, installStoreTheme, listStoreThemes } from '../../lib/themes.js';
 
+const CURRENT_STORE_THEME = {
+  schemaVersion: 1,
+  slug: 'sweety-original',
+  name: 'Sweety — Boutique actuelle',
+  version: '1.0.0',
+  sections: [],
+  templates: {
+    home: [], catalog: [], new: [], deals: [], product: [], finder: [],
+    favorites: [], compare: [], cart: [], checkout: [], account: [],
+    orders: [], gallery: [], about: [], contact: [], faq: [], shipping: [], legal: []
+  },
+  settings: {
+    colors: {
+      background: '#fbfaf7',
+      text: '#141414',
+      muted: '#6d6a65',
+      accent: '#3f5a4e',
+      surface: '#f0ede7',
+      border: '#e6e2da'
+    }
+  }
+};
+
 export default function ThemeManager() {
   const [themes, setThemes] = useState([]);
   const [manifestFile, setManifestFile] = useState(null);
@@ -17,6 +40,26 @@ export default function ThemeManager() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
+  async function installCurrentStoreTheme() {
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const existing = themes.find(theme => theme.slug === CURRENT_STORE_THEME.slug && theme.version === CURRENT_STORE_THEME.version);
+      if (existing) {
+        if (existing.status !== 'active') {
+          await activateStoreTheme(existing.id);
+          setMessage('Le thème actuel Sweety a été activé.');
+        } else {
+          setMessage('Le thème actuel Sweety est déjà actif.');
+        }
+      } else {
+        await installStoreTheme({ manifest: CURRENT_STORE_THEME, files: [], activate: true });
+        setMessage('Le thème actuel Sweety a été ajouté à la bibliothèque et activé.');
+      }
+      await refresh();
+    } catch (e) { setError(e.message || 'Impossible d’ajouter le thème actuel.'); }
+    finally { setBusy(false); }
+  }
+
   async function install(event) {
     event.preventDefault();
     setBusy(true); setError(''); setMessage('');
@@ -29,7 +72,7 @@ export default function ThemeManager() {
         const path = relative.startsWith('assets/') ? relative : (parts.length > 1 ? parts.slice(1).join('/') : relative);
         return { path, file };
       });
-      const result = await installStoreTheme({ manifest, files, activate: activateOnInstall });
+      await installStoreTheme({ manifest, files, activate: activateOnInstall });
       setMessage(activateOnInstall ? 'Thème installé et activé.' : 'Thème installé. Tu peux l’activer quand tu veux.');
       setManifestFile(null); setAssetFiles([]);
       event.target.reset();
@@ -60,9 +103,15 @@ export default function ThemeManager() {
     `}</style>
     <div className="tm-head"><div><span className="media-kicker">BIBLIOTHÈQUE DE THÈMES</span><h1>Thèmes de la boutique</h1><p className="muted">Installe un thème, garde plusieurs versions et active celui qui doit habiller la boutique.</p></div><button className="btn btn--ghost" onClick={refresh} disabled={busy}>Actualiser</button></div>
     {message && <p className="msg msg--ok">{message}</p>}{error && <p className="msg msg--err">{error}</p>}
+    <div className="tm-card">
+      <h2>Thème natif Sweety</h2>
+      <p className="tm-help">Ajoute à la bibliothèque le thème correspondant à l’apparence actuelle de la boutique : palette d’origine, sans sections ajoutées en double. Les fonctions natives de la boutique restent en place.</p>
+      <button className="btn" type="button" onClick={installCurrentStoreTheme} disabled={busy}>{busy?'Traitement…':'Ajouter / activer le thème actuel Sweety'}</button>
+      <p className="tm-help" style={{marginBottom:0}}>L’export HTML complet est conservé dans le dépôt : <code>examples/themes/sweety-original/source/storefront.html</code>. Il sert de sauvegarde du fichier source ; le moteur de thèmes n’exécute pas du HTML/JavaScript importé.</p>
+    </div>
     <div className="tm-grid">
       <form className="tm-card" onSubmit={install}>
-        <h2>Installer un thème</h2>
+        <h2>Installer un thème externe</h2>
         <p className="tm-help">Choisis le manifeste <b>theme.json</b>, puis le dossier contenant ses ressources. Le format accepte uniquement des sections déclaratives : aucun JavaScript ou HTML exécutable n’est chargé.</p>
         <label className="tm-field">1. Fichier theme.json<input type="file" accept="application/json,.json" onChange={e=>setManifestFile(e.target.files?.[0]||null)} /></label>
         <label className="tm-field">2. Dossier des ressources (assets)<input type="file" multiple webkitdirectory="" directory="" onChange={e=>setAssetFiles(Array.from(e.target.files||[]))}/><span className="tm-help">{assetFiles.length} fichier(s) sélectionné(s). Les chemins doivent correspondre à ceux déclarés dans le manifeste.</span></label>
@@ -77,6 +126,6 @@ export default function ThemeManager() {
         </div>)}
       </div>
     </div>
-    <p className="tm-help">Important : le gestionnaire enregistre et active le thème dans le registre sécurisé. Le rendu public complet du nouveau thème nécessite encore le branchement du moteur de rendu sur les pages de la boutique ; l’activation ne remplace pas encore automatiquement tous les composants natifs.</p>
+    <p className="tm-help">Les thèmes installés pilotent les paramètres et sections autorisés. Le catalogue, les comptes, le panier, les commandes et le paiement restent gérés par les composants natifs existants.</p>
   </section>;
 }
