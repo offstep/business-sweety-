@@ -957,18 +957,23 @@ header>.w{max-width:1320px}
  .hero-carousel .hero-slide.hero-image-portrait .tx{right:10px;bottom:10px}
 }
 
-/* Bannière événement : image entière, bouton dans une vraie zone sous l'image */
-.hero-carousel:has(.hero-slide .bt){height:auto!important;min-height:0!important;aspect-ratio:auto!important;display:block!important;background:#f4f1ed;border-radius:22px;overflow:hidden;box-shadow:none!important}
-.hero-carousel:has(.hero-slide .bt) .hero-slide{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;width:100%;height:auto!important;min-height:0!important}
-.hero-carousel:has(.hero-slide .bt) .hero-slide .im{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:16/7;display:flex;align-items:center;justify-content:center;background:#f4f1ed}
+/* Bannière événement : carrousel fluide, CTA transparent sous le visuel */
+.hero-carousel:has(.hero-slide .bt){position:relative;height:auto!important;min-height:0!important;aspect-ratio:16/7;display:block!important;background:transparent;border-radius:22px;overflow:hidden;box-shadow:none!important}
+.hero-carousel:has(.hero-slide .bt) .hero-slide{position:absolute!important;inset:0!important;display:block!important;width:100%;height:100%!important;min-height:0!important}
+.hero-carousel:has(.hero-slide .bt) .hero-slide .im{position:absolute!important;inset:0 0 48px!important;width:100%!important;height:auto!important;display:flex;align-items:center;justify-content:center;background:#f4f1ed}
 .hero-carousel:has(.hero-slide .bt) .hero-slide .im img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center;background:#f4f1ed}
 .hero-carousel:has(.hero-slide .bt) .hero-slide:before{display:none!important}
-.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:3;width:100%;max-width:none!important;height:60px;min-height:60px;padding:8px 18px!important;margin:0!important;display:flex!important;align-items:center;justify-content:flex-start;background:#fff;box-shadow:none!important}
+.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{position:absolute!important;inset:auto 0 0!important;z-index:3;width:100%;max-width:none!important;height:48px;min-height:48px;padding:3px 14px!important;margin:0!important;display:flex!important;align-items:center;justify-content:flex-start;background:transparent!important;box-shadow:none!important}
 .hero-carousel:has(.hero-slide .bt) .hero-slide .hero-kicker,.hero-carousel:has(.hero-slide .bt) .hero-slide h1,.hero-carousel:has(.hero-slide .bt) .hero-slide p{display:none!important}
 .hero-carousel:has(.hero-slide .bt) .hero-slide .hero-actions{margin:0!important;padding:0!important;display:flex!important;align-items:center}
-.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{position:static!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;padding:10px 22px;border-radius:999px;background:#24211f!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;font-size:13px;font-weight:750;transform:none!important}
-.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:72px;right:14px;left:auto;transform:none}
-@media(max-width:700px){.hero-carousel:has(.hero-slide .bt){border-radius:16px;margin:12px 0 18px}.hero-carousel:has(.hero-slide .bt) .hero-slide .im{aspect-ratio:4/3}.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{height:56px;min-height:56px;padding:7px 12px!important}.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{min-height:40px;padding:9px 18px;font-size:12px}.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:68px;right:10px}}
+.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{position:static!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;padding:7px 18px;border-radius:999px;background:transparent!important;color:var(--fg)!important;border:1px solid currentColor!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;font-size:13px;font-weight:700;transform:none!important}
+.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:5px;right:12px;left:auto;transform:none;gap:8px}
+.hero-carousel:has(.hero-slide .bt) .hero-controls>button{width:30px;height:30px;border-color:#24211f88;background:transparent;color:#24211f;font-size:20px}
+.hero-carousel:has(.hero-slide .bt) .hero-dots{gap:6px}
+.hero-carousel:has(.hero-slide .bt) .hero-dots button{background:#24211f55}
+.hero-carousel:has(.hero-slide .bt) .hero-dots button.on{background:#24211f;width:18px}
+@media(max-width:700px){.hero-carousel:has(.hero-slide .bt){aspect-ratio:4/3;border-radius:16px;margin:12px 0 18px}.hero-carousel:has(.hero-slide .bt) .hero-slide .im{inset:0 0 46px!important}.hero-carousel:has(.hero-slide .bt) .hero-slide .tx{height:46px;min-height:46px;padding:2px 10px!important}.hero-carousel:has(.hero-slide .bt) .hero-slide .bt{min-height:36px;padding:6px 14px;font-size:12px}.hero-carousel:has(.hero-slide .bt) .hero-controls{bottom:4px;right:8px;gap:5px}.hero-carousel:has(.hero-slide .bt) .hero-controls>button{width:26px;height:26px;font-size:18px}}
+
 
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
@@ -1022,8 +1027,16 @@ return html`<div ref=${ref} class=${'rv '+(i?'in':'')}>${children}</div>`};
 const HeroCarousel=({go})=>{
   const slides=(Array.isArray(VISUALS.hero_slides)?VISUALS.hero_slides:[]).filter(x=>x&&x.image);
   const baseSlides=slides.length?slides:[{image:VISUALS.hero||"images/inspiration/d88b11a9-2230-4434-99ba-822bb6d510d3_067904F2-0B46-4DFA-AF2C-37BF6C125ABB.jpeg",kicker:"SÉLECTION SWEETY · NEW BALANCE",title:"Le confort prend une nouvelle allure.",subtitle:"Des lignes iconiques, un style affirmé. Découvrez notre sélection New Balance.",buttonLabel:"Découvrir New Balance",buttonTarget:"catalogue"}];
+  // Quand une seule bannière est configurée, compléter le carrousel avec les visuels déjà présents dans la galerie inspiration.
+  const carouselSlides=baseSlides.length===1&&baseSlides[0].id==="sweety-participation-event"?[...baseSlides,
+    ...[
+      "https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/add8ddf9-2900-4e98-bdcb-e8cd9d749eee.jpeg",
+      "https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/7f02e58f-823c-4efe-b322-70d21476a54f.jpeg",
+      "https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/793bfd57-5f90-41b0-92a1-4f032de2a036.jpeg"
+    ].map((image,i)=>({id:"sweety-gallery-slide-"+i,image,kicker:"",title:"",subtitle:"",buttonLabel:""}))
+  ]:baseSlides;
   const adSlides=ADS.filter(ad=>ad&&ad.is_active!==false&&ad.placement==='hero'&&ad.image_url).map(ad=>({...ad,id:'ad-'+ad.id,ad:true,image:ad.image_url}));
-  const list=[...baseSlides,...adSlides];
+  const list=[...carouselSlides,...adSlides];
   const [active,setActive]=useState(0),touchStart=React.useRef(null);
   useEffect(()=>{setActive(0)},[list.length]);
   useEffect(()=>{if(list.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(()=>setActive(i=>(i+1)%list.length),Math.max(3,Math.min(12,Number(VISUALS.hero_interval)||5))*1000);return()=>clearInterval(timer)},[list.length,active]);
