@@ -26,7 +26,7 @@ export default function ThemeManager() {
       const files = assetFiles.map(file => {
         const relative = file.webkitRelativePath || file.name;
         const parts = relative.split('/');
-        const path = parts.length > 1 ? parts.slice(1).join('/') : relative;
+        const path = relative.startsWith('assets/') ? relative : (parts.length > 1 ? parts.slice(1).join('/') : relative);
         return { path, file };
       });
       const result = await installStoreTheme({ manifest, files, activate: activateOnInstall });
