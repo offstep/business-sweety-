@@ -51,8 +51,9 @@ export default function StorefrontVisuals() {
   async function uploadSectionMedia(index, field, file) {
     if (!file) return;
     const isVideo = file.type.startsWith('video/');
-    if (field.toLowerCase().includes('video') && !isVideo) return setError('Choisis un fichier vidéo.');
-    if (!field.toLowerCase().includes('video') && !file.type.startsWith('image/')) return setError('Choisis une image.');
+    const wantsVideo = (config.home_sections?.[index]?.type || 'video') === 'video';
+    if (wantsVideo && !isVideo) return setError('Choisis un fichier vidéo.');
+    if (!wantsVideo && !file.type.startsWith('image/')) return setError('Choisis une image.');
     const limit = isVideo ? 35 : 5;
     if (file.size > limit * 1024 * 1024) return setError(`Fichier trop lourd (${limit} Mo maximum).`);
     const key = `section_${index}_${field}`;
