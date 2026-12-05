@@ -8,9 +8,13 @@ const CATEGORIES = [
   ['categories', 'Catégories'],
   ['campaigns', 'Campagnes / publicités'],
   ['editorial', 'Éditorial / lookbook'],
+  ['videos', 'Vidéos / intro'],
   ['other', 'Autres'],
 ];
 const IMAGE_EXT = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv)$/i;
+const IMAGE_LIMIT = 12 * 1024 * 1024;
+const VIDEO_LIMIT = 100 * 1024 * 1024;
 
 function humanSize(bytes = 0) {
   if (bytes < 1024) return `${bytes} o`;
@@ -20,12 +24,26 @@ function humanSize(bytes = 0) {
 
 function categoryKeyForPath(path) {
   const parts = path.split('/');
-  return parts[0] === 'library' ? (parts[1] || 'other') : (parts[0] || 'other');
+  const key = parts[0] === 'library' ? (parts[1] || 'other') : parts[0];
+  if (key === 'ads') return 'campaigns';
+  if (key === 'storefront') return 'editorial';
+  return CATEGORIES.some(([category]) => category === key) ? key : 'other';
 }
 
 function labelFor(path) {
   const key = categoryKeyForPath(path);
   return CATEGORIES.find(([category]) => category === key)?.[1] || 'Autres';
+}
+
+function mediaType(name, metadata) {
+  const mime = metadata?.mimetype || metadata?.mimeType || '';
+  if (mime.startsWith('video/') || VIDEO_EXT.test(name)) return 'video';
+  if (mime.startsWith('image/') || IMAGE_EXT.test(name)) return 'image';
+  return null;
+}
+
+function safeError(error, fallback) {
+  return error?.message || error?.error_description || fallback;
 }
 
 export default function MediaLibrary() {
@@ -34,7 +52,7 @@ export default function MediaLibrary() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [category, setCategory] = useState('banners');
+  const [category, setCategory] = useState('videos');
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
 
@@ -44,7 +62,7 @@ export default function MediaLibrary() {
     try {
       const found = [];
       const walk = async (prefix = '', depth = 0) => {
-        if (depth > 5 || found.length >= 5000) return;
+        if (depth > 6 || found.length >= 5000) return;
         let offset = 0;
         while (offset < 5000) {
           const { data, error: listError } = await sb.storage.from(BUCKET).list(prefix, {
@@ -57,18 +75,22 @@ export default function MediaLibrary() {
           for (const row of rows) {
             if (!row.name || row.name === '.emptyFolderPlaceholder') continue;
             const path = prefix ? `${prefix}/${row.name}` : row.name;
-            const isFolder = !row.id && !row.metadata;
+            const type = mediaType(row.name, row.metadata);
+            const isFolder = !type && !row.id && !row.metadata;
             if (isFolder) {
               await walk(path, depth + 1);
-            } else if (IMAGE_EXT.test(row.name) || row.metadata?.mimetype?.startsWith('image/')) {
+            } else if (type) {
               const { data: publicData } = sb.storage.from(BUCKET).getPublicUrl(path);
               found.push({
                 path,
                 name: row.name,
                 url: publicData.publicUrl,
-                size: row.metadata?.size ?? 0,
+                size: row.metadata?.size ?? row.metadata?.contentLength ?? 0,
                 createdAt: row.created_at ?? row.updated_at ?? null,
                 category: labelFor(path),
+                categoryKey: categoryKeyForPath(path),
+                type,
+                mime: row.metadata?.mimetype || row.metadata?.mimeType || '',
               });
             }
           }
@@ -80,7 +102,7 @@ export default function MediaLibrary() {
       found.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
       setItems(found);
     } catch (e) {
-      setError(e.message || 'Impossible de charger la bibliothèque média.');
+      setError(safeError(e, 'Impossible de charger la médiathèque. Vérifie les autorisations du bucket « media ».'));
     } finally {
       setLoading(false);
     }
@@ -88,9 +110,14 @@ export default function MediaLibrary() {
 
   useEffect(() => { loadMedia(); }, [loadMedia]);
 
+  const counts = useMemo(() => ({
+    all: items.length,
+    image: items.filter((item) => item.type === 'image').length,
+    video: items.filter((item) => item.type === 'video').length,
+  }), [items]);
+
   const visible = useMemo(() => items.filter((item) => {
-    const key = categoryKeyForPath(item.path);
-    const categoryMatch = filter === 'all' || (filter === 'other' ? !CATEGORIES.some(([known]) => known !== 'other' && known === key) : key === filter);
+    const categoryMatch = filter === 'all' || (filter === 'images' ? item.type === 'image' : filter === 'videos' ? item.type === 'video' : filter === 'other' ? item.categoryKey === 'other' : item.categoryKey === filter);
     const queryMatch = !query || `${item.name} ${item.path}`.toLowerCase().includes(query.toLowerCase());
     return categoryMatch && queryMatch;
   }), [items, filter, query]);
@@ -99,24 +126,38 @@ export default function MediaLibrary() {
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
     if (!files.length) return;
+
+    for (const file of files) {
+      const type = file.type.startsWith('video/') || VIDEO_EXT.test(file.name) ? 'video' : file.type.startsWith('image/') || IMAGE_EXT.test(file.name) ? 'image' : null;
+      if (!type) {
+        setError(`${file.name} : format non pris en charge. Utilise une image ou une vidéo MP4, WebM ou MOV.`);
+        return;
+      }
+      const limit = type === 'video' ? VIDEO_LIMIT : IMAGE_LIMIT;
+      if (file.size > limit) {
+        setError(`${file.name} : taille maximale ${type === 'video' ? '100 Mo' : '12 Mo'}.`);
+        return;
+      }
+    }
+
     setBusy(true); setError(''); setNotice('');
+    let uploaded = 0;
     try {
       for (const file of files) {
-        if (!file.type.startsWith('image/')) throw new Error(`${file.name} : le fichier doit être une image.`);
-        if (file.size > 5 * 1024 * 1024) throw new Error(`${file.name} : 5 Mo maximum par image.`);
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        const ext = (file.name.split('.').pop() || (file.type.startsWith('video/') ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
         const path = `library/${category}/${crypto.randomUUID()}.${ext}`;
         const { error: uploadError } = await sb.storage.from(BUCKET).upload(path, file, {
-          contentType: file.type,
-          cacheControl: '31536000',
+          contentType: file.type || (VIDEO_EXT.test(file.name) ? 'video/mp4' : 'image/jpeg'),
+          cacheControl: '3600',
           upsert: false,
         });
         if (uploadError) throw uploadError;
+        uploaded += 1;
       }
-      setNotice(`${files.length} image(s) importée(s) avec succès.`);
+      setNotice(`${uploaded} fichier(s) importé(s) avec succès dans « ${CATEGORIES.find(([key]) => key === category)?.[1] || category} ».`);
       await loadMedia();
     } catch (e) {
-      setError(e.message || 'Échec de l’importation.');
+      setError(`${uploaded} fichier(s) importé(s). ${safeError(e, 'Échec de l’importation.')}`);
       await loadMedia();
     } finally {
       setBusy(false);
@@ -125,20 +166,32 @@ export default function MediaLibrary() {
 
   async function copyUrl(url) {
     try {
-      await navigator.clipboard.writeText(url);
-      setNotice('URL copiée.');
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = url;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('copy failed');
+      }
+      setNotice('Adresse du fichier copiée.');
     } catch {
-      setError('Copie impossible sur cet appareil. Ouvre l’image pour récupérer son adresse.');
+      setError('Copie impossible sur cet appareil. Ouvre le fichier pour récupérer son adresse.');
     }
   }
 
-  async function deleteImage(item) {
-    if (!confirm(`Supprimer définitivement « ${item.name} » ?`)) return;
+  async function deleteMedia(item) {
+    if (!window.confirm(`Supprimer définitivement « ${item.name} » ? Cette action ne peut pas être annulée.`)) return;
     setError(''); setNotice('');
     const { error: removeError } = await sb.storage.from(BUCKET).remove([item.path]);
-    if (removeError) return setError(removeError.message);
+    if (removeError) return setError(safeError(removeError, 'Suppression impossible.'));
     setItems((current) => current.filter((x) => x.path !== item.path));
-    setNotice('Image supprimée.');
+    setNotice('Fichier supprimé de la médiathèque.');
   }
 
   return (
@@ -147,9 +200,15 @@ export default function MediaLibrary() {
         <div>
           <span className="media-kicker">BIBLIOTHÈQUE VISUELLE</span>
           <h1>Médiathèque</h1>
-          <p className="muted">Centralise les images de la boutique. Importe, prévisualise et récupère leurs adresses.</p>
+          <p className="muted">Toutes les images et vidéos de SWEETY au même endroit. Importe, prévisualise et copie leurs adresses.</p>
         </div>
-        <button className="btn btn--ghost" type="button" onClick={loadMedia} disabled={loading}>↻ Actualiser</button>
+        <button className="btn btn--ghost" type="button" onClick={loadMedia} disabled={loading || busy}>↻ Actualiser</button>
+      </div>
+
+      <div className="media-stats">
+        <div className="float-card"><strong>{counts.all}</strong><span>Fichiers</span></div>
+        <div className="float-card"><strong>{counts.image}</strong><span>Images</span></div>
+        <div className="float-card"><strong>{counts.video}</strong><span>Vidéos</span></div>
       </div>
 
       {notice && <p className="msg msg--ok" role="status">{notice}</p>}
@@ -158,49 +217,52 @@ export default function MediaLibrary() {
       <section className="float-card media-upload">
         <div className="media-upload-copy">
           <span className="media-upload-icon">＋</span>
-          <div><strong>Importer des images</strong><p className="muted">JPG, PNG, WebP, GIF ou SVG · 5 Mo maximum par image · import multiple accepté.</p></div>
+          <div><strong>Ajouter des médias</strong><p className="muted">Images jusqu’à 12 Mo · Vidéos MP4, WebM ou MOV jusqu’à 100 Mo · import multiple.</p></div>
         </div>
         <div className="media-upload-controls">
           <label className="media-category">Classer dans
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              {CATEGORIES.map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+              {CATEGORIES.filter(([key]) => key !== 'other').map(([key, label]) => <option value={key} key={key}>{label}</option>)}
             </select>
           </label>
           <label className="btn media-file-button">
-            {busy ? 'Importation…' : 'Choisir des images'}
-            <input type="file" accept="image/*" multiple disabled={busy} onChange={uploadFiles} />
+            {busy ? 'Importation…' : 'Choisir des fichiers'}
+            <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v" multiple disabled={busy} onChange={uploadFiles} />
           </label>
         </div>
       </section>
 
       <div className="media-toolbar">
-        <div className="media-filters" aria-label="Filtrer les images">
-          <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>Toutes <span>{items.length}</span></button>
-          {CATEGORIES.map(([key, label]) => <button type="button" key={key} className={filter === key || filter === `library/${key}` ? 'active' : ''} onClick={() => setFilter(key === 'other' ? 'other' : key)}>{label}</button>)}
+        <div className="media-filters" aria-label="Filtrer les médias">
+          <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>Tout <span>{counts.all}</span></button>
+          <button type="button" className={filter === 'images' ? 'active' : ''} onClick={() => setFilter('images')}>Images</button>
+          <button type="button" className={filter === 'videos' ? 'active' : ''} onClick={() => setFilter('videos')}>Vidéos <span>{counts.video}</span></button>
+          {CATEGORIES.map(([key, label]) => <button type="button" key={key} className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}>{label}</button>)}
         </div>
-        <input className="media-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une image…" aria-label="Rechercher une image" />
+        <input className="media-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher un fichier…" aria-label="Rechercher un média" />
       </div>
 
-      {loading ? <p className="empty">Chargement des images…</p> : visible.length ? (
+      {loading ? <p className="empty">Chargement des médias…</p> : visible.length ? (
         <div className="media-grid">
           {visible.map((item) => (
             <article className="float-card media-card" key={item.path}>
               <a className="media-preview" href={item.url} target="_blank" rel="noreferrer" aria-label={`Ouvrir ${item.name}`}>
-                <img src={item.url} alt={item.name} loading="lazy" />
+                {item.type === 'video' ? <video src={item.url} muted playsInline preload="metadata" /> : <img src={item.url} alt={item.name} loading="lazy" />}
+                <span className={`media-type-badge media-type-badge--${item.type}`}>{item.type === 'video' ? '▶ VIDÉO' : 'IMAGE'}</span>
               </a>
               <div className="media-card-body">
                 <strong title={item.name}>{item.name}</strong>
                 <small>{item.category} · {humanSize(item.size)}</small>
                 <div className="media-card-actions">
-                  <button className="btn btn--ghost sm" type="button" onClick={() => copyUrl(item.url)}>Copier l’URL</button>
-                  <button className="link-danger" type="button" onClick={() => deleteImage(item)}>Supprimer</button>
+                  <button className="btn btn--ghost sm" type="button" onClick={() => copyUrl(item.url)}>Copier l’adresse</button>
+                  <button className="link-danger" type="button" onClick={() => deleteMedia(item)}>Supprimer</button>
                 </div>
               </div>
             </article>
           ))}
         </div>
-      ) : <div className="float-card media-empty"><strong>Aucune image trouvée</strong><p className="muted">Importe tes premières images ou modifie les filtres.</p></div>}
-      <p className="media-footnote">Les fichiers sont enregistrés dans le bucket Supabase « media ». Les images déjà utilisées par la boutique restent dans leurs dossiers actuels.</p>
+      ) : <div className="float-card media-empty"><strong>Aucun média trouvé</strong><p className="muted">Change les filtres ou importe tes premiers fichiers.</p></div>}
+      <p className="media-footnote">Stockage : Supabase « media ». Les fichiers existants des dossiers produits, publicités et storefront restent visibles et ne sont pas déplacés. Pour utiliser une vidéo comme intro, importe-la dans « Vidéos / intro » puis copie son adresse.</p>
     </>
   );
 }
