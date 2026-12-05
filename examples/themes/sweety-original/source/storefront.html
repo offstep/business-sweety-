@@ -655,9 +655,8 @@ const themeAssetUrl=path=>{
 const applyThemeSettings=theme=>{
   const colors=theme?.manifest?.settings?.colors||{},root=document.documentElement;
   const safeColor=value=>typeof value==='string'&&/^(#[0-9a-f]{3,8}|rgba?\([\d.,%\s]+\)|hsla?\([\d.,%\s]+\))$/i.test(value);
-  if(safeColor(colors.background))root.style.setProperty('--bg',colors.background);
-  if(safeColor(colors.text))root.style.setProperty('--fg',colors.text);
-  if(safeColor(colors.accent))root.style.setProperty('--ac',colors.accent);
+  const variables={background:'--bg',text:'--fg',muted:'--mu',accent:'--ac',surface:'--tile',border:'--ln',success:'--ok',error:'--er'};
+  Object.entries(variables).forEach(([key,variable])=>{if(safeColor(colors[key]))root.style.setProperty(variable,colors[key]);});
 };
 const vslug=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const isNew=p=>(NOW-new Date(p.d))/864e5<45,deal=p=>p.s&&(!p.end||new Date(p.end)>=NOW),has=(p,s)=>Object.values(p.av).some(a=>a.includes(s)),pct=p=>Math.round(100-p.s/p.p*100);
