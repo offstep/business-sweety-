@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "slug": "horizon-inspired",
+  "name": "Horizon Inspired",
+  "version": "1.0.0",
+  "assets": ["assets/hero.webp"],
+  "sections": [
+    {"id":"main-hero","type":"hero","enabled":true,"settings":{"title":"Nouvelle saison","image":"assets/hero.webp"}},
+    {"id":"editorial-look","type":"image_text","enabled":true,"settings":{"title":"Le look du moment"}}
+  ],
+  "templates": {"home":["main-hero","editorial-look"]},
+  "settings": {"colors":{"background":"#f7f5f1","text":"#171717","accent":"#b18b70"}}
+}
