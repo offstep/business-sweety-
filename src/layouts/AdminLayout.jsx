@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { sb } from '../lib/supabase.js';
 import '../styles/admin.css';
+import { AdminCtx } from '../pages/admin/common.jsx';
 
 export default function AdminLayout() {
   const [state, setState] = useState('loading');
+  const [feedback, setFeedback] = useState(null);
   const navigate = useNavigate();
+  const notify = (type, message) => setFeedback({ type, message: String(message || '') });
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -33,10 +36,13 @@ export default function AdminLayout() {
     ['/admin/categories', 'Catégories'],
     ['/admin/contenu', 'Contenu'],
     ['/admin/medias', 'Médiathèque'],
+    ['/admin/popups', 'Popups'],
+    ['/admin/notifications', 'Notifications'],
     ['/admin/reglages', 'Réglages'],
     ['/admin/administrateurs', 'Équipe'],
   ];
   return (
+    <AdminCtx.Provider value={{ note: (message) => notify('success', message), fail: (error) => notify('error', error?.message || error) }}>
     <div className="admin admin-shell">
       <header className="admin-header">
         <Link to="/" className="admin-brand"><span className="mark-box">S</span><span><b>SWEETY</b><small>ESPACE ADMINISTRATION</small></span></Link>
@@ -47,6 +53,8 @@ export default function AdminLayout() {
         <button className="link-danger" onClick={async () => { await sb.auth.signOut(); navigate('/compte'); }}>Déconnexion</button>
       </nav>
       <Outlet />
+      {feedback && <div role="status" aria-live="polite" onClick={() => setFeedback(null)} style={{ position: 'fixed', right: 18, bottom: 18, zIndex: 100, maxWidth: 'min(420px, calc(100vw - 36px))', padding: '13px 17px', borderRadius: 14, background: feedback.type === 'error' ? '#8f2929' : '#244d3c', color: '#fff', boxShadow: '0 12px 35px #0003', cursor: 'pointer' }}>{feedback.message} · Fermer</div>}
     </div>
+    </AdminCtx.Provider>
   );
 }
