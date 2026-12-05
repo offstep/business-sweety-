@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { sb } from '../../lib/supabase.js';
 
 const PAGE_DEFS = [
-  ['home', 'Accueil'], ['catalog', 'Catalogue'], ['product', 'Fiche produit'],
-  ['cart', 'Panier'], ['checkout', 'Commande'], ['account', 'Compte client'],
-  ['about', 'À propos'], ['contact', 'Contact'], ['faq', 'FAQ'],
-  ['shipping', 'Livraison & retours'], ['legal', 'Pages légales']
+  ['home', 'Accueil'], ['catalog', 'Catalogue'], ['new', 'Nouveautés'], ['deals', 'Bons plans'],
+  ['product', 'Fiche produit'], ['finder', 'Trouver ma paire'], ['favorites', 'Favoris'], ['compare', 'Comparateur'],
+  ['cart', 'Panier'], ['checkout', 'Commande'], ['account', 'Compte client'], ['orders', 'Commandes'], ['gallery', 'Galerie'],
+  ['about', 'À propos'], ['contact', 'Contact'], ['faq', 'FAQ'], ['shipping', 'Livraison & retours'], ['legal', 'Pages légales']
 ];
 const TYPES = [
   ['hero','Bannière principale'],['rich_text','Texte / éditorial'],['image','Image pleine largeur'],
