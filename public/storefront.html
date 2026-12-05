@@ -665,6 +665,60 @@ h1,h2,h3,.logo,.logo2{font-family:'Space Grotesk',sans-serif;letter-spacing:-.04
 }
 @media(max-width:380px){.w{padding-left:11px;padding-right:11px}.hd{gap:2px}.hd>.ic{width:34px;height:36px}.logo{font-size:24px}.hero{min-height:450px}.lifestyle-scene{min-height:410px}.fo .c{grid-template-columns:1fr}.fo .c>div:first-child{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.lifestyle-scene-image,.lifestyle-scene-content button{transition:none}}
+
+/* Galerie immersive + collections horizontales à profondeur 3D */
+.inspire-wrap{position:relative;margin:18px 0 34px;padding:8px 0 14px}
+.inspire-head,.collection-rail-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 14px}
+.inspire-head small,.collection-rail-head small{display:block;color:var(--mu);font-size:10px;letter-spacing:.18em;font-weight:800}
+.inspire-head h2,.collection-rail-head h2{font-size:clamp(24px,4vw,34px);margin-top:5px}
+.inspire-controls,.collection-rail-controls{display:flex;gap:8px;flex:none}
+.inspire-controls button,.collection-rail-controls button{width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--tile);font-size:20px;transition:transform .2s,background .2s}
+.inspire-controls button:hover,.collection-rail-controls button:hover{transform:translateY(-3px);background:var(--fg);color:var(--bg)}
+.inspire-track,.collection-rail{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 3px 20px;scrollbar-width:none;perspective:1200px}
+.inspire-track::-webkit-scrollbar,.collection-rail::-webkit-scrollbar{display:none}
+.inspire-card{position:relative;flex:0 0 min(76vw,370px);height:clamp(250px,37vw,430px);overflow:hidden;border:0;border-radius:20px;padding:0;text-align:left;background:#24212a;color:white;scroll-snap-align:center;isolation:isolate;transform:perspective(1000px) rotateY(-3deg) translateZ(0);transform-origin:center;box-shadow:0 16px 35px #0002;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.inspire-card:nth-child(even){transform:perspective(1000px) rotateY(3deg) translateZ(0)}
+.inspire-card:hover,.inspire-card:focus-visible{transform:perspective(1000px) rotateY(0) translateY(-7px) scale(1.015);box-shadow:0 25px 50px #0003}
+.inspire-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.inspire-card:hover img{transform:scale(1.08)}
+.inspire-card:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(transparent,#08070bd9);z-index:1}
+.inspire-card-copy{position:absolute;z-index:2;left:20px;right:20px;bottom:18px;display:grid;gap:5px}
+.inspire-card-copy small{font-size:10px;letter-spacing:.18em;font-weight:800;color:#f4d9c2}
+.inspire-card-copy b{font:700 clamp(21px,3vw,30px)/1.05 'Playfair Display',Georgia,serif}
+.inspire-card-copy span{font-size:12px;color:#ffffffd9}
+.inspire-card-arrow{position:absolute;z-index:2;right:16px;top:16px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ffffffd9;color:#17151d;font-size:20px;box-shadow:0 8px 20px #0002}
+.collection-rail-section{padding:26px 0 32px;overflow:hidden}
+.collection-rail{gap:16px}
+.collection-rail-card{position:relative;flex:0 0 clamp(210px,24vw,285px);min-height:330px;border:1px solid var(--ln);border-radius:22px;overflow:hidden;padding:0;text-align:left;background:var(--tile);scroll-snap-align:center;isolation:isolate;transform-style:preserve-3d;perspective:900px;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.collection-rail-card:nth-child(3n+2){margin-top:22px}
+.collection-rail-card:hover,.collection-rail-card:focus-visible{transform:perspective(900px) rotateY(-7deg) rotateX(2deg) translateY(-8px);box-shadow:18px 24px 45px #0002}
+.collection-rail-art{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 18%,var(--tile)),var(--tile))}
+.collection-rail-art:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:color-mix(in srgb,var(--ac) 22%,transparent);filter:blur(2px);transform:translate(36px,-26px) translateZ(22px)}
+.collection-rail-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.collection-rail-card:hover .collection-rail-art img{transform:scale(1.08) rotate(-2deg)}
+.collection-rail-card .collection-rail-overlay{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#101010d9);z-index:2}
+.collection-rail-copy{position:absolute;z-index:3;left:18px;right:18px;bottom:18px;color:white;display:grid;gap:5px;transform:translateZ(35px)}
+.collection-rail-copy small{font-size:10px;letter-spacing:.17em;font-weight:800;color:#f3d9c7}
+.collection-rail-copy b{font:700 27px/1.05 'Playfair Display',Georgia,serif}
+.collection-rail-copy span{font-size:12px;color:#ffffffd9}
+.collection-rail-copy em{font-style:normal;font-size:12px;font-weight:700;margin-top:8px}
+.collection-rail-progress{height:3px;background:var(--ln);border-radius:5px;margin:4px 3px 0;overflow:hidden}
+.collection-rail-progress span{display:block;height:100%;width:22%;background:var(--ac);border-radius:5px;transition:width .25s}
+@media(max-width:700px){
+ .inspire-wrap{margin:12px 0 24px}
+ .inspire-head,.collection-rail-head{align-items:center}
+ .inspire-head h2,.collection-rail-head h2{font-size:24px}
+ .inspire-controls button,.collection-rail-controls button{width:36px;height:36px}
+ .inspire-track,.collection-rail{gap:11px;padding:5px 2px 16px;margin-right:-18px;padding-right:18px}
+ .inspire-card{flex-basis:82vw;height:clamp(245px,76vw,350px);border-radius:17px;transform:none}
+ .inspire-card:nth-child(even){transform:none}
+ .inspire-card-copy{left:15px;right:15px;bottom:15px}
+ .collection-rail-card{flex-basis:72vw;min-height:300px;border-radius:19px}
+ .collection-rail-card:nth-child(3n+2){margin-top:12px}
+ .collection-rail-copy{left:15px;right:15px;bottom:15px}
+}
+@media(prefers-reduced-motion:reduce){.inspire-track,.collection-rail{scroll-behavior:auto}.inspire-card,.collection-rail-card,.inspire-card img{transition:none}}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -738,6 +792,38 @@ const HeroCarousel=({go})=>{
     ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente" onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i} aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>setActive(i)}></button>`)}</div><button type="button" aria-label="Bannière suivante" onClick=${()=>step(1)}>›</button></div>`}
   </section>`;
 };
+
+const InspirationCarousel=()=>{
+ const {go}=useContext(X),track=React.useRef(null);
+ const products=P.filter(p=>p&&p.images?.[0]).slice(0,4);
+ const moments=[
+  {image:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85',tag:'CITY EDIT · 01',title:'Le style en mouvement',copy:'L’inspiration se trouve à chaque coin de rue.',target:'catalogue'},
+  {image:'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85',tag:'STREET MOOD · 02',title:'Affirmez votre allure',copy:'Des silhouettes qui ne passent pas inaperçues.',target:'catalogue'},
+  {image:'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85',tag:'THE EDIT · 03',title:'Les détails font tout',copy:'Composez votre prochain look.',target:'new'},
+  {image:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=85',tag:'SWEETY MOMENTS · 04',title:'Votre prochain coup de cœur',copy:'Trouvez la paire qui vous ressemble.',target:'catalogue'}
+ ];
+ const cards=[...moments,...products.map((p,i)=>({image:p.images[0],tag:'SÉLECTION SWEETY · 0'+(i+5),title:p.n,copy:F(deal(p)?p.s:p.p),product:p}))];
+ const move=dir=>track.current?.scrollBy({left:dir*Math.min(track.current.clientWidth*.78,380),behavior:'smooth'});
+ return html`<section class="inspire-wrap" aria-label="Galerie inspiration Sweety">
+  <div class="inspire-head"><div><small>UN PEU D’INSPIRATION</small><h2>Le style se vit partout.</h2></div><div class="inspire-controls"><button type="button" aria-label="Images précédentes" onClick=${()=>move(-1)}>‹</button><button type="button" aria-label="Images suivantes" onClick=${()=>move(1)}>›</button></div></div>
+  <div class="inspire-track" ref=${track}>${cards.map((item,i)=>html`<button type="button" class="inspire-card" key=${item.product?.id||item.tag} onClick=${()=>item.product?go('product',{id:item.product.id}):go(item.target||'catalogue')}>
+   <img src=${item.image} alt=${item.title} loading=${i<2?'eager':'lazy'}/><span class="inspire-card-arrow">↗</span><span class="inspire-card-copy"><small>${item.tag}</small><b>${item.title}</b><span>${item.copy}</span></span>
+  </button>`)}</div>
+ </section>`;
+};
+const CollectionRail=()=>{
+ const {go}=useContext(X),track=React.useRef(null),[progress,setProgress]=useState(0);
+ const move=dir=>track.current?.scrollBy({left:dir*Math.min(track.current.clientWidth*.78,340),behavior:'smooth'});
+ const onScroll=()=>{const el=track.current;if(el){const max=el.scrollWidth-el.clientWidth;setProgress(max>0?Math.max(0,Math.min(100,el.scrollLeft/max*100)):100)}};
+ const entries=CATS.map((name,i)=>{const products=P.filter(p=>p.cat===name),p=products.find(x=>x.images?.[0]);const image=VISUALS['category_'+vslug(name)]||p?.images?.[0]||['https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80','https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80','https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80'][i%3];return {name,products,image,i}});
+ return html`<section class="collection-rail-section">
+  <div class="collection-rail-head"><div><small>CHOISISSEZ VOTRE UNIVERS</small><h2>Les collections Sweety</h2></div><div class="collection-rail-controls"><button type="button" aria-label="Collections précédentes" onClick=${()=>move(-1)}>‹</button><button type="button" aria-label="Collections suivantes" onClick=${()=>move(1)}>›</button></div></div>
+  <div class="collection-rail" ref=${track} onScroll=${onScroll}>${entries.map(item=>html`<button type="button" class="collection-rail-card" key=${item.name} onClick=${()=>go('catalogue',{cat:item.name})}>
+   <span class="collection-rail-art"><img src=${item.image} alt=${item.name} loading="lazy"/></span><span class="collection-rail-overlay"></span><span class="collection-rail-copy"><small>COLLECTION · 0${item.i+1}</small><b>${item.name}</b><span>${item.products.length} modèle${item.products.length>1?'s':''} à découvrir</span><em>Explorer l’univers ↗</em></span>
+  </button>`)}</div><div class="collection-rail-progress" aria-hidden="true"><span style=${{width:Math.max(12,progress)+'%'}}></span></div>
+ </section>`;
+};
+
 const LookMoment=()=>{
   const {go}=useContext(X);
   const featured=best.slice(0,3),cover=VISUALS.look||featured.find(p=>p.images?.[0])?.images?.[0];
@@ -771,7 +857,7 @@ const PartnerAds=({placement='accueil'})=>{
 };
 const Home=()=>{const {go,ed}=useContext(X),R={
 hero:()=>html`<${HeroCarousel} go=${go}/>`,
-photoA:()=>React.createElement(LifestyleScene,{slot:0}),
+photoA:()=>html`<${InspirationCarousel}/>`,
 photoB:()=>React.createElement(LifestyleScene,{slot:1}),
 photoC:()=>React.createElement(LifestyleScene,{slot:2}),
 photoD:()=>React.createElement(LifestyleScene,{slot:3}),
@@ -785,7 +871,7 @@ brands:()=>html`<${Brands}/>`,
 edit:()=>ed.on?html`<${Sec} t=${ed.title}><p class="pr" style=${{margin:'-8px 0 16px'}}>${ed.text}</p><${Grid} l=${ed.ids.map(i=>P.find(p=>p.id==i)).filter(Boolean)}/><//>`:null,
 look:()=>html`<${LookMoment}/>`,
 mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button class="mt" key=${s} style=${{background:T(P.find(p=>p.st==s))+'40'}} onClick=${()=>go('catalogue',{st:s})}><${Shoe} c=${T(P.find(p=>p.st==s))} v=${i%3} src=${VISUALS['style_'+vslug(s)]}/><b class="mtl">${s}</b></button>`)}</div><//>`,
-cols:()=>html`<${Sec} t="Collections"><div class="cl">${CATS.map((c,i)=>html`<button class="clt" key=${c} onClick=${()=>go('catalogue',{cat:c})}><span class="m"><${Shoe} c=${T(P.find(p=>p.cat==c))} v=${i%3} src=${VISUALS['category_'+vslug(c)]}/></span><b>${c}</b><small>${P.filter(p=>p.cat==c).length} modèle${P.filter(p=>p.cat==c).length>1?'s':''}</small></button>`)}</div><//>`,
+cols:()=>html`<${CollectionRail}/>`,
 promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
 return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}</div>`};
