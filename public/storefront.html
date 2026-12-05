@@ -589,7 +589,8 @@ return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key
 const HomeProductDrawers=()=>{
   const {go}=useContext(X);
   const [opened,setOpened]=useState(null);
-  const drawers=(Array.isArray(VISUALS.home_drawers)?VISUALS.home_drawers:[]).filter(d=>d&&d.active!==false);
+  const savedDrawers=Array.isArray(VISUALS.home_drawers)?VISUALS.home_drawers:null;
+  const drawers=(savedDrawers|| (CATS.length?[{id:'sweety-default-drawer',title:'Explorer nos collections',text:'Ouvre le tiroir et choisis ton univers.',active:true,doors:CATS.map((category,index)=>({id:'sweety-default-door-'+index,title:category,category,active:true}))}]:[])).filter(d=>d&&d.active!==false);
   if(!drawers.length)return null;
   return html`<section class="home-drawers sec"><div class="sh"><h2>Les tiroirs Sweety</h2><span class="drawer-hint">Ouvre un tiroir, choisis ta porte</span></div>
     <div class="drawer-list">${drawers.map((drawer,index)=>html`<article class=${'product-drawer '+(opened===drawer.id?'is-open':'')} key=${drawer.id||index}>
