@@ -30,7 +30,7 @@ export function validateThemeManifest(manifest) {
     assert(typeof section.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(section.id), 'ID de section invalide.');
     assert(!ids.has(section.id), 'ID de section dupliqué.');
     ids.add(section.id);
-    assert(ALLOWED_TYPES.has(section.type), \`Type de section non pris en charge : \${section.type || 'inconnu'}.\`);
+    assert(ALLOWED_TYPES.has(section.type), `Type de section non pris en charge : ${section.type || 'inconnu'}.`);
     assert(!('script' in section) && !('html' in section) && !('javascript' in section), 'Code exécutable interdit dans une section.');
   }
   if (manifest.assets !== undefined) {
@@ -61,14 +61,14 @@ export async function installStoreTheme({ manifest, files = [], activate = false
     const path = safeAssetPath(item?.path);
     const file = item?.file;
     assert(typeof File !== 'undefined' && file instanceof File, 'Fichier de thème manquant.');
-    assert(ALLOWED_MIME.has(file.type), \`Format non autorisé : \${file.type || file.name}.\`);
+    assert(ALLOWED_MIME.has(file.type), `Format non autorisé : ${file.type || file.name}.`);
     assert(file.size > 0 && file.size <= MAX_PACKAGE_BYTES, 'Fichier vide ou trop volumineux.');
-    if (expected.size) assert(expected.has(path), \`Fichier non déclaré : \${path}.\`);
+    if (expected.size) assert(expected.has(path), `Fichier non déclaré : ${path}.`);
     return { path, file };
   });
   if (expected.size) {
     const uploaded = new Set(prepared.map(item => item.path));
-    for (const path of expected) assert(uploaded.has(path), \`Fichier déclaré manquant : \${path}.\`);
+    for (const path of expected) assert(uploaded.has(path), `Fichier déclaré manquant : ${path}.`);
   }
   const { data: authData, error: authError } = await sb.auth.getUser();
   if (authError) throw authError;
@@ -87,7 +87,7 @@ export async function installStoreTheme({ manifest, files = [], activate = false
   const uploadedPaths = [];
   try {
     for (const item of prepared) {
-      const storagePath = \`\${themeId}/\${item.path}\`;
+      const storagePath = `${themeId}/${item.path}`;
       const { error } = await sb.storage.from(THEME_BUCKET).upload(storagePath,item.file,{contentType:item.file.type,cacheControl:'31536000',upsert:false});
       if (error) throw error;
       uploadedPaths.push(storagePath);
