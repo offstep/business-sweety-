@@ -955,7 +955,7 @@ const Shoe=({c,v=0,src,alt=''})=>src?html`<img src=${src} alt=${alt} loading="la
 const T=p=>p.colorMeta?.[Object.keys(p.av)[0]]||COL[Object.keys(p.av)[0]]||'#d8d3ca';
 const Card=({p})=>{const {go,favs,tog,cmp,togC}=useContext(X),on=favs.includes(p.id),ci=cmp.includes(p.id);
 return html`<article class="card"><button class="fav" aria-label=${on?'Retirer des favoris':'Ajouter aux favoris'} aria-pressed=${on} onClick=${()=>tog(p.id)}>${on?'♥':'♡'}</button><button class="fav c" aria-label=${ci?'Retirer de la comparaison':'Comparer'} aria-pressed=${ci} title=${cmp.length>=3&&!ci?'3 produits maximum':'Comparer'} onClick=${()=>togC(p.id)}>${I.compare}</button>
-<a href="#" onClick=${e=>{e.preventDefault();go('product',{id:p.id})}}><div class=${"tile "+(p.n.toLowerCase().includes("new balance 1906r")?"tile-nb1906":"")}><${Shoe} c=${T(p)} src=${p.images?.[0]} alt=${p.n}/>${isNew(p)&&html`<span class="b">Nouveau</span>`}${deal(p)&&html`<span class="b s">−${pct(p)} %</span>`}</div>
+<a href="#" onClick=${e=>{e.preventDefault();go('product',{id:p.id})}}><div class=${"tile "+(p.n.toLowerCase().includes("new balance 1906r")?"tile-nb1906":"")}><${Shoe} c=${T(p)} src=${p.coverImage||p.images?.[0]} alt=${p.n}/>${isNew(p)&&html`<span class="b">Nouveau</span>`}${deal(p)&&html`<span class="b s">−${pct(p)} %</span>`}</div>
 <h3>${p.n}</h3><p class="pr">${deal(p)&&html`<s>${F(p.p)}</s> `}<b>${F(deal(p)?p.s:p.p)}</b></p>${deal(p)&&p.end&&html`<p class="pr">Jusqu’au ${new Date(p.end).toLocaleDateString('fr-FR')}</p>`}</a></article>`};
 const Grid=({l})=>l.length?html`<div class="gr">${l.map(p=>html`<${Card} key=${p.id} p=${p}/>`)}</div>`:html`<${Empty} t="Aucun produit ne correspond." b="Voir le catalogue" to="catalogue"/>`;
 const Empty=({t,b,to})=>{const {go}=useContext(X);return html`<div class="em"><p>${t}</p>${b&&html`<button class="bt" onClick=${()=>go(to)}>${b}</button>`}</div>`};
@@ -997,8 +997,8 @@ const InspirationCarousel=()=>{
  const {go}=useContext(X),track=React.useRef(null);
  const uploaded=['https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/add8ddf9-2900-4e98-bdcb-e8cd9d749eee.jpeg','https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/7f02e58f-823c-4efe-b322-70d21476a54f.jpeg','https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/793bfd57-5f90-41b0-92a1-4f032de2a036.jpeg','https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/c7f02ad2-616c-4ae5-b1d9-d87d8c705cad.jpeg'];
  const cards=uploaded.map((image,i)=>({image,tag:'SWEETY EDIT · 0'+(i+1),title:'Le style se vit partout',copy:'Découvrez notre univers.'}));
- const products=P.filter(p=>p&&p.images?.[0]).slice(0,4);
- const all=[...cards,...products.map((p,i)=>({image:p.images[0],tag:'SÉLECTION SWEETY · 0'+(i+5),title:p.n,copy:F(deal(p)?p.s:p.p),product:p}))];
+ const products=P.filter(p=>p&&(p.coverImage||p.images?.[0])).slice(0,4);
+ const all=[...cards,...products.map((p,i)=>({image:p.coverImage||p.images[0],tag:'SÉLECTION SWEETY · 0'+(i+5),title:p.n,copy:F(deal(p)?p.s:p.p),product:p}))];
  const move=dir=>track.current?.scrollBy({left:dir*Math.min(track.current.clientWidth*.78,380),behavior:'smooth'});
  return html`<section class="inspire-wrap" aria-label="Galerie inspiration Sweety">
   <div class="inspire-head"><div><small>UN PEU D’INSPIRATION</small><h2>Le style se vit partout.</h2></div><div class="inspire-controls"><button type="button" aria-label="Images précédentes" onClick=${()=>move(-1)}>‹</button><button type="button" aria-label="Images suivantes" onClick=${()=>move(1)}>›</button></div></div>
@@ -1402,7 +1402,7 @@ async function loadSweetyData(){
     const colorImageLists=Object.fromEntries(colors.map(x=>[x.label,(x.image_ids?.length?x.image_ids:(x.image_id?[x.image_id]:[])).map(id=>imageById.get(id)?.url).filter(Boolean)]).filter(x=>x[1].length));
     const colorImages=Object.fromEntries(Object.entries(colorImageLists).map(([label,urls])=>[label,urls[0]]));
     return {id:raw.id,n:raw.name,cat:categoryById.get(raw.category_id)||'Chaussures',st:categoryById.get(raw.category_id)||'Chaussures',
-      p:Number(raw.price)||0,d:raw.created_at,pop:raw.is_popular?100:0,av,images:productImages,colorMeta,colorImages,colorImageLists,
+      p:Number(raw.price)||0,d:raw.created_at,pop:raw.is_popular?100:0,av,images:productImages,coverImage:raw.cover_image_url||null,colorMeta,colorImages,colorImageLists,
       sizeOptionName:sizeOpt?.name||'Pointure',colorOptionName:colorOpt?.name||null,extraOptions,description:raw.description||''};
   }).filter(p=>p.p>0);
   A=[];
