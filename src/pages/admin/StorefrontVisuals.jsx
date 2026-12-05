@@ -41,13 +41,43 @@ export default function StorefrontVisuals() {
   const slides = Array.isArray(config.hero_slides) ? config.hero_slides : [];
 
   const extraSections = Array.isArray(config.home_sections) ? config.home_sections : [];
+  const drawers = Array.isArray(config.home_drawers) ? config.home_drawers : [];
+  const blankDoor = () => ({ id: `door_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, title: 'Nouvelle porte', text: '', category: categories[0]?.name || '', image: '', active: true });
+  const blankDrawer = () => ({ id: `drawer_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, title: 'Explorer nos collections', text: 'Choisis une porte pour découvrir nos produits.', cover: '', active: true, doors: [blankDoor(), blankDoor()] });
   const blankSection = (type='video') => ({
     id: `home_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
-    type, active: true, title: type === 'video' ? 'La boutique en mouvement' : 'Découvrir notre univers',
-    text: '', mediaUrl: '', pageTitle: 'Bienvenue dans notre sélection',
+    type, active: true, title: type === 'video' ? 'La boutique en mouvement' : type === 'products' ? 'Notre sélection du moment' : 'Découvrir notre univers',
+    text: '', mediaUrl: '', category: categories[0]?.name || '', pageTitle: 'Bienvenue dans notre sélection',
     pageText: '', pageMediaUrl: '', pageMediaType: 'image',
     buttonLabel: 'Découvrir la collection', buttonTarget: 'catalogue',
   });
+  function patchDrawer(index, patch) {
+    setConfig((current) => { const next=[...(current.home_drawers||[])]; next[index]={...next[index],...patch}; return {...current,home_drawers:next}; });
+  }
+  function patchDoor(drawerIndex, doorIndex, patch) {
+    setConfig((current) => { const next=[...(current.home_drawers||[])]; const doors=[...(next[drawerIndex]?.doors||[])]; doors[doorIndex]={...doors[doorIndex],...patch}; next[drawerIndex]={...next[drawerIndex],doors}; return {...current,home_drawers:next}; });
+  }
+  function moveDrawer(index, delta) {
+    setConfig((current) => { const next=[...(current.home_drawers||[])]; const target=index+delta; if(target<0||target>=next.length)return current; [next[index],next[target]]=[next[target],next[index]]; return {...current,home_drawers:next}; });
+  }
+  async function uploadDrawerImage(drawerIndex, doorIndex, file) {
+    if(!file)return;
+    if(!file.type.startsWith('image/'))return setError('Choisis une image.');
+    if(file.size>5*1024*1024)return setError('Image trop lourde (5 Mo maximum).');
+    const key=`drawer_${drawerIndex}_${doorIndex===null?'cover':doorIndex}`;
+    setBusy(key);setError('');setNotice('');
+    try{
+      const url=await upload(file,'storefront');
+      setConfig(current=>{
+        const next=[...(current.home_drawers||[])];
+        if(doorIndex===null)next[drawerIndex]={...next[drawerIndex],cover:url};
+        else{const doors=[...(next[drawerIndex]?.doors||[])];doors[doorIndex]={...doors[doorIndex],image:url};next[drawerIndex]={...next[drawerIndex],doors};}
+        return {...current,home_drawers:next};
+      });
+      setNotice('Image du tiroir importée. Enregistre pour publier.');
+    }catch(e){setError(e.message||'Import impossible.');}
+    finally{setBusy('');}
+  }
   async function uploadSectionMedia(index, field, file) {
     if (!file) return;
     const isVideo = file.type.startsWith('video/');
@@ -212,6 +242,7 @@ export default function StorefrontVisuals() {
           <div><strong>Sections vidéo et pages immersives</strong><p className="muted">Ajoute des vidéos directement sur l’accueil ou crée des sections qui ouvrent une vraie page de présentation dans la boutique.</p></div>
           <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
             <button className="btn btn--ghost" type="button" onClick={()=>setConfig(c=>({...c,home_sections:[...(c.home_sections||[]),blankSection('video')]}))}>+ Section vidéo</button>
+            <button className="btn btn--ghost" type="button" onClick={()=>setConfig(c=>({...c,home_sections:[...(c.home_sections||[]),blankSection('products')]}))}>+ Section produits</button>
             <button className="btn" type="button" onClick={()=>setConfig(c=>({...c,home_sections:[...(c.home_sections||[]),blankSection('page')]}))}>+ Section avec prépage</button>
           </div>
         </div>
@@ -230,13 +261,19 @@ export default function StorefrontVisuals() {
               <div className="two" style={{marginTop:12}}>
                 <label>Type de section
                   <select value={section.type||'video'} onChange={e=>patchSection(index,{type:e.target.value})}>
-                    <option value="video">Vidéo sur l’accueil</option><option value="page">Carte qui ouvre une prépage</option>
+                    <option value="video">Vidéo sur l’accueil</option><option value="products">Grille de produits</option><option value="page">Carte qui ouvre une prépage</option>
                   </select>
                 </label>
                 <label>Titre sur l’accueil<input value={section.title||''} onChange={e=>patchSection(index,{title:e.target.value})} placeholder="Titre de la section"/></label>
               </div>
               <label style={{display:'block',marginTop:10}}>Texte sur l’accueil<textarea rows={2} value={section.text||''} onChange={e=>patchSection(index,{text:e.target.value})} placeholder="Petite phrase de présentation"/></label>
-              {section.type==='video' ? (
+              {section.type==='products' ? (
+                <label style={{display:'block',marginTop:10}}>Catégorie de produits
+                  <select value={section.category||''} onChange={e=>patchSection(index,{category:e.target.value})}>
+                    <option value="">Toutes les catégories</option>{categories.map(category=><option key={category.id} value={category.name}>{category.name}</option>)}
+                  </select>
+                </label>
+              ) : section.type==='video' ? (
                 <div style={{display:'grid',gap:8,marginTop:10}}>
                   {section.mediaUrl && <video src={section.mediaUrl} controls muted playsInline style={{width:'100%',maxHeight:300,background:'#111',borderRadius:12}}/>}
                   <label className="btn btn--ghost sm" style={{display:'inline-flex',justifyContent:'center'}}>
@@ -267,6 +304,62 @@ export default function StorefrontVisuals() {
             </article>
           ))}
           {!extraSections.length && <p className="muted">Aucune section personnalisée pour le moment. Ajoute une vidéo ou une prépage ci-dessus.</p>}
+        </div>
+      </div>
+
+
+      <div className="float-card" style={{padding:16,marginBottom:20}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+          <div><strong>Tiroirs produits et portes de collections</strong><p className="muted">Chaque tiroir s’ouvre sur plusieurs portes. Une porte conduit directement à une catégorie du catalogue.</p></div>
+          <button className="btn" type="button" onClick={()=>setConfig(c=>({...c,home_drawers:[...(c.home_drawers||[]),blankDrawer()]}))}>+ Créer un tiroir</button>
+        </div>
+        <div style={{display:'grid',gap:14,marginTop:16}}>
+          {drawers.map((drawer,index)=>(
+            <article className="float-card" key={drawer.id||index} style={{padding:14,border:'1px solid var(--line,#e7e2da)'}}>
+              <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',flexWrap:'wrap'}}>
+                <strong>Tiroir {index+1} · {drawer.title||'Sans titre'}</strong>
+                <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+                  <button type="button" className="btn btn--ghost sm" disabled={index===0} onClick={()=>moveDrawer(index,-1)}>↑</button>
+                  <button type="button" className="btn btn--ghost sm" disabled={index===drawers.length-1} onClick={()=>moveDrawer(index,1)}>↓</button>
+                  <button type="button" className="btn btn--ghost sm" onClick={()=>patchDrawer(index,{active:drawer.active===false})}>{drawer.active===false?'Activer':'Désactiver'}</button>
+                  <button type="button" className="link-danger" onClick={()=>setConfig(c=>({...c,home_drawers:(c.home_drawers||[]).filter((_,i)=>i!==index)}))}>Supprimer</button>
+                </div>
+              </div>
+              <div className="two" style={{marginTop:12}}>
+                <label>Nom du tiroir<input value={drawer.title||''} onChange={e=>patchDrawer(index,{title:e.target.value})} placeholder="Ex. Les collections Sweety"/></label>
+                <label>Phrase d’accroche<input value={drawer.text||''} onChange={e=>patchDrawer(index,{text:e.target.value})} placeholder="Une phrase courte"/></label>
+              </div>
+              <div style={{display:'flex',alignItems:'center',gap:12,marginTop:10,flexWrap:'wrap'}}>
+                {drawer.cover&&<img src={drawer.cover} alt="" style={{width:76,height:76,objectFit:'cover',borderRadius:12}}/>}
+                <label className="btn btn--ghost sm">{busy===`drawer_${index}_cover`?'Importation…':drawer.cover?'Changer la couverture':'Ajouter une couverture'}<input hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={!!busy} onChange={e=>{uploadDrawerImage(index,null,e.target.files?.[0]);e.target.value='';}}/></label>
+              </div>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:16,gap:10}}>
+                <b>Portes ({(drawer.doors||[]).length})</b>
+                <button className="btn btn--ghost sm" type="button" onClick={()=>patchDrawer(index,{doors:[...(drawer.doors||[]),blankDoor()]})}>+ Ajouter une porte</button>
+              </div>
+              <div className="media-grid" style={{marginTop:10}}>
+                {(drawer.doors||[]).map((door,doorIndex)=>(
+                  <article className="float-card media-card" key={door.id||doorIndex}>
+                    {door.image&&<div className="media-preview" style={{aspectRatio:'16 / 10'}}><img src={door.image} alt={door.title||''}/></div>}
+                    <div className="media-card-body" style={{display:'grid',gap:8}}>
+                      <strong>Porte {doorIndex+1}</strong>
+                      <input value={door.title||''} placeholder="Nom de la porte" onChange={e=>patchDoor(index,doorIndex,{title:e.target.value})}/>
+                      <input value={door.text||''} placeholder="Petite description" onChange={e=>patchDoor(index,doorIndex,{text:e.target.value})}/>
+                      <select value={door.category||''} onChange={e=>patchDoor(index,doorIndex,{category:e.target.value})}>
+                        <option value="">Tout le catalogue</option>{categories.map(category=><option key={category.id} value={category.name}>{category.name}</option>)}
+                      </select>
+                      <label className="btn btn--ghost sm">{busy===`drawer_${index}_${doorIndex}`?'Importation…':door.image?'Changer l’image':'Ajouter une image'}<input hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={!!busy} onChange={e=>{uploadDrawerImage(index,doorIndex,e.target.files?.[0]);e.target.value='';}}/></label>
+                      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8}}>
+                        <button type="button" className="btn btn--ghost sm" onClick={()=>patchDoor(index,doorIndex,{active:door.active===false})}>{door.active===false?'Activer':'Masquer'}</button>
+                        <button type="button" className="link-danger" onClick={()=>patchDrawer(index,{doors:(drawer.doors||[]).filter((_,i)=>i!==doorIndex)})}>Supprimer</button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </article>
+          ))}
+          {!drawers.length&&<p className="muted">Aucun tiroir pour le moment. Crée ton premier tiroir et ajoute ses portes.</p>}
         </div>
       </div>
 
