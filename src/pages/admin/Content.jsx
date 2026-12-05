@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { useState } from 'react';
 import { sb } from '../../lib/supabase';
 import { fcfa } from '../../lib/utils';
 import { Badge, DateFields, Del, Form, Loading, Thumb, Toggle, iso, period, upload, useAdmin, useLoad } from './common';
@@ -139,24 +140,28 @@ export function SectionEdit() {
 const KINDS = { info: 'Information', promo: 'Promotion', nouveau: 'Nouveauté', livraison: 'Livraison' };
 export function Notifications() {
   const { note } = useAdmin();
+  const [editing, setEditing] = useState(null);
   const { data, reload } = useLoad(async () => (await sb.from('notifications').select('*').order('created_at', { ascending: false })).data ?? []);
   if (!data) return <Loading />;
   return (
     <>
-      <h1>Notifications</h1><p className="muted">Messages visibles par tous les clients dans la cloche.</p>
-      <Form className="float-card form-col" reset onSubmit={async (f) => {
-        const { error } = await sb.from('notifications').insert({ kind: f.get('kind'), title: String(f.get('title')).trim(), body: String(f.get('body')).trim() || null, link_url: String(f.get('link_url')).trim() || null });
-        if (error) throw error; note('Publiée.'); reload();
+      <h1>Notifications</h1><p className="muted">Messages publiés dans le centre de notifications de la boutique.</p>
+      <Form key={editing?.id || 'new-notification'} className="float-card form-col" reset={!editing} onSubmit={async (f) => {
+        const payload = { kind: f.get('kind'), title: String(f.get('title')).trim(), body: String(f.get('body')).trim() || null, link_url: String(f.get('link_url')).trim() || null };
+        const result = editing ? await sb.from('notifications').update(payload).eq('id', editing.id) : await sb.from('notifications').insert(payload);
+        if (result.error) throw result.error;
+        note(editing ? 'Notification modifiée.' : 'Notification publiée.');
+        setEditing(null); reload();
       }}>
-        <label>Type (icône et couleur)<select name="kind" defaultValue="info">{Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        <label>Titre<input name="title" required maxLength={120} /></label>
-        <label>Message<textarea name="body" rows={3} maxLength={500} /></label>
-        <label>Lien (facultatif, ex. catalogue)<input name="link_url" /></label>
-        <button className="btn" type="submit">Publier</button>
+        <label>Type<select name="kind" defaultValue={editing?.kind || 'info'}>{Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label>Titre<input name="title" required maxLength={120} defaultValue={editing?.title || ''} /></label>
+        <label>Message<textarea name="body" rows={3} maxLength={500} defaultValue={editing?.body || ''} /></label>
+        <label>Lien (facultatif, ex. catalogue)<input name="link_url" defaultValue={editing?.link_url || ''} /></label>
+        <div className="inline-actions"><button className="btn" type="submit">{editing ? 'Enregistrer les modifications' : 'Publier'}</button>{editing && <button className="btn btn--ghost" type="button" onClick={() => setEditing(null)}>Annuler</button>}</div>
       </Form>
       <h2>Publiées</h2>
       {data.length ? data.map((n) => (
-        <div className="float-card block head" key={n.id}><div><strong>{n.title}</strong> <small className="muted">· {KINDS[n.kind] || n.kind}</small><div className="muted">{n.body}</div></div><Del t="notifications" id={n.id} onDone={reload} /></div>
+        <div className="float-card block head" key={n.id}><div><strong>{n.title}</strong> <small className="muted">· {KINDS[n.kind] || n.kind}</small><div className="muted">{n.body}</div></div><div className="inline-actions"><button className="btn btn--ghost sm" type="button" onClick={() => setEditing(n)}>Modifier</button><Toggle t="notifications" id={n.id} on={n.is_active} onDone={reload} /><Del t="notifications" id={n.id} onDone={reload} /></div></div>
       )) : <p className="muted">Aucune notification.</p>}
     </>
   );
@@ -166,6 +171,7 @@ export function Notifications() {
 const FQ = { session: 'Une fois par visite', daily: 'Une fois par jour', once: 'Une seule fois par visiteur' };
 export function Popups() {
   const { note } = useAdmin();
+  const [editing, setEditing] = useState(null);
   const { data, reload } = useLoad(async () => (await sb.from('popups').select('*').order('created_at', { ascending: false })).data ?? []);
   if (!data) return <Loading />;
   return (
@@ -176,27 +182,34 @@ export function Popups() {
           <div className="sup2"><span className="mini mini--lg"><Thumb u={p.image_url} /></span>
             <div><strong>{p.title}</strong> <Badge on={p.is_active} />
               <div className="muted">{FQ[p.frequency]} · {p.pages === 'tous' ? 'Accueil, catalogue, fiches produit' : "Page d'accueil"} · après {p.delay_seconds} s{period(p)}</div></div></div>
-          <div className="inline-actions"><Toggle t="popups" id={p.id} on={p.is_active} onDone={reload} /><Del t="popups" id={p.id} onDone={reload} /></div>
+          <div className="inline-actions"><button className="btn btn--ghost sm" type="button" onClick={() => setEditing(p)}>Modifier</button><Toggle t="popups" id={p.id} on={p.is_active} onDone={reload} /><Del t="popups" id={p.id} onDone={reload} /></div>
         </div>
       )) : <p className="muted">Aucun popup.</p>}
-      <h2>Nouveau popup</h2>
-      <Form className="float-card form-col" reset onSubmit={async (f) => {
+      <h2>{editing ? 'Modifier le popup' : 'Nouveau popup'}</h2>
+      <Form key={editing?.id || 'new-popup'} className="float-card form-col" reset={!editing} onSubmit={async (f) => {
         const delay = parseInt(f.get('delay_seconds'), 10);
-        const { error } = await sb.from('popups').insert({ title: String(f.get('title')).trim(), body: String(f.get('body')).trim() || null, image_url: await upload(f.get('image'), 'popups'),
-          button_label: String(f.get('button_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null, delay_seconds: Number.isInteger(delay) ? Math.min(60, Math.max(0, delay)) : 3,
-          frequency: f.get('frequency'), pages: f.get('pages'), starts_at: iso(f.get('starts_at')), ends_at: iso(f.get('ends_at')), is_active: true });
-        if (error) throw error; note('Popup créé.'); reload();
+        const image = f.get('image');
+        const payload = { title: String(f.get('title')).trim(), body: String(f.get('body')).trim() || null,
+          image_url: image?.size ? await upload(image, 'popups') : (editing?.image_url || null),
+          button_label: String(f.get('button_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null,
+          delay_seconds: Number.isInteger(delay) ? Math.min(60, Math.max(0, delay)) : 3,
+          frequency: f.get('frequency'), pages: f.get('pages'), starts_at: iso(f.get('starts_at')), ends_at: iso(f.get('ends_at')) };
+        const result = editing ? await sb.from('popups').update(payload).eq('id', editing.id) : await sb.from('popups').insert({ ...payload, is_active: true });
+        if (result.error) throw result.error;
+        note(editing ? 'Popup modifié.' : 'Popup créé.');
+        setEditing(null); reload();
       }}>
-        <label>Titre<input name="title" required maxLength={80} /></label>
-        <label>Message<textarea name="body" rows={3} maxLength={300} /></label>
-        <label>Image (facultatif)<input name="image" type="file" accept="image/*" /></label>
-        <div className="two"><label>Texte du bouton<input name="button_label" placeholder="Voir les offres" /></label><label>Lien du bouton<input name="link_url" placeholder="catalogue" /></label></div>
+        <label>Titre<input name="title" required maxLength={80} defaultValue={editing?.title || ''} /></label>
+        <label>Message<textarea name="body" rows={3} maxLength={300} defaultValue={editing?.body || ''} /></label>
+        <label>Image (facultatif){editing?.image_url && <Thumb u={editing.image_url} />}<input name="image" type="file" accept="image/*" /></label>
+        <div className="two"><label>Texte du bouton<input name="button_label" placeholder="Voir les offres" defaultValue={editing?.button_label || ''} /></label><label>Lien du bouton<input name="link_url" placeholder="catalogue" defaultValue={editing?.link_url || ''} /></label></div>
         <div className="two">
-          <label>S'ouvre après (secondes)<input name="delay_seconds" type="number" min="0" max="60" defaultValue="3" /></label>
-          <label>Fréquence<select name="frequency" defaultValue="daily">{Object.entries(FQ).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+          <label>S'ouvre après (secondes)<input name="delay_seconds" type="number" min="0" max="60" defaultValue={editing?.delay_seconds ?? 3} /></label>
+          <label>Fréquence<select name="frequency" defaultValue={editing?.frequency || 'daily'}>{Object.entries(FQ).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         </div>
-        <label>Où l'afficher<select name="pages"><option value="accueil">Page d'accueil seulement</option><option value="tous">Accueil, catalogue et fiches produit</option></select></label>
-        <DateFields /><button className="btn" type="submit">Créer le popup</button>
+        <label>Où l'afficher<select name="pages" defaultValue={editing?.pages || 'accueil'}><option value="accueil">Page d'accueil seulement</option><option value="tous">Accueil, catalogue et fiches produit</option></select></label>
+        <div className="two"><label>Début (facultatif)<input name="starts_at" type="datetime-local" defaultValue={editing?.starts_at ? loc(editing.starts_at) : ''} /></label><label>Fin (facultatif)<input name="ends_at" type="datetime-local" defaultValue={editing?.ends_at ? loc(editing.ends_at) : ''} /></label></div>
+        <div className="inline-actions"><button className="btn" type="submit">{editing ? 'Enregistrer les modifications' : 'Créer le popup'}</button>{editing && <button className="btn btn--ghost" type="button" onClick={() => setEditing(null)}>Annuler</button>}</div>
       </Form>
     </>
   );
