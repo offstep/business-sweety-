@@ -10,10 +10,6 @@ import { Orders as Sales } from './pages/admin/Sales.jsx';
 import { Home as Content } from './pages/admin/Content.jsx';
 import Analytics from './pages/admin/Analytics.jsx';
 import MediaLibrary from './pages/admin/MediaLibrary.jsx';
-import StorefrontVisuals from './pages/admin/StorefrontVisuals.jsx';
-import StoreBuilder from './pages/admin/StoreBuilder.jsx';
-import ThemeManager from './pages/admin/ThemeManager.jsx';
-import LiveThemeEditor from './pages/admin/LiveThemeEditor.jsx';
 import { Ads } from './pages/admin/Content.jsx';
 
 export default function App() {
@@ -28,10 +24,6 @@ export default function App() {
           <Route path="ventes" element={<Sales />} />
           <Route path="contenu" element={<Content />} />
           <Route path="medias" element={<MediaLibrary />} />
-          <Route path="visuels" element={<StorefrontVisuals />} />
-          <Route path="editeur" element={<StoreBuilder />} />
-          <Route path="editeur-live" element={<LiveThemeEditor />} />
-          <Route path="themes" element={<ThemeManager />} />
           <Route path="publicites" element={<Ads />} />
           <Route path="categories" element={<Categories />} />
           <Route path="reglages" element={<Settings />} />
