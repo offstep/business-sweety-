@@ -881,6 +881,41 @@ header>.w{max-width:1320px}
  .builder-gallery>img{height:clamp(210px,68vw,360px)!important}
  .visual-landing-media{height:clamp(220px,72vw,420px)}
 }
+
+/* En-tête Sweety : recherche intégrée et actions regroupées */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--ln);box-shadow:0 5px 24px #00000008}
+header>.w{max-width:1320px}
+.hd{display:grid;grid-template-columns:auto minmax(280px,460px) minmax(0,1fr);align-items:center;gap:clamp(18px,3vw,42px);min-height:82px;padding:12px 0}
+.hd>.header-menu{display:none}
+.hd>.logo{grid-column:1;justify-self:start;font-size:35px;letter-spacing:.18em}
+.hd>.sr{grid-column:2;grid-row:1;width:100%;max-width:none;margin:0;position:relative}
+.header-actions{grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0}
+.header-actions>.ic{width:42px;height:42px;flex:0 0 42px;border:1px solid var(--ln);background:var(--tile);transition:transform .2s,background .2s,border-color .2s}
+.header-actions>.ic:hover{transform:translateY(-2px);background:var(--ln);border-color:var(--fg)}
+.hd .sr form{position:relative}
+.hd .sr form:before{content:'⌕';position:absolute;left:16px;top:50%;transform:translateY(-53%);font-size:24px;line-height:1;color:var(--mu);pointer-events:none}
+.hd .sr input{height:46px;border-radius:999px;padding:0 18px 0 46px;border:1px solid var(--ln);background:var(--tile);transition:border-color .2s,box-shadow .2s,background .2s}
+.hd .sr input:focus{outline:0;border-color:var(--fg);background:var(--bg);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 16%,transparent)}
+.hd .sr .sg{z-index:80}
+.nav{padding:0 0 14px}
+@media(max-width:999px){
+ .hd{grid-template-columns:42px minmax(0,1fr) auto;grid-template-rows:48px 44px;gap:9px 12px;min-height:0;padding:10px 0 12px}
+ .hd>.header-menu{display:grid;grid-column:1;grid-row:1;width:40px;height:40px;justify-self:start;background:var(--tile);border:1px solid var(--ln)}
+ .hd>.logo{grid-column:2;grid-row:1;justify-self:start;font-size:31px}
+ .hd>.sr{grid-column:1/-1;grid-row:2;width:100%;max-width:none;padding:0;margin:0}
+ .hd .sr input{height:42px}
+ .header-actions{grid-column:3;grid-row:1;gap:5px}
+ .header-actions>.ic{width:38px;height:38px;flex-basis:38px;border:0;background:transparent}
+ .header-actions>.ic[aria-label="Notifications"]{display:none}
+ .header-actions>.ic[aria-label="Mon compte"]{display:none}
+ .header-actions>.ic[aria-label="Favoris"]{display:none}
+ .nav{display:none}
+}
+@media(max-width:380px){
+ .hd{grid-template-columns:38px minmax(0,1fr) auto;gap:8px}
+ .hd>.logo{font-size:27px}
+ .header-actions>.ic{width:35px;height:35px;flex-basis:35px}
+}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1287,9 +1322,7 @@ const unreadNotificationCount=NOTIFICATIONS.filter(n=>!readNotificationIds.inclu
 const V={home:Home,notifications:NotificationsPage,catalogue:()=>html`<${Catalogue} key=${(r.cat||'')+(r.st||'')} c0=${r.cat} s0=${r.st}/>`,finder:Finder,compare:Compare,admin:Admin,favs:Favs,cart:CartView,login:Login,register:Reg,checkout:()=>html`<${Checkout}/>`,confirm:Confirm,acct:()=>html`<${Acct}/>`,orders:()=>html`<${Acct} orders=${1}/>`,
 new:()=>html`<${Page} t=${VISUALS.builder_pages?.new?.title||'Nouveautés'} note="Les derniers modèles ajoutés." l=${byNew}/>`,deals:()=>html`<${Page} t=${VISUALS.builder_pages?.deals?.title||'Bons plans'} note="Promotions en cours." l=${P.filter(deal)}/>`,
 gal:()=>html`<div class="w sec"><h2 style=${{marginBottom:16}}>${VISUALS.builder_pages?.gallery?.title||'Galerie'}</h2><${Gal}/></div>`,about:()=>html`<div class="w sec"><h1>${VISUALS.builder_pages?.about?.title||'À propos'}</h1></div>`,contact:()=>html`<div class="w sec"><h1>${VISUALS.builder_pages?.contact?.title||'Contact'}</h1></div>`,faq:()=>html`<div class="w sec"><h1>${VISUALS.builder_pages?.faq?.title||'Questions fréquentes'}</h1></div>`,shipping:()=>html`<div class="w sec"><h1>${VISUALS.builder_pages?.shipping?.title||'Livraison & retours'}</h1></div>`,legal:()=>html`<div class="w sec"><h1>${VISUALS.builder_pages?.legal?.title||'Informations légales'}</h1></div>`,visualPage:()=>html`<${VisualLanding} id=${r.id} go=${go}/>`,product:()=>html`<${Prod} id=${r.id}/>`}[r.n];
-return html`<${X.Provider} value=${{go,add,buyNow,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg,readNotificationIds,markNotificationRead,markAllNotificationsRead,openStoreLink}}><header><div class="w"><div class="hd"><button class="ic mb" aria-label="Menu" onClick=${()=>setMn(true)}>${I.menu}</button><button class="logo" aria-label="Sweety Store, accueil" onClick=${()=>go('home')}>SWEETY</button>
-<${Search}/>
-<button class="ic" aria-label="Favoris" onClick=${()=>go('favs')}>${I.heart}${favs.length>0&&html`<i>${favs.length}</i>`}</button><button class="ic notice-trigger" aria-label="Notifications" onClick=${()=>go('notifications')}>♧${unreadNotificationCount>0&&html`<i>${unreadNotificationCount}</i>`}</button><button class="ic" aria-label="Mon compte" onClick=${()=>go('acct')}>${I.user}</button><button class="ic" aria-label="Panier" onClick=${()=>go('cart')}>${I.bag}${cnt>0&&html`<i>${cnt}</i>`}</button></div>
+return html`<${X.Provider} value=${{go,add,buyNow,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg,readNotificationIds,markNotificationRead,markAllNotificationsRead,openStoreLink}}><header><div class="w"><div class="hd"><button class="ic mb header-menu" aria-label="Menu" onClick=${()=>setMn(true)}>${I.menu}</button><button class="logo" aria-label="Sweety Store, accueil" onClick=${()=>go('home')}>SWEETY</button><${Search}/><div class="header-actions"><button class="ic" aria-label="Favoris" onClick=${()=>go('favs')}>${I.heart}${favs.length>0&&html`<i>${favs.length}</i>`}</button><button class="ic notice-trigger" aria-label="Notifications" onClick=${()=>go('notifications')}>♧${unreadNotificationCount>0&&html`<i>${unreadNotificationCount}</i>`}</button><button class="ic" aria-label="Mon compte" onClick=${()=>go('acct')}>${I.user}</button><button class="ic" aria-label="Panier" onClick=${()=>go('cart')}>${I.bag}${cnt>0&&html`<i>${cnt}</i>`}</button></div></div>
 <nav class="nav" aria-label="Navigation principale">${NAV.map(([k,t])=>html`<button key=${k} class=${r.n==k?'on':''} onClick=${()=>go(k)}>${t}</button>`)}</nav></div></header>
 ${mn&&html`<div class="dr" onClick=${()=>setMn(false)}><div onClick=${e=>e.stopPropagation()}><b style=${{fontSize:22}}>SWEETY</b>${NAV.map(([k,t])=>html`<button class="l" key=${k} onClick=${()=>go(k)}>${t}</button>`)}</div></div>`}
 <main><${V}/><${BuilderPageSections} pageKey=${r.n==='home'?null:builderPageKey(r.n)}/></main>${cmp.length>0&&r.n!='compare'&&html`<div class="cb"><span>${cmp.length} à comparer</span><button class="bt" onClick=${()=>go('compare')}>Comparer</button><button class="cx" aria-label="Vider la comparaison" onClick=${()=>setCmp([])}>✕</button></div>`}
