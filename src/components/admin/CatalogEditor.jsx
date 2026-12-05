@@ -54,6 +54,133 @@ function VariantSizeMatrix({ productId, optionTypes }) {
   </section>;
 }
 
+
+function ColorVariantManager({ productId, images, type, onChange }) {
+  const [drafts, setDrafts] = useState({});
+  const [label, setLabel] = useState('');
+  const [hex, setHex] = useState('#252525');
+  const [imageId, setImageId] = useState('');
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+
+  const values = type?.option_values || [];
+  const draft = (value) => drafts[value.id] || {
+    label: value.label || '',
+    color_hex: value.color_hex || '#252525',
+    image_id: value.image_id || '',
+  };
+  const patch = (id, changes) => setDrafts(current => ({
+    ...current,
+    [id]: { ...draft(values.find(v => v.id === id)), ...changes },
+  }));
+
+  async function save(value) {
+    const next = draft(value);
+    if (!next.label.trim()) return setError('Le nom de la couleur est obligatoire.');
+    if (!next.image_id || !images.some(image => String(image.id) === String(next.image_id))) {
+      return setError('Sélectionne une photo de la galerie pour cette couleur.');
+    }
+    setBusy(value.id); setError('');
+    const { error: saveError } = await sb.from('option_values').update({
+      label: next.label.trim(),
+      color_hex: /^#[0-9a-f]{6}$/i.test(next.color_hex) ? next.color_hex : null,
+      image_id: next.image_id,
+    }).eq('id', value.id);
+    if (saveError) setError(saveError.message);
+    else { setDrafts(current => { const copy = { ...current }; delete copy[value.id]; return copy; }); onChange(); }
+    setBusy('');
+  }
+
+  async function create() {
+    if (!label.trim()) return setError('Donne un nom à cette couleur.');
+    if (!imageId || !images.some(image => String(image.id) === String(imageId))) {
+      return setError('Choisis la photo qui représente cette couleur.');
+    }
+    setBusy('new'); setError('');
+    try {
+      let colorType = type;
+      if (!colorType) {
+        const created = await sb.from('option_types').insert({
+          product_id: productId, name: 'Couleur', kind: 'color', position: 1,
+        }).select('id').single();
+        if (created.error) throw created.error;
+        colorType = { id: created.data.id };
+      }
+      const { error: insertError } = await sb.from('option_values').insert({
+        option_type_id: colorType.id,
+        label: label.trim(),
+        color_hex: /^#[0-9a-f]{6}$/i.test(hex) ? hex : null,
+        image_id: imageId,
+        is_available: true,
+      });
+      if (insertError) throw insertError;
+      setLabel(''); setHex('#252525'); setImageId(''); onChange();
+    } catch (e) { setError(e.message || String(e)); }
+    setBusy('');
+  }
+
+  return <section className="sb-color-manager">
+    <div className="sb-color-manager-head">
+      <div><h3>Couleurs et photos associées</h3><p className="muted">Chaque couleur doit avoir sa propre photo. Tu peux corriger l’association à tout moment.</p></div>
+      <span className="sb-color-count">{values.length} couleur{values.length > 1 ? 's' : ''}</span>
+    </div>
+    {error && <p className="msg msg--err">{error}</p>}
+    {values.length > 0 ? <div className="sb-color-list">
+      {values.map(value => {
+        const current = draft(value);
+        const selectedImage = images.find(image => String(image.id) === String(current.image_id));
+        return <article className="sb-color-item" key={value.id}>
+          <div className="sb-color-item-top">
+            <div className="sb-color-current-photo">
+              {selectedImage ? <Img src={selectedImage.url} ratio="img-frame--square" alt={current.label} /> : <span>Photo à choisir</span>}
+            </div>
+            <div className="sb-color-fields">
+              <label>Nom de la couleur<input value={current.label} onChange={e => patch(value.id, { label: e.target.value })} placeholder="Ex. Blanc / Rose" /></label>
+              <label className="sb-color-hex">Teinte indicative<input type="color" value={current.color_hex || '#252525'} onChange={e => patch(value.id, { color_hex: e.target.value })} /></label>
+              <small className="muted">Cette teinte sert de repère si la photo ne peut pas être affichée.</small>
+            </div>
+          </div>
+          <div className="sb-color-photo-title">Choisir la photo de cette couleur</div>
+          <div className="sb-color-photo-grid">
+            {images.map((image, index) => <button type="button" key={image.id}
+              className={'sb-color-photo-choice ' + (String(current.image_id) === String(image.id) ? 'selected' : '')}
+              aria-pressed={String(current.image_id) === String(image.id)}
+              onClick={() => patch(value.id, { image_id: String(image.id) })}>
+              <Img src={image.url} ratio="img-frame--square" alt={image.alt || 'Photo ' + (index + 1)} />
+              <span>{String(current.image_id) === String(image.id) ? '✓ Sélectionnée' : 'Photo ' + (index + 1)}</span>
+            </button>)}
+          </div>
+          <div className="sb-color-item-actions">
+            <span className="muted">{selectedImage ? 'Photo associée : ' + (selectedImage.alt || 'Photo de la galerie') : 'Aucune photo associée'}</span>
+            <button type="button" className="btn btn--ghost sm" disabled={busy === value.id || !current.image_id}
+              onClick={() => save(value)}>{busy === value.id ? 'Enregistrement…' : 'Enregistrer cette couleur'}</button>
+          </div>
+        </article>;
+      })}
+    </div> : <p className="sb-color-empty">Aucune couleur configurée. Ajoute la première couleur ci-dessous.</p>}
+    <article className="sb-color-create">
+      <div><strong>Ajouter une nouvelle couleur</strong><p className="muted">Choisis d’abord sa photo, puis son nom et sa teinte.</p></div>
+      <div className="sb-color-create-fields">
+        <label>Nom<input value={label} onChange={e => setLabel(e.target.value)} placeholder="Ex. Noir / Blanc" /></label>
+        <label className="sb-color-hex">Teinte<input type="color" value={hex} onChange={e => setHex(e.target.value)} /></label>
+      </div>
+      <div className="sb-color-photo-grid">
+        {images.map((image, index) => <button type="button" key={image.id}
+          className={'sb-color-photo-choice ' + (String(imageId) === String(image.id) ? 'selected' : '')}
+          aria-pressed={String(imageId) === String(image.id)}
+          onClick={() => setImageId(String(image.id))}>
+          <Img src={image.url} ratio="img-frame--square" alt={image.alt || 'Photo ' + (index + 1)} />
+          <span>{String(imageId) === String(image.id) ? '✓ Sélectionnée' : 'Photo ' + (index + 1)}</span>
+        </button>)}
+      </div>
+      {!images.length && <p className="muted">Ajoute d’abord les photos dans la galerie du produit.</p>}
+      <button type="button" className="btn" disabled={busy === 'new' || !images.length} onClick={create}>
+        {busy === 'new' ? 'Ajout…' : 'Ajouter cette couleur'}
+      </button>
+    </article>
+  </section>;
+}
+
 export default function CatalogEditor({ productId, images, optionTypes, supplements, onChange }) {
   const [err, setErr] = useState('');
   const fail = (x) => setErr(x?.message || String(x));
@@ -149,7 +276,7 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
       <h2>Variantes</h2>
       <p className="muted">Couleur, taille, marque, modèle, matière… Pour une couleur, associe une photo : elle s'affichera quand le client la choisit.</p>
 
-      {optionTypes.map((t) => (
+      {optionTypes.filter((t) => !(t.kind === 'color' || t.name.toLowerCase().includes('couleur'))).map((t) => (
         <div key={t.id} className="float-card block">
           <div className="head">
             <strong>{t.name} <small className="muted">({t.kind === 'color' ? 'couleurs' : t.kind === 'select' ? 'menu' : 'boutons'})</small></strong>
@@ -193,20 +320,7 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
 
       <VariantSizeMatrix productId={productId} optionTypes={optionTypes} />
 
-      <h2>Ajouter une couleur</h2>
-      <p className="muted">Choisis une photo déjà téléversée dans la galerie du produit. Aucune nouvelle image ne sera créée. Les pointures 37 à 46 seront ajoutées automatiquement pour cette couleur ; tu pourras ensuite décocher celles que tu ne proposes pas.</p>
-      <form className="float-card form-col block" onSubmit={addColor}>
-        <label>Nom de la couleur<input name="color_label" placeholder="Ex. Noir / Rose" required /></label>
-        <label>Teinte (facultatif)<input name="color_hex" type="color" defaultValue="#222222" /></label>
-        <label>Photo de la galerie
-          <select name="image_id" defaultValue="" required>
-            <option value="">Choisir une photo existante</option>
-            {images.map((im, i) => <option key={im.id} value={im.id}>{im.alt || `Photo ${i + 1}`}</option>)}
-          </select>
-        </label>
-        {images.length > 0 && <div className="chips">{images.map((im, i) => <span className="mini" key={im.id}><Img src={im.url} ratio="img-frame--square" alt={im.alt || `Photo ${i + 1}`} /></span>)}</div>}
-        <button className="btn" type="submit">Associer cette photo à la couleur</button>
-      </form>
+      <ColorVariantManager productId={productId} images={images} type={optionTypes.find(t => t.kind === 'color' || t.name.toLowerCase().includes('couleur')) || null} onChange={onChange} />
 
       <SockTemplateManager />
 
