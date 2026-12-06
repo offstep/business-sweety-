@@ -232,7 +232,7 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
     const price = Number.parseInt(fd.get('price'), 10);
     if (!name) throw new Error('Le nom du supplément est obligatoire.');
     if (!Number.isInteger(price) || price < 0) throw new Error('Prix du supplément invalide.');
-    const image_url = await uploadImage(fd.get('image'), 'supplements');
+    const image_url = await uploadImage(fd.get('image'), 'supplements', 'product');
     check((await sb.from('supplements').insert({
       product_id: productId, name, price, image_url,
       description: text(fd, 'description') || null,
