@@ -20,7 +20,7 @@ export async function upload(file, folder, profileKey = null) {
     const profile = imageProfileForCategory(profileKey);
     const dimensions = await inspectImageFile(file);
     const warning = imageFitWarning(file.name, dimensions, profile);
-    if (warning && !window.confirm(`Attention : ${warning}\\n\\nLe fichier reste accepté. Continuer ?`)) throw new Error('Import annulé : adapte l’image ou confirme son format.');
+    if (warning && !window.confirm(`Attention : ${warning}\n\nLe fichier reste accepté. Continuer ?`)) throw new Error('Import annulé : adapte l’image ou confirme son format.');
   }
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
