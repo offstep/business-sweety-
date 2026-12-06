@@ -1168,6 +1168,25 @@ header>.w{max-width:1320px}
   .pg .cmb small{font-size:8px!important}
 }
 
+
+/* Moteur de cadrage Sweety — image entière par défaut, recadrage conservé en option */
+:root{--sweety-image-fit:contain;--sweety-image-position:center}
+.tile img,.mn img,.th img,.sl img,.m img,.cmb img,.other-model-photo img,.sgp img,.cc .t img,
+.compare-photo>img,.compare-thumbs img,.inspire-card>img,.collection-rail-art>img,.look-gallery-photo>img,
+.sweety-trio-card>img,.sweety-photo-banner>img,.collection-editorial>img,.nb1906-spotlight-card>img,
+.look-moment-scene>img,.deals-home-banner>img,.home-page-image>img,.visual-landing-media>img,
+.partner-ad-image>img,.ed-outfit-image img,.product-image-tile>img,.sweety-mood-product img,
+.hero-carousel .hero-slide .im img,.hero-nb .im img,.hero .im img,.hero-slide .im img,
+.lifestyle-scene-image,.look-stage-image{
+  object-fit:var(--sweety-image-fit)!important;
+  object-position:var(--sweety-image-position)!important;
+  background-color:#f4f2ee;
+}
+.tile img,.mn img,.th img,.sl img,.m img,.cmb img,.other-model-photo img,.sgp img,.cc .t img,
+.compare-photo>img,.compare-thumbs img{mix-blend-mode:normal!important}
+.ga .tile img{object-fit:contain!important;background:#f4f2ee}
+.hero-carousel .hero-slide .im img,.hero-nb .im img,.hero .im img{background:#f4f2ee}
+.lifestyle-scene-image,.look-stage-image{background:#e9e5df}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
