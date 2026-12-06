@@ -1037,6 +1037,12 @@ header>.w{max-width:1320px}
   }
 }
 
+
+/* Visuel éditorial placé immédiatement après Les collections Sweety */
+.sweety-after-collections-image{width:min(100% - 32px,1280px);margin:clamp(18px,3vw,34px) auto clamp(26px,4vw,48px);overflow:hidden;border-radius:clamp(16px,2.2vw,28px);background:var(--tile);isolation:isolate}
+.sweety-after-collections-image img{display:block;width:100%;height:clamp(190px,34vw,430px);object-fit:cover;object-position:center;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.sweety-after-collections-image:hover img{transform:scale(1.025)}
+@media(max-width:600px){.sweety-after-collections-image{width:calc(100% - 24px);margin:18px auto 28px;border-radius:18px}.sweety-after-collections-image img{height:clamp(180px,58vw,280px)}}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1203,7 +1209,7 @@ trio:()=>{const items=(best.length?best:P).filter(p=>p&&p.images?.[0]).slice(0,3
 mood:()=>{const picks=P.filter(p=>p&&p.images?.[0]).slice(3,6);return html`<section class="sweety-mood sec"><div class="sweety-mood-copy"><small>YOUR STYLE. YOUR RULES.</small><h2>Pas besoin de suivre la tendance. Crée la tienne.</h2><p>La bonne paire change toute une silhouette.</p><button type="button" onClick=${()=>go('catalogue')}>Trouver ma paire <b>↗</b></button></div><div class="sweety-mood-visual">${picks.length?picks.slice(0,2).map((p,i)=>html`<button type="button" class=${'sweety-mood-product mood-'+i} key=${p.id} onClick=${()=>go('product',{id:p.id})}><img src=${p.images[0]} alt=${p.n} loading="lazy"/><span>${p.n} ↗</span></button>`):html`<div class="sweety-mood-orbit">SWEETY</div>`}</div></section>`;},
 club:()=>html`<section class="sweety-club sec"><div><small>THE SWEETY CLUB</small><h2>Les bons plans ne préviennent pas.</h2><p>Retrouve tes favoris et les nouveautés au même endroit.</p></div><button type="button" onClick=${()=>go('acct')}>Rejoindre le club <b>↗</b></button><span class="sweety-club-mark">S.</span></section>`,
 mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button class="mt" key=${s} style=${{background:T(P.find(p=>p.st==s))+'40'}} onClick=${()=>go('catalogue',{st:s})}><${Shoe} c=${T(P.find(p=>p.st==s))} v=${i%3} src=${VISUALS['style_'+vslug(s)]}/><b class="mtl">${s}</b></button>`)}</div><//>`,
-cols:()=>html`<${CollectionRail}/>`,
+cols:()=>html`<><${CollectionRail}/><section class="sweety-after-collections-image" aria-label="Visuel Sweety"><img src="https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/categories/be63fb75-d177-46ae-bf9c-09c08911a812.jpeg" alt="Sélection visuelle Sweety" loading="lazy"/></section></>`,
 promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
 return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}</div>`};
