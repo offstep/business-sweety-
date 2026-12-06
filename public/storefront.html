@@ -1036,6 +1036,41 @@ header>.w{max-width:1320px}
     transition:none!important;animation:none!important;transform:none!important;
   }
 }
+
+/* Section juste après les collections : photo sans voile et mini-carte produit premium */
+.lifestyle-scene-1 .lifestyle-scene-shade{background:transparent!important}
+.lifestyle-scene-1 .lifestyle-scene-product{
+  right:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,24px);
+  width:clamp(138px,15vw,184px);min-height:68px;
+  grid-template-columns:52px minmax(0,1fr);gap:9px;padding:7px;
+  border:1px solid #ffffffa8;border-radius:14px;
+  background:rgba(20,19,18,.88);color:#fff;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 10px 28px #0004;
+  transition:transform .22s,box-shadow .22s,border-color .22s;
+}
+.lifestyle-scene-1 .lifestyle-scene-product:hover{
+  transform:translateY(-3px);border-color:#fff;
+  box-shadow:0 15px 34px #0005;
+}
+.lifestyle-scene-1 .lifestyle-scene-product img{
+  width:52px;height:52px;border-radius:9px;background:#fff;
+}
+.lifestyle-scene-1 .lifestyle-scene-product span{gap:3px}
+.lifestyle-scene-1 .lifestyle-scene-product small{font-size:7px;letter-spacing:.16em;color:#e8c9a9}
+.lifestyle-scene-1 .lifestyle-scene-product b{font-size:10px;line-height:1.15;color:#fff}
+.lifestyle-scene-1 .lifestyle-scene-product strong{font-size:11px;color:#f3d1ad}
+@media(max-width:700px){
+  .lifestyle-scene-1 .lifestyle-scene-shade{background:transparent!important}
+  .lifestyle-scene-1 .lifestyle-scene-product{
+    right:10px;bottom:10px;width:min(174px,58%);min-height:62px;
+    grid-template-columns:46px minmax(0,1fr);gap:7px;padding:6px;border-radius:12px;
+  }
+  .lifestyle-scene-1 .lifestyle-scene-product img{width:46px;height:46px}
+  .lifestyle-scene-1 .lifestyle-scene-product b{font-size:9px}
+  .lifestyle-scene-1 .lifestyle-scene-product strong{font-size:10px}
+}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
