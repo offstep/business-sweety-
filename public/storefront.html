@@ -1178,7 +1178,7 @@ header>.w{max-width:1320px}
 .partner-ad-image>img,.ed-outfit-image img,.product-image-tile>img,.sweety-mood-product img,
 .hero-carousel .hero-slide .im img,.hero-nb .im img,.hero .im img,.hero-slide .im img,
 .lifestyle-scene-image,.look-stage-image{
-  object-fit:var(--sweety-image-fit,contain)!important;
+  object-fit:var(--sweety-image-fit,cover)!important;
   background-color:#f4f2ee;
 }
 .tile img,.mn img,.th img,.sl img,.m img,.cmb img,.other-model-photo img,.sgp img,.cc .t img,
@@ -1186,12 +1186,16 @@ header>.w{max-width:1320px}
 .ga .tile img{object-fit:contain!important;background:#f4f2ee}
 .hero-carousel .hero-slide .im img,.hero-nb .im img,.hero .im img{background:#f4f2ee}
 .lifestyle-scene-image,.look-stage-image{background:#e9e5df}
-/* Le moteur de recadrage reste disponible : data-image-fit="cover" ou .sweety-crop-cover active le remplissage recadré. */
-[data-image-fit="cover"],.sweety-crop-cover{--sweety-image-fit:cover}
-
-/* Règle universelle : toute image en cadre montre l’original complet par défaut. */
-body img:not([data-image-fit="cover"]):not(.sweety-crop-cover):not([data-image-fit="natural"]){object-fit:contain!important}
-body img[data-image-fit="cover"],body img.sweety-crop-cover{object-fit:cover!important}
+/* Recadrage automatique : les images remplissent leur cadre sans déformer le fichier source.
+   Exception ponctuelle : data-image-fit="contain" conserve l'image entière avec marges. */
+#root img:not([data-image-fit="contain"]):not([data-image-fit="natural"]){
+  object-fit:cover!important;
+  object-position:center center!important;
+}
+#root [data-image-fit="cover"],#root .sweety-crop-cover{--sweety-image-fit:cover}
+#root [data-image-fit="contain"]{object-fit:contain!important}
+#root [data-image-fit="natural"]{object-fit:initial!important}
+#root [style*="background-image"]{background-size:cover!important;background-position:center!important}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
