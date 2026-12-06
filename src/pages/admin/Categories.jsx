@@ -24,7 +24,7 @@ export default function Categories() {
     run(async () => {
       const name = String(fd.get('name') || '').trim();
       if (!name) throw new Error('Le nom est obligatoire.');
-      const image_url = await uploadImage(fd.get('image'), 'categories');
+      const image_url = await uploadImage(fd.get('image'), 'categories', 'category');
       const position = list.reduce((m, c) => Math.max(m, c.position ?? 0), 0) + 1;
       const row = { name, slug: slugify(name), image_url, position, is_active: true };
       let res = await sb.from('categories').insert(row);
@@ -56,7 +56,7 @@ export default function Categories() {
     const file = e.target.files?.[0];
     if (!file) return;
     run(async () => {
-      const url = await uploadImage(file, 'categories');
+      const url = await uploadImage(file, 'categories', 'category');
       check(await sb.from('categories').update({ image_url: url }).eq('id', c.id));
     });
   };
