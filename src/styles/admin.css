@@ -214,3 +214,5 @@
 .admin .msg--warning ul{margin:8px 0 0;padding-left:19px;font-size:12px;font-weight:500;line-height:1.5}
 .admin .image-guideline-note{font-size:12px;line-height:1.5;margin:-5px 0 2px}
 .admin .media-preview img{object-fit:contain!important;background:#f4f5f7}
+
+.admin .img-frame>img{object-fit:contain!important;background:#f4f5f7}
