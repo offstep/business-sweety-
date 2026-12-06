@@ -48,7 +48,7 @@ export function Categories() {
   if (!data) return <Loading />;
 
   const save = (isNew) => async (f, el) => {
-    const url = await upload(f.get('image'), 'categories');
+    const url = await upload(f.get('image'), 'categories', 'category');
     const name = String(f.get('name')).trim();
     const { error } = isNew
       ? await sb.from('categories').insert({ name, slug: slugify(name), ...(url ? { image_url: url } : {}) })
@@ -144,7 +144,7 @@ export function ProductEdit({ id, cat }) {
     else { const { data: d, error } = await sb.from('products').insert({ ...fields, slug: slugify(fields.name) }).select('id').single(); if (error) throw error; pid = d.id; }
     let pos = images.length;
     for (const file of f.getAll('images').filter((x) => x && x.size)) {
-      const url = await upload(file, `products/${pid}`);
+      const url = await upload(file, `products/${pid}`, 'product');
       const { error } = await sb.from('product_images').insert({ product_id: pid, url, alt: fields.name, position: pos++ }); if (error) throw error;
     }
     note('Produit enregistré.');
@@ -240,7 +240,7 @@ export function ProductEdit({ id, cat }) {
           ))}
           <Form className="float-card form-col block" onSubmit={sub(async (f) => {
             const price = parseInt(f.get('price'), 10); if (!Number.isInteger(price) || price < 0) throw new Error('Prix du supplément invalide.');
-            return sb.from('supplements').insert({ product_id: id, name: String(f.get('name')).trim(), price, description: String(f.get('description')).trim() || null, image_url: await upload(f.get('image'), 'supplements'), is_required: f.get('is_required') === 'on' });
+            return sb.from('supplements').insert({ product_id: id, name: String(f.get('name')).trim(), price, description: String(f.get('description')).trim() || null, image_url: await upload(f.get('image'), 'supplements', 'product'), is_required: f.get('is_required') === 'on' });
           })}>
             <div className="two"><label>Nom<input name="name" placeholder="Chaussettes" required /></label><label>Prix (FCFA)<input name="price" type="number" min="0" step="1" defaultValue="0" required /></label></div>
             <label>Description<input name="description" /></label><label>Image<input name="image" type="file" accept="image/*" /></label>
