@@ -1197,55 +1197,6 @@ header>.w{max-width:1320px}
 #root [data-image-fit="contain"]{object-fit:contain!important}
 #root [data-image-fit="natural"]{object-fit:initial!important}
 #root [style*="background-image"]{background-size:cover!important;background-position:center!important}
-
-/* Sweety home refresh — cream palette retained; mobile nav intentionally untouched. */
-.home-section{min-width:0}
-.sweety-bento{padding-top:26px;padding-bottom:28px}
-.sweety-bento-head{margin-bottom:15px}
-.sweety-bento-head small{font-size:9px;letter-spacing:.2em;font-weight:850;color:var(--mu)}
-.sweety-bento-head h2{font-size:clamp(23px,3.4vw,38px);letter-spacing:-.045em;margin-top:7px;max-width:620px}
-.sweety-bento-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows: minmax(150px,1fr) minmax(150px,1fr);gap:12px}
-.sweety-bento-grid button{position:relative;min-width:0;min-height:150px;overflow:hidden;border:0;border-radius:20px;padding:0;background:var(--tile);color:var(--fg);text-align:left}
-.sweety-bento-campaign{grid-row:span 2}
-.sweety-bento-grid img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
-.sweety-bento-grid button:hover img{transform:scale(1.055)}
-.sweety-bento-campaign:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101a16c9,transparent 75%)}
-.sweety-bento-campaign>span{position:absolute;z-index:1;left:20px;right:20px;bottom:19px;display:grid;gap:5px;color:#fff}
-.sweety-bento-campaign small{font-size:9px;letter-spacing:.18em;font-weight:800}
-.sweety-bento-campaign b{font:600 clamp(20px,2.8vw,34px)/1.08 'Playfair Display',Georgia,serif;max-width:310px}
-.sweety-bento-campaign em{font-size:11px;font-style:normal;margin-top:5px}
-.sweety-bento-product{box-shadow:0 10px 28px #29251d0b;transform-style:preserve-3d;transition:transform .25s,box-shadow .25s}
-.sweety-bento-product:hover{transform:perspective(800px) rotateX(3deg) rotateY(-3deg) translateY(-3px);box-shadow:0 18px 34px #29251d18}
-.sweety-bento-product img{object-fit:contain;padding:12px 12px 35px;mix-blend-mode:multiply}
-.sweety-bento-product>span{position:absolute;left:12px;right:38px;bottom:10px;display:grid;gap:1px;font-size:12px}
-.sweety-bento-product>span small{font-size:11px;color:var(--ac);font-weight:800}
-.sweety-bento-product>i{position:absolute;right:10px;bottom:10px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-style:normal}
-.sweety-trending-rail{min-width:0}
-.home-section-trending .gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.sweety-trio-card{transform-style:preserve-3d;transition:transform .3s,box-shadow .3s}
-.sweety-trio-card:hover{transform:perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-4px);box-shadow:0 22px 38px #17130e22}
-@media(max-width:699px){
- .w{padding-left:14px;padding-right:14px}
- .sweety-bento{padding-top:18px;padding-bottom:20px}
- .sweety-bento-grid{grid-template-columns:1.05fr 1fr;grid-template-rows:190px 142px 142px;gap:9px}
- .sweety-bento-campaign{grid-column:1/-1;grid-row:auto}
- .sweety-bento-product{min-height:142px!important;border-radius:15px!important}
- .sweety-bento-campaign>span{left:15px;bottom:14px}
- .sweety-bento-campaign b{font-size:25px}
- .home-section-new .gr,.home-section-best .gr,.home-section-deals .gr,.home-section-trending .gr{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:14px;padding:2px 1px 12px;margin-right:-14px;padding-right:14px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
- .home-section-new .gr::-webkit-scrollbar,.home-section-best .gr::-webkit-scrollbar,.home-section-deals .gr::-webkit-scrollbar,.home-section-trending .gr::-webkit-scrollbar{display:none}
- .home-section-new .gr>.card,.home-section-best .gr>.card,.home-section-deals .gr>.card,.home-section-trending .gr>.card{flex:0 0 min(72vw,270px);width:min(72vw,270px);scroll-snap-align:start}
- .home-section-new .sh h2,.home-section-best .sh h2{font-size:23px}
- .home-section-trio .sweety-trio-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 1px 12px;margin-right:-14px;padding-right:14px;scrollbar-width:none}
- .home-section-trio .sweety-trio-card{flex:0 0 74vw;min-height:270px;scroll-snap-align:start}
- .sweety-mood{grid-template-columns:1fr;min-height:0}
- .sweety-mood-visual{min-height:210px}
- .home-section-bento{margin-left:-1px;margin-right:-1px}
-}
-@media(min-width:700px) and (max-width:999px){
- .sweety-bento-grid{grid-template-columns:1.2fr 1fr;grid-template-rows:190px 190px}
- .sweety-bento-campaign{grid-row:span 2}
-}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1383,7 +1334,7 @@ const NewBalance1906Spotlight=()=>{
  const image='https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/library/banners/92fd4fa1-68d1-4630-96df-96c54439b942.jpeg';
  return html`<section class="nb1906-spotlight" aria-label="New Balance 1906R"><button type="button" class="nb1906-spotlight-card" onClick=${()=>go('product',{id:productId})}><img src=${image} alt="New Balance 1906R — sélection Sweety" loading="lazy"/><span class="nb1906-spotlight-shade"></span><span class="nb1906-spotlight-copy"><small>THE ICON · NEW BALANCE</small><strong>1906R</strong><em>Découvrir le modèle <b>↗</b></em></span><span class="nb1906-spotlight-orbit"></span></button></section>`;
 };
-const HS=[{k:'hero',on:1},{k:'photoA',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'photoB',on:1},{k:'new',on:1},{k:'bento',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'trending',on:1},{k:'look',on:1},{k:'trio',on:1},{k:'mood',on:1},{k:'club',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'photoC',on:1},{k:'news',on:1},{k:'photoD',on:1}];
+const HS=[{k:'hero',on:1},{k:'photoA',on:1},{k:'brands',on:1},{k:'cols',on:1},{k:'photoB',on:1},{k:'new',on:1},{k:'edit',on:1},{k:'promo',on:1},{k:'best',on:1},{k:'look',on:1},{k:'trio',on:1},{k:'mood',on:1},{k:'club',on:1},{k:'mos',on:1},{k:'av',on:1},{k:'deals',on:1},{k:'edito',on:1},{k:'gal',on:1},{k:'photoC',on:1},{k:'news',on:1},{k:'photoD',on:1}];
 const LifestyleScene=({slot=0})=>{const {go}=useContext(X);const scenes=[{image:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=85',alt:'Silhouette mode dans une rue ensoleillée',eyebrow:'SWEETY · CITY MOOD',title:'La ville est votre terrain de style.',copy:'Des baskets qui suivent chacun de vos pas.',cta:'Explorer la collection',layout:'wide'},{image:'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=85',alt:'Éditorial mode en extérieur',eyebrow:'THE EVERYDAY EDIT',title:'L’allure se joue dans les détails.',copy:'Composez votre silhouette, affirmez votre démarche.',cta:'Trouver mon style',layout:'split'},{image:'https://stepwithshoes.com/wp-content/uploads/2024/12/a-photo-of-a-confident-woman-with-short-_TBgbN5xTQ6GjUkD94tW50g_LICPl3Q8QXCngizWJLCLUA.jpeg',alt:'New Balance 9060 porté avec une tenue noire streetwear — photo Step With Shoes',eyebrow:'CURATED FOR YOU',title:'Moins de règles. Plus de personnalité.',copy:'Les essentiels qui donnent du caractère à vos looks.',cta:'Voir les nouveautés',layout:'wide'},{image:'https://www.beyondstore.fi/tuotekuvat/800x800/10061713-ALT1-wid-650-hei-650-qlt-50-resMode-sharp2-op_usm-0-9-1-0-8-0.jpg',alt:'Timberland Boots portées avec un look urbain — photo Beyond',eyebrow:'SWEETY MOMENTS',title:'Votre style, votre histoire.',copy:'Trouvez la paire qui vous ressemble.',cta:'Découvrir Sweety',layout:'split'}];if(slot===1){scenes[1]={image:'https://prwxezelazbaiifpntne.supabase.co/storage/v1/object/public/media/categories/be63fb75-d177-46ae-bf9c-09c08911a812.jpeg',alt:'Nouvelle image de la collection Sweety',eyebrow:'SWEETY COLLECTIONS',title:'À chacune son style.',copy:'',cta:'Explorer',layout:'wide'};}const scene=scenes[slot%scenes.length];const featuredId=slot===2?'3c698312-7989-49cb-8b7f-93906b5af1c5':slot===3?'7d697ffd-3bf4-4876-9f96-a99fc748f892':null;const featured=(featuredId&&P.find(p=>p.id===featuredId))||P.filter(p=>p&&p.images?.[0]).slice(slot%3,(slot%3)+1)[0];return React.createElement('section',{className:'lifestyle-scene lifestyle-scene-'+slot+' '+scene.layout,'aria-label':scene.eyebrow},React.createElement('img',{className:'lifestyle-scene-image',src:scene.image,alt:scene.alt,loading:'lazy'}),React.createElement('div',{className:'lifestyle-scene-shade'}),slot===1?null:React.createElement('div',{className:'lifestyle-scene-content'},React.createElement('small',null,scene.eyebrow),React.createElement('h2',null,scene.title),React.createElement('p',null,scene.copy),React.createElement('button',{type:'button',onClick:()=>go('catalogue')},scene.cta,React.createElement('span',null,'↗'))),featured?React.createElement('button',{type:'button',className:'lifestyle-scene-product',onClick:()=>go('product',{id:featured.id})},React.createElement('img',{src:featured.images[0],alt:featured.n,loading:'lazy'}),React.createElement('span',null,React.createElement('small',null,'À PORTER'),React.createElement('b',null,featured.n),React.createElement('strong',null,F(deal(featured)?featured.s:featured.p)))):null)};
 const EDIT0={on:1,title:'Notre sélection',text:'Les modèles que nous mettons en avant en ce moment.',ids:[3,1,5,2]};
 const PartnerAds=({placement='accueil'})=>{
@@ -1410,14 +1361,12 @@ edit:()=>ed.on?html`<${Sec} t=${ed.title}><p class="pr" style=${{margin:'-8px 0 
 look:()=>html`<${LookMoment}/>`,
 trio:()=>{const items=(best.length?best:P).filter(p=>p&&p.images?.[0]).slice(0,3);return items.length?html`<section class="sweety-trio sec"><div class="sweety-section-head"><div><small>LES FAVORIS SWEETY</small><h2>Le trio qui fait la différence<span>.</span></h2></div><button type="button" onClick=${()=>go('catalogue')}>Tout découvrir ↗</button></div><div class="sweety-trio-grid">${items.map((p,i)=>html`<button type="button" class="sweety-trio-card" key=${p.id} onClick=${()=>go('product',{id:p.id})}><span class="sweety-trio-number">0${i+1}</span><img src=${p.images[0]} alt=${p.n} loading="lazy"/><span class="sweety-trio-caption"><b>${p.n}</b><strong>${F(deal(p)?p.s:p.p)}</strong></span><i>↗</i></button>`)}</div></section>`:null;},
 mood:()=>{const picks=P.filter(p=>p&&p.images?.[0]).slice(3,6);return html`<section class="sweety-mood sec"><div class="sweety-mood-copy"><small>YOUR STYLE. YOUR RULES.</small><h2>Pas besoin de suivre la tendance. Crée la tienne.</h2><p>La bonne paire change toute une silhouette.</p><button type="button" onClick=${()=>go('catalogue')}>Trouver ma paire <b>↗</b></button></div><div class="sweety-mood-visual">${picks.length?picks.slice(0,2).map((p,i)=>html`<button type="button" class=${'sweety-mood-product mood-'+i} key=${p.id} onClick=${()=>go('product',{id:p.id})}><img src=${p.images[0]} alt=${p.n} loading="lazy"/><span>${p.n} ↗</span></button>`):html`<div class="sweety-mood-orbit">SWEETY</div>`}</div></section>`;},
-bento:()=>{const picks=P.filter(p=>p&&p.images?.[0]).slice(0,3);return html`<section class="sweety-bento sec"><div class="sweety-bento-head"><small>THE SWEETY EDIT</small><h2>Un univers. Plusieurs façons de le porter.</h2></div><div class="sweety-bento-grid"><button type="button" class="sweety-bento-campaign" onClick=${()=>go('catalogue')}><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85" alt="Campagne mode Sweety" loading="lazy"/><span><small>CURATED STYLE</small><b>Le détail qui change tout.</b><em>Explorer ↗</em></span></button>${picks.map((p,i)=>html`<button type="button" class=${'sweety-bento-product bento-'+i} key=${p.id} onClick=${()=>go('product',{id:p.id})}><img src=${p.images[0]} alt=${p.n} loading="lazy"/><span><b>${p.n}</b><small>${F(deal(p)?p.s:p.p)}</small></span><i>↗</i></button>`)}</div></section>`},
-trending:()=>{const picks=P.filter(p=>p&&p.images?.[0]).slice(0,8);return html`<section class="sec"><div class="sh"><h2>À découvrir maintenant</h2><button type="button" onClick=${()=>go("catalogue")}>Tout voir</button></div><div class="sweety-trending-rail"><${Grid} l=${picks}/></div></section>`},
 club:()=>html`<section class="sweety-club sec"><div><small>THE SWEETY CLUB</small><h2>Les bons plans ne préviennent pas.</h2><p>Retrouve tes favoris et les nouveautés au même endroit.</p></div><button type="button" onClick=${()=>go('acct')}>Rejoindre le club <b>↗</b></button><span class="sweety-club-mark">S.</span></section>`,
 mos:()=>html`<${Sec} t="Par style"><div class="mo">${STY.map((s,i)=>html`<button class="mt" key=${s} style=${{background:T(P.find(p=>p.st==s))+'40'}} onClick=${()=>go('catalogue',{st:s})}><${Shoe} c=${T(P.find(p=>p.st==s))} v=${i%3} src=${VISUALS['style_'+vslug(s)]}/><b class="mtl">${s}</b></button>`)}</div><//>`,
 cols:()=>html`<${CollectionRail}/>`,
 promo:()=>{const m=Math.max(0,...P.filter(deal).map(pct));return m?html`<div class="pb"><div><h2>Jusqu’à −${m} % sur une sélection</h2><p>Des offres actives sont vérifiées au moment de la commande.</p><button class="bt" onClick=${()=>go('deals')}>Voir les bons plans</button></div><div class="pbs"><${Shoe} c=${COL.Bleu} src=${VISUALS.promo}/></div></div>`:null},
 av:()=>html`<div class="mc"><div><span>👟</span><h3>Pointure sûre</h3><p>Votre pointure n’existe pas dans une couleur ? Nous vous montrons celles où elle est disponible.</p></div><div><span>♡</span><h3>Vos favoris</h3><p>Gardez vos coups de cœur et retrouvez-les à tout moment.</p></div><div><span>🏷</span><h3>Bons plans à jour</h3><p>Seules les promotions réellement actives sont affichées.</p></div></div>`};
-return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div class=${'home-section home-section-'+s.k} key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}><div class=${'home-section home-section-'+s.k}>${R[s.k]()}</div><//>`)}</div>`};
+return html`<div class="w">${HS.filter(s=>s.on).map(s=>s.k=='hero'?html`<div key=${s.k}>${R[s.k]()}</div>`:html`<${Rv} key=${s.k}>${R[s.k]()}<//>`)}</div>`};
 
 const BUILDER_PAGE_KEYS={home:'home',catalogue:'catalog',new:'new',deals:'deals',product:'product',finder:'finder',favs:'favorites',compare:'compare',cart:'cart',checkout:'checkout',confirm:'checkout',acct:'account',orders:'orders',login:'account',register:'account',gal:'gallery',about:'about',contact:'contact',faq:'faq',shipping:'shipping',legal:'legal'};
 const builderPageKey=name=>BUILDER_PAGE_KEYS[name]||null;
