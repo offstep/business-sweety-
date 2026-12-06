@@ -74,10 +74,11 @@ export function SectionEdit() {
     if (s.type === 'partner_ads') out.ad_format = f.get('ad_format') || '';
     if (s.type === 'spotlight') out.product_id = f.get('product_id') || '';
     if (s.type === 'featured_collection') out.category_id = f.get('category_id') || '';
-    const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home');
+    const sectionImageProfile = ['hero_banner', 'custom_banner', 'video'].includes(s.type) ? 'banner' : 'editorial';
+    const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home', sectionImageProfile);
     if (sliders) {
       out.images = c.images.map((im, i) => ({ ...im, link: String(f.get(`imglink${i}`) || '').trim(), product_id: String(f.get(`imgproduct${i}`) || '').trim() || null })).filter((_, i) => f.get(`imgdel${i}`) !== 'on');
-      for (const file of f.getAll('images').filter((x) => x?.size)) out.images.push({ url: await upload(file, 'home'), link: '' });
+      for (const file of f.getAll('images').filter((x) => x?.size)) out.images.push({ url: await upload(file, 'home', s.type === 'lookbook' ? 'editorial' : 'banner'), link: '' });
     }
     const { error } = await sb.from('home_sections').update({ title: String(f.get('stitle')).trim() || null, config: out }).eq('id', id);
     if (error) throw error; note('Section enregistrée.'); reload();
@@ -190,7 +191,7 @@ export function Popups() {
         const delay = parseInt(f.get('delay_seconds'), 10);
         const image = f.get('image');
         const payload = { title: String(f.get('title')).trim(), body: String(f.get('body')).trim() || null,
-          image_url: image?.size ? await upload(image, 'popups') : (editing?.image_url || null),
+          image_url: image?.size ? await upload(image, 'popups', 'campaign') : (editing?.image_url || null),
           button_label: String(f.get('button_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null,
           delay_seconds: Number.isInteger(delay) ? Math.min(60, Math.max(0, delay)) : 3,
           frequency: f.get('frequency'), pages: f.get('pages'), starts_at: iso(f.get('starts_at')), ends_at: iso(f.get('ends_at')) };
@@ -244,7 +245,7 @@ export function Ads() {
       <h2>Créer un panneau publicitaire / une campagne</h2>
       <Form className="float-card form-col" reset onSubmit={async (f) => {
         const { error } = await sb.from('ads').insert({ business_name: String(f.get('business_name')).trim(), title: String(f.get('title')).trim(), description: String(f.get('description')).trim() || null,
-          image_url: await upload(f.get('image'), 'ads'), logo_url: await upload(f.get('logo'), 'ads'), cta_label: String(f.get('cta_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null,
+          image_url: await upload(f.get('image'), 'ads', 'campaign'), logo_url: await upload(f.get('logo'), 'ads', 'other'), cta_label: String(f.get('cta_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null,
           format: f.get('format'), sector: f.get('sector') || 'Tous secteurs', placement: String(f.get('placement')).trim() || 'accueil', starts_at: iso(f.get('starts_at')), ends_at: iso(f.get('ends_at')), is_active: true });
         if (error) throw error; note('Publicité créée.'); reload();
       }}>
@@ -274,7 +275,7 @@ export function Settings() {
       <h1>Paramètres</h1>
       <Form key={version} className="float-card form-col" onSubmit={async (f) => {
         const phone = String(f.get('whatsapp_number')).replace(/\D/g, '');
-        const logo = await upload(f.get('logo'), 'logo');
+        const logo = await upload(f.get('logo'), 'logo', 'other');
         const { error } = await sb.from('settings').update({ shop_name: String(f.get('shop_name')).trim(), whatsapp_number: phone || null, low_stock_threshold: parseInt(f.get('low_stock_threshold'), 10) || 0, ...(logo ? { logo_url: logo } : {}) }).eq('id', 1);
         if (error) throw error; note('Paramètres enregistrés.'); reload();
       }}>
