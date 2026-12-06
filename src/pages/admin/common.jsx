@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { sb } from '../../lib/supabase';
 import { safe, useAsync } from '../../lib/utils';
+import { imageProfileForCategory, inspectImageFile, imageFitWarning } from '../../lib/image-guidelines.js';
 
 // Toutes les écritures passent par la session de l'administratrice : Supabase les autorise ou les refuse (règles RLS, is_admin()).
 export const AdminCtx = createContext({ note: () => {}, fail: () => {} });
@@ -11,10 +12,16 @@ export const iso = (v) => (v ? new Date(v).toISOString() : null);
 export const period = (r) => (r.starts_at || r.ends_at
   ? ` · ${r.starts_at ? `du ${new Date(r.starts_at).toLocaleDateString('fr-FR')}` : ''}${r.ends_at ? ` au ${new Date(r.ends_at).toLocaleDateString('fr-FR')}` : ''}` : '');
 
-export async function upload(file, folder) {
+export async function upload(file, folder, profileKey = null) {
   if (!file || !file.size) return null;
   if (!file.type.startsWith('image/')) throw new Error('Le fichier doit être une image.');
   if (file.size > 5 * 1024 * 1024) throw new Error('Image trop lourde (5 Mo maximum).');
+  if (profileKey) {
+    const profile = imageProfileForCategory(profileKey);
+    const dimensions = await inspectImageFile(file);
+    const warning = imageFitWarning(file.name, dimensions, profile);
+    if (warning && !window.confirm(`Attention : ${warning}\\n\\nLe fichier reste accepté. Continuer ?`)) throw new Error('Import annulé : adapte l’image ou confirme son format.');
+  }
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
   const { error } = await sb.storage.from('media').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
