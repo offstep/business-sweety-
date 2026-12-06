@@ -11,7 +11,9 @@ export default function ProductForm({ product, categories, images = [], onSaved,
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState(p.name ?? '');
   const [coverPreview, setCoverPreview] = useState(p.cover_image_url ?? '');
-  const [imageWarnings, setImageWarnings] = useState([]);
+  const [coverWarning, setCoverWarning] = useState('');
+  const [galleryWarnings, setGalleryWarnings] = useState([]);
+  const imageWarnings = [coverWarning, ...galleryWarnings].filter(Boolean);
 
   async function submit(e) {
     e.preventDefault();
@@ -94,9 +96,9 @@ export default function ProductForm({ product, categories, images = [], onSaved,
           <select name="category_id" defaultValue={p.category_id ?? ''}><option value="">Sans catégorie</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         </label>
         <label>Vidéo (lien, facultatif)<input name="video_url" type="url" defaultValue={p.video_url ?? ''} /></label>
-        <label>Image de couverture de la carte produit<input name="card_cover_image" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; setCoverPreview(URL.createObjectURL(file)); try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); setImageWarnings((current) => [...current.filter((item) => !item.startsWith(file.name + ' :')), ...(warning ? [warning] : [])]); } catch (error) { setErr(error.message); } }} /></label>
+        <label>Image de couverture de la carte produit<input name="card_cover_image" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; setCoverPreview(URL.createObjectURL(file)); try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); setCoverWarning(warning); } catch (error) { setErr(error.message); } }} /></label>
         {coverPreview && <div className="float-card" style={{ padding: 10, maxWidth: 220 }}><Img src={coverPreview} ratio="img-frame--square" alt="Aperçu de la couverture de la carte" /><small className="muted">Image affichée sur les cartes du catalogue · image entière privilégiée</small></div>}
-        <label>Ajouter des photos à la galerie<input name="images" type="file" accept="image/*" multiple onChange={async (e) => { const files = Array.from(e.target.files || []); const warnings = []; for (const file of files) { try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); if (warning) warnings.push(warning); } catch (error) { warnings.push(error.message); } } setImageWarnings((current) => [...current.filter((item) => !files.some((file) => item.startsWith(file.name + ' :'))), ...warnings]); }} /></label>
+        <label>Ajouter des photos à la galerie<input name="images" type="file" accept="image/*" multiple onChange={async (e) => { const files = Array.from(e.target.files || []); const warnings = []; for (const file of files) { try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); if (warning) warnings.push(warning); } catch (error) { warnings.push(error.message); } } setGalleryWarnings(warnings); }} /></label>
         <p className="muted image-guideline-note">Formats portrait, carré et paysage acceptés. Les dimensions atypiques déclenchent une alerte, sans bloquer l’import.</p>
         {imageWarnings.length > 0 && <div className="msg msg--warning" role="status"><strong>Vérifie le cadrage avant l’enregistrement</strong><ul>{imageWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div>}
         <label className="check"><input name="is_active" type="checkbox" defaultChecked={p.is_active} /> Visible dans la boutique</label>
