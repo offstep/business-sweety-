@@ -68,7 +68,7 @@ export default function SockTemplateManager() {
       for (let i = 0; i < values.length; i++) {
         const file = fd.get('image_' + i);
         if (file && file.size) {
-          value_images[values[i]] = await uploadImage(file, 'supplements/colors');
+          value_images[values[i]] = await uploadImage(file, 'supplements/colors', 'product');
         }
       }
       Object.keys(value_images).forEach((key) => { if (!values.includes(key)) delete value_images[key]; });
