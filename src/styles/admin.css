@@ -207,3 +207,10 @@
 .admin .media-type-badge{position:absolute;left:9px;top:9px;padding:5px 8px;border-radius:999px;background:#ffffffed;color:#172033;font-size:9px;font-weight:900;letter-spacing:.06em}
 .admin .media-type-badge--video{background:#172033e8;color:#fff}
 @media(max-width:600px){.admin .media-stats{gap:7px}.admin .media-stats .float-card{padding:11px}.admin .media-stats strong{font-size:21px}}
+
+
+/* Contrôle des ratios : avertir sans interdire les formats alternatifs */
+.admin .msg--warning{background:#fff7e6;color:#805500;border:1px solid #f1d79b}
+.admin .msg--warning ul{margin:8px 0 0;padding-left:19px;font-size:12px;font-weight:500;line-height:1.5}
+.admin .image-guideline-note{font-size:12px;line-height:1.5;margin:-5px 0 2px}
+.admin .media-preview img{object-fit:contain!important;background:#f4f5f7}
