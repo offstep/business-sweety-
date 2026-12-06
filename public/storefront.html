@@ -181,8 +181,9 @@ a.bt{text-decoration:none}.fav.c{top:50px;font-size:16px}.fav.c[aria-pressed=tru
 .other-models-head>button{border:0;background:none;color:var(--sweety-violet);font-size:12px;font-weight:700;white-space:nowrap}
 .other-models-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 1px 12px;scrollbar-width:none}
 .other-model-card{flex:0 0 148px;scroll-snap-align:start;border:1px solid var(--ln);border-radius:15px;background:var(--bg);padding:7px;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0}
-.other-model-photo{height:104px;display:grid;place-items:center;background:#f1eff4;border-radius:10px;overflow:hidden}
-.other-model-photo img{width:100%;height:100%;object-fit:contain}
+.other-model-photo{height:104px;display:block;position:relative;background:#f1eff4;border-radius:10px;overflow:hidden;padding:0}
+.other-model-photo img{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important}
+#root .other-model-photo img{object-fit:cover!important;object-position:center center!important}
 .other-model-name{font-size:12px;font-weight:700;line-height:1.25;min-height:30px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .other-model-card>b{font-size:12px}
 @media(max-width:700px){
