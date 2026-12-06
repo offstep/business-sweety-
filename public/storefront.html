@@ -1071,6 +1071,36 @@ header>.w{max-width:1320px}
   .lifestyle-scene-1 .lifestyle-scene-product strong{font-size:10px}
 }
 
+
+/* Images — cadrage final cohérent sans déformer les produits */
+.card .tile>img{
+  padding:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:scale(1.13);
+  mix-blend-mode:multiply!important;
+}
+@media(hover:hover) and (pointer:fine){
+  .card:hover .tile>img{transform:scale(1.19)}
+}
+.pg .mn{padding:0!important;overflow:hidden!important}
+.pg .mn>img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;object-fit:contain!important;object-position:center!important;transform:scale(1.08)}
+.pg .th button{overflow:hidden;padding:2px!important}
+.pg .th button img{width:100%!important;height:100%!important;padding:0!important;object-fit:contain!important;object-position:center!important}
+.pg .sl{overflow:hidden!important}
+.pg .sl img{padding:0!important;transform:scale(1.04)}
+.pg .cmb .t img{padding:0!important;transform:scale(1.06)}
+.compare-photo{overflow:hidden}
+.compare-photo>img{padding:0!important;transform:scale(1.08)}
+.compare-thumbs img{object-fit:contain!important;padding:2px}
+.inspire-card,.collection-rail-art,.look-gallery-photo,.sweety-trio-card,.sweety-photo-banner,.collection-editorial,.nb1906-spotlight-card,.look-moment-scene,.deals-home-banner,.home-page-image,.visual-landing-media,.partner-ad-image,.ed-outfit-image,.product-image-tile{overflow:hidden}
+.inspire-card>img,.collection-rail-art>img,.look-gallery-photo>img,.sweety-trio-card>img,.sweety-photo-banner>img,.collection-editorial>img,.nb1906-spotlight-card>img,.look-moment-scene>img,.deals-home-banner>img,.home-page-image>img,.visual-landing-media>img,.partner-ad-image>img,.ed-outfit-image img,.product-image-tile>img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+@media(max-width:700px){
+  .card .tile>img{transform:scale(1.10)}
+  .pg .mn>img{transform:scale(1.04)}
+  .compare-photo>img{transform:scale(1.04)}
+}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
