@@ -29,7 +29,7 @@ export default function Settings() {
       const delivery_estimate = String(fd.get('delivery_estimate') || '').trim() || 'Délai confirmé après validation de la commande';
       const pickup_address = String(fd.get('pickup_address') || '').trim();
       const row = { id: 1, shop_name, whatsapp_number: phone, low_stock_threshold: threshold, delivery_estimate, pickup_address };
-      const logo = await uploadImage(fd.get('logo'), 'branding');
+      const logo = await uploadImage(fd.get('logo'), 'branding', 'other');
       if (logo) row.logo_url = logo;
       const { error: err } = await sb.from('settings').upsert(row);
       if (err) throw err;
