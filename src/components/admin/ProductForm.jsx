@@ -3,6 +3,7 @@ import Img from '../Img.jsx';
 import { sb } from '../../lib/supabase.js';
 import { slugify } from '../../lib/helpers.js';
 import { uploadImage } from '../../lib/storage.js';
+import { IMAGE_PROFILES, inspectImageFile, imageFitWarning } from '../../lib/image-guidelines.js';
 
 export default function ProductForm({ product, categories, images = [], onSaved, onChanged, onDeleted }) {
   const p = product ?? { is_active: true, price: 0 };
@@ -10,10 +11,12 @@ export default function ProductForm({ product, categories, images = [], onSaved,
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState(p.name ?? '');
   const [coverPreview, setCoverPreview] = useState(p.cover_image_url ?? '');
+  const [imageWarnings, setImageWarnings] = useState([]);
 
   async function submit(e) {
     e.preventDefault();
     const form = e.currentTarget;
+    if (imageWarnings.length && !window.confirm(`Certaines images risquent de mal remplir leur cadre :\n\n${imageWarnings.join('\n\n')}\n\nContinuer quand même ?`)) return;
     const fd = new FormData(form);
     setErr(''); setBusy(true);
     try {
@@ -91,9 +94,11 @@ export default function ProductForm({ product, categories, images = [], onSaved,
           <select name="category_id" defaultValue={p.category_id ?? ''}><option value="">Sans catégorie</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         </label>
         <label>Vidéo (lien, facultatif)<input name="video_url" type="url" defaultValue={p.video_url ?? ''} /></label>
-        <label>Image de couverture de la carte produit<input name="card_cover_image" type="file" accept="image/*" onChange={(e) => { const file = e.target.files?.[0]; if (file) setCoverPreview(URL.createObjectURL(file)); }} /></label>
-        {coverPreview && <div className="float-card" style={{ padding: 10, maxWidth: 220 }}><Img src={coverPreview} ratio="img-frame--square" alt="Aperçu de la couverture de la carte" /><small className="muted">Image affichée sur les cartes du catalogue</small></div>}
-        <label>Ajouter des photos à la galerie<input name="images" type="file" accept="image/*" multiple /></label>
+        <label>Image de couverture de la carte produit<input name="card_cover_image" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; setCoverPreview(URL.createObjectURL(file)); try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); setImageWarnings((current) => [...current.filter((item) => !item.startsWith(file.name + ' :')), ...(warning ? [warning] : [])]); } catch (error) { setErr(error.message); } }} /></label>
+        {coverPreview && <div className="float-card" style={{ padding: 10, maxWidth: 220 }}><Img src={coverPreview} ratio="img-frame--square" alt="Aperçu de la couverture de la carte" /><small className="muted">Image affichée sur les cartes du catalogue · image entière privilégiée</small></div>}
+        <label>Ajouter des photos à la galerie<input name="images" type="file" accept="image/*" multiple onChange={async (e) => { const files = Array.from(e.target.files || []); const warnings = []; for (const file of files) { try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); if (warning) warnings.push(warning); } catch (error) { warnings.push(error.message); } } setImageWarnings((current) => [...current.filter((item) => !files.some((file) => item.startsWith(file.name + ' :'))), ...warnings]); }} /></label>
+        <p className="muted image-guideline-note">Formats portrait, carré et paysage acceptés. Les dimensions atypiques déclenchent une alerte, sans bloquer l’import.</p>
+        {imageWarnings.length > 0 && <div className="msg msg--warning" role="status"><strong>Vérifie le cadrage avant l’enregistrement</strong><ul>{imageWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div>}
         <label className="check"><input name="is_active" type="checkbox" defaultChecked={p.is_active} /> Visible dans la boutique</label>
         <label className="check"><input name="is_popular" type="checkbox" defaultChecked={!!p.is_popular} /> Produit populaire</label>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer le produit'}</button>
