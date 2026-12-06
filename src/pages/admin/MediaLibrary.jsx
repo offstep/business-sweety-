@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { sb } from '../../lib/supabase.js';
+import { imageProfileForCategory, inspectImageFile, imageFitWarning } from '../../lib/image-guidelines.js';
 
 const BUCKET = 'media';
 const CATEGORIES = [
@@ -127,6 +128,7 @@ export default function MediaLibrary() {
     event.target.value = '';
     if (!files.length) return;
 
+    const types = new Map();
     for (const file of files) {
       const type = file.type.startsWith('video/') || VIDEO_EXT.test(file.name) ? 'video' : file.type.startsWith('image/') || IMAGE_EXT.test(file.name) ? 'image' : null;
       if (!type) {
@@ -138,7 +140,23 @@ export default function MediaLibrary() {
         setError(`${file.name} : taille maximale ${type === 'video' ? '100 Mo' : '12 Mo'}.`);
         return;
       }
+      types.set(file.name, type);
     }
+
+    const profileKey = ({ banners: 'banner', products: 'product', categories: 'category', campaigns: 'campaign', editorial: 'editorial', videos: 'video', other: 'other' })[category] || 'other';
+    const profile = imageProfileForCategory(profileKey);
+    const warnings = [];
+    for (const file of files) {
+      if (types.get(file.name) !== 'image') continue;
+      try {
+        const dimensions = await inspectImageFile(file);
+        const warning = imageFitWarning(file.name, dimensions, profile);
+        if (warning) warnings.push(warning);
+      } catch (error) {
+        warnings.push(error.message);
+      }
+    }
+    if (warnings.length && !window.confirm(`Attention : certaines images ne sont pas adaptées à « ${profile.label} ».\n\n${warnings.join('\n\n')}\n\nLes fichiers restent acceptés. Continuer l’import ?`)) return;
 
     setBusy(true); setError(''); setNotice('');
     let uploaded = 0;
@@ -217,7 +235,7 @@ export default function MediaLibrary() {
       <section className="float-card media-upload">
         <div className="media-upload-copy">
           <span className="media-upload-icon">＋</span>
-          <div><strong>Ajouter des médias</strong><p className="muted">Images jusqu’à 12 Mo · Vidéos MP4, WebM ou MOV jusqu’à 100 Mo · import multiple.</p></div>
+          <div><strong>Ajouter des médias</strong><p className="muted">Images jusqu’à 12 Mo · Vidéos MP4, WebM ou MOV jusqu’à 100 Mo · import multiple.</p><p className="muted">Profil « {({ banners: 'bannière paysage', products: 'produit (image entière)', categories: 'catégorie carrée', campaigns: 'campagne horizontale', editorial: 'éditorial multi-formats', videos: 'vidéo paysage', other: 'format libre' })[category]} ». Les dimensions atypiques déclenchent une alerte mais ne bloquent pas l’import.</p></div>
         </div>
         <div className="media-upload-controls">
           <label className="media-category">Classer dans
