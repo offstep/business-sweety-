@@ -216,3 +216,63 @@
 .admin .media-preview img{object-fit:contain!important;background:#f4f5f7}
 
 .admin .img-frame>img{object-fit:contain!important;background:#f4f5f7}
+
+
+/* Product editor: compact, clear accordion-based layout */
+.admin .admin-product-form{gap:14px}
+.admin .admin-product-form-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,.7fr) minmax(180px,.8fr);gap:12px;align-items:end}
+.admin .admin-product-form-grid label{display:grid;gap:7px;font-size:12px;font-weight:800}
+.admin .admin-product-form-grid .admin-product-name{grid-column:1/-1}
+.admin .admin-product-flags{display:flex;flex-wrap:wrap;gap:12px 22px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-soft)}
+.admin .admin-fold{display:block;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--bg));overflow:hidden}
+.admin .admin-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+.admin .admin-fold>summary::-webkit-details-marker{display:none}
+.admin .admin-fold>summary:after{content:'＋';flex:0 0 auto;color:var(--ink-muted);font-size:17px;font-weight:500}
+.admin .admin-fold[open]>summary:after{content:'−'}
+.admin .admin-fold>summary>span:first-child{display:grid;gap:3px;min-width:0}
+.admin .admin-fold>summary strong{font-size:14px}
+.admin .admin-fold>summary small{font-size:11px;color:var(--ink-muted);font-weight:500}
+.admin .admin-fold-chevron{font-size:11px;font-weight:800;color:var(--blue);white-space:nowrap}
+.admin .admin-fold-count{font-size:11px;font-weight:800;color:var(--ink-muted);white-space:nowrap}
+.admin .admin-fold-body{display:grid;gap:13px;padding:0 16px 16px;border-top:1px solid var(--line)}
+.admin .admin-fold-body> :first-child{margin-top:14px}
+.admin .admin-fold--section{margin:14px 0}
+.admin .admin-supplements{display:grid;gap:10px;margin:24px 0}
+.admin .admin-supplements-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin .admin-supplements-heading h2{margin:0 0 4px}
+.admin .admin-supplements-heading p{margin:0;font-size:12px}
+.admin .admin-fold--supplement>summary{padding:10px 14px}
+.admin .admin-supplement-summary{display:flex!important;align-items:center!important;grid-template-columns:none!important;gap:12px!important}
+.admin .admin-supplement-thumb{width:54px;height:54px;flex:0 0 54px;overflow:hidden;border-radius:11px;background:var(--bg-soft)}
+.admin .admin-supplement-thumb .img-frame{width:100%;height:100%;aspect-ratio:1}
+.admin .admin-supplement-title{display:grid;gap:4px;min-width:0}
+.admin .admin-supplement-title strong{font-size:13px}
+.admin .admin-supplement-title small{font-size:11px;color:var(--ink-muted);font-weight:500}
+.admin .admin-fold-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.admin .admin-fold-actions .muted{font-size:11px}
+.admin .admin-supplement-options{display:grid;gap:7px}
+.admin .admin-supplement-option{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg-soft)}
+.admin .admin-supplement-option>span{display:grid;gap:3px;min-width:0}
+.admin .admin-supplement-option strong{font-size:12px}
+.admin .admin-supplement-option small{font-size:11px;color:var(--ink-muted);overflow-wrap:anywhere}
+.admin .admin-supplement-empty{font-size:12px;margin:0;padding:10px 0}
+.admin .admin-supplement-add-option{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end;padding-top:4px}
+.admin .admin-supplement-add-option label{display:grid;gap:6px;font-size:11px;font-weight:800}
+.admin .admin-supplement-add-option input{min-width:0}
+.admin .admin-fold--new-supplement{border-style:dashed;background:var(--bg-soft)}
+.admin .admin-cover-preview{display:grid;gap:6px;width:min(190px,100%);padding:9px;border:1px solid var(--line);border-radius:13px}
+.admin .admin-cover-preview .img-frame{width:100%;aspect-ratio:1}
+.admin .admin-cover-preview small{font-size:10px}
+@media(max-width:700px){
+ .admin .admin-product-form-grid{grid-template-columns:1fr 1fr}
+ .admin .admin-product-form-grid .admin-product-name{grid-column:1/-1}
+ .admin .admin-supplement-add-option{grid-template-columns:1fr}
+ .admin .admin-supplement-add-option .btn{width:100%}
+ .admin .admin-fold>summary{padding:12px}
+ .admin .admin-fold-body{padding:0 12px 12px}
+ .admin .admin-fold-actions{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:420px){
+ .admin .admin-product-form-grid{grid-template-columns:1fr}
+ .admin .admin-product-form-grid .admin-product-name{grid-column:auto}
+}
