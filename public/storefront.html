@@ -1986,7 +1986,7 @@ async function loadSweetyData(){
   const validIds=new Set(P.map(p=>p.id));
   const savedCart=ld('sw-cart',[]);
   const safeCart=savedCart.filter(item=>validIds.has(item.id)&&P.find(p=>p.id===item.id)?.av?.[item.c]?.includes(Number(item.s)))
-    .map(item=>{const p=P.find(x=>x.id===item.id);return {...item,n:p.n,price:p.p,image:p.colorImages?.[item.c]||p.images?.[0],tint:p.colorMeta?.[item.c]||COL[item.c]||'#d8d3ca'};});
+    .map(item=>{const p=P.find(x=>x.id===item.id),extras=(item.supplements||[]).map(sel=>{const sp=(p.supplements||[]).find(x=>x.id===sel.id);return sp?{id:sp.id,name:sp.name,price:sp.price,options:sel.options||{}}:null}).filter(Boolean);return {...item,n:p.n,price:p.p+extras.reduce((sum,x)=>sum+x.price,0),supplements:extras,image:p.colorImages?.[item.c]||p.images?.[0],tint:p.colorMeta?.[item.c]||COL[item.c]||'#d8d3ca'};});
   sv('sw-cart',safeCart);
   sv('sw-fav',ld('sw-fav',[]).filter(id=>validIds.has(id)));
   sv('sw-cmp',ld('sw-cmp',[]).filter(id=>validIds.has(id)));
