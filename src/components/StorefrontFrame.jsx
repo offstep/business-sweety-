@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function StorefrontFrame() {
   // Force the iframe to fetch the corrected storefront instead of a stale cached copy.
-  const src = `${import.meta.env.BASE_URL}storefront.html?v=runner-no-gallery-thumbs-hermes-crop-20261207`;
+  const src = `${import.meta.env.BASE_URL}storefront.html?v=cash-pickup-refresh-20261207`;
   return (
     <iframe
       title="Sweety Store — boutique"
