@@ -1899,10 +1899,10 @@ ${st==2&&html`<div class="fc"><h3>Récapitulatif</h3>${cart.map(l=>html`<div cla
 <div class="nv">${st>0&&html`<button class="bt g" onClick=${()=>setSt(st-1)}>Retour</button>`}${st<2&&html`<button class="bt" onClick=${next}>Continuer</button>`}</div></div>`};
 const Confirm=()=>{const {order:o,go}=useContext(X);if(!o)return html`<div class="w sec"><${Empty} t="Aucune commande à afficher." b="Retour à la boutique" to="home"/></div>`;const paid=o.paid===true;
 return html`<div class="w sec cf"><${Steps} cur=${paid?5:4}/>${o.preview&&html`<p class="nt">Aperçu : aucune commande n’a été créée et aucun paiement n’a été effectué.</p>`}
-<div class="dic big">${I.ck}</div><h1>Merci pour votre commande !</h1><p class="pr" style=${{margin:'8px 0'}}>${paid?'Votre paiement est confirmé.':o.paymentStatus==='failed'?'Le paiement n’a pas abouti. Contactez Sweety pour reprendre votre commande.':'Votre commande est enregistrée. Le paiement n’est pas encore confirmé.'}</p><span class=${'stb '+(paid?'ok':'wt')}>${paid?'Paiement confirmé':o.paymentStatus==='failed'?'Paiement échoué':'Paiement en attente'}</span>
+<div class="dic big">${I.ck}</div><h1>Merci pour votre commande !</h1><p class="pr" style=${{margin:'8px 0'}}>${paid?'Votre paiement est confirmé.':o.paymentStatus==='failed'?'Le paiement n’a pas abouti. Contactez Sweety pour reprendre votre commande.':'Votre commande est enregistrée. Le paiement n’est pas encore confirmé.'}</p><span class=${'stb '+(paid?'ok':'wt')}>${paid?'Paiement confirmé':o.paymentStatus==='failed'?'Paiement échoué':'Paiement en attente'}</span>${o.paymentError&&html`<p class="er" role="status">${o.paymentError}</p>`}
 <div class="ac3"><div><small>Numéro de commande</small><b>${o.no}</b></div><div><small>Montant total</small><b>${F(o.total)}</b></div><div><small>Livraison</small><b>${o.addr||'À renseigner'}</b></div><div><small>Statut de la commande</small><b>${o.preview?'Aperçu':'Commande créée'}</b></div></div>
 <h3 style=${{margin:'22px 0 4px',textAlign:'left'}}>Résumé</h3>${(o.items||[]).map(l=>html`<div class="ln" key=${l.k}><div class="m"><${Shoe} c=${l.tint} src=${l.image} alt=${l.n}/></div><div><b>${l.n}</b><div class="pr">${l.acc?'Accessoire':l.c+', pointure '+l.s}, quantité ${l.q}</div></div><b>${F(l.price*l.q)}</b></div>`)}
-<div class="nv" style=${{justifyContent:'center',marginTop:22}}><button class="bt" onClick=${()=>go('orders')}>Suivre ma commande</button><button class="bt g" onClick=${()=>go('home')}>Retour à la boutique</button></div></div>`};
+<div class="nv" style=${{justifyContent:'center',marginTop:22}}>${o.paymentStatus==='pending'&&!o.preview&&html`<button class="bt g" onClick=${()=>window.location.reload()}>Vérifier le paiement</button>`}<button class="bt" onClick=${()=>go('orders')}>Suivre ma commande</button><button class="bt g" onClick=${()=>go('home')}>Retour à la boutique</button></div></div>`};
 const Search=()=>{const {q,setQ,go,hist,addH,clrH}=useContext(X),[fo,setFo]=useState(false),ql=q.trim().toLowerCase(),ps=ql?P.filter(p=>(p.n+' '+p.cat+' '+p.st).toLowerCase().includes(ql)).slice(0,5):[],cs=ql?CATS.filter(c=>c.toLowerCase().includes(ql)):[],pick=f=>{setFo(false);f()};
 return html`<div class="sr"><form onSubmit=${e=>{e.preventDefault();if(ql)addH(q.trim());setFo(false);go('catalogue')}}><input type="search" aria-label="Rechercher un produit" placeholder="Rechercher" autoComplete="off" value=${q} onFocus=${()=>setFo(true)} onBlur=${()=>setFo(false)} onInput=${e=>{setQ(e.target.value);setFo(true)}}/></form>
 ${fo&&(ql?ps.length+cs.length:hist.length)>0&&html`<div class="sg" onMouseDown=${e=>e.preventDefault()}>${!ql?html`<div class="sgh"><span>Recherches récentes</span><button onClick=${clrH}>Effacer</button></div>${hist.map(h=>html`<button key=${h} onClick=${()=>pick(()=>{setQ(h);go('catalogue')})}>🕘 ${h}</button>`)}`:html`${cs.map(c=>html`<button key=${c} onClick=${()=>pick(()=>{setQ('');go('catalogue',{cat:c})})}>Catégorie : <b>${c}</b></button>`)}${ps.map(p=>html`<button key=${p.id} class="sgp" onClick=${()=>pick(()=>{addH(p.n);setQ('');go('product',{id:p.id})})}><span class="m"><${Shoe} c=${T(p)}/></span><span>${p.n}<small>${F(deal(p)?p.s:p.p)}</small></span></button>`)}`}</div>`}</div>`};
@@ -2140,21 +2140,25 @@ async function startSweetyStore(){
     const returnParams=new URLSearchParams(window.location.search);
     if(returnParams.get('payment_return')==='1'||returnParams.get('payment_cancel')==='1'){
       const pending=(()=>{try{return JSON.parse(localStorage.getItem('sw-pending-order')||'null')}catch(_){return null}})();
+      let paymentFinal=false;
       try{
         const data=await callSebpay({
           action:'verify',
           checkout_session_id:returnParams.get('checkout_session_id'),
           external_reference:returnParams.get('order_number')
         });
+        paymentFinal=data.payment_status==='paid'||data.payment_status==='failed';
         window.__sweetyPaymentReturn={...(pending||{}),no:data.order_number||returnParams.get('order_number')||pending?.no||'—',
           total:Number(data.total??pending?.total??0),addr:pending?.addr||'',items:pending?.items||[],
           paid:data.payment_status==='paid',paymentStatus:data.payment_status};
       }catch(paymentError){
         window.__sweetyPaymentReturn={...(pending||{}),no:returnParams.get('order_number')||pending?.no||'—',
-          paid:false,paymentStatus:'pending',paymentError:'Vérification du paiement indisponible. Actualisez cette page dans un instant.'};
+          paid:false,paymentStatus:'pending',paymentError:'Vérification du paiement indisponible. Réessayez dans un instant.'};
       }
-      try{localStorage.removeItem('sw-pending-order')}catch(_){}
-      try{history.replaceState({},'',window.location.pathname)}catch(_){}
+      if(paymentFinal){
+        try{localStorage.removeItem('sw-pending-order')}catch(_){}
+        try{history.replaceState({},'',window.location.pathname)}catch(_){}
+      }
     }
     await loadSweetyData();
     ReactDOM.createRoot(root).render(html`<${App}/>`);
