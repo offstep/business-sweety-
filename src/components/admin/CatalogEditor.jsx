@@ -296,51 +296,64 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
 
       <VariantSizeMatrix productId={productId} optionTypes={optionTypes} />
 
-      <ColorVariantManager productId={productId} images={images} type={optionTypes.find(t => t.kind === 'color' || t.name.toLowerCase().includes('couleur')) || null} onChange={onChange} />
+      <details className="admin-fold admin-fold--section">
+        <summary><span><strong>Couleurs et photos</strong><small>Associer chaque couleur à ses photos de référence</small></span><span className="admin-fold-count">{optionTypes.find(t => t.kind === 'color' || t.name.toLowerCase().includes('couleur'))?.option_values?.length || 0} couleur(s)</span></summary>
+        <ColorVariantManager productId={productId} images={images} type={optionTypes.find(t => t.kind === 'color' || t.name.toLowerCase().includes('couleur')) || null} onChange={onChange} />
+      </details>
 
-      <SockTemplateManager />
+      <details className="admin-fold admin-fold--section">
+        <summary><span><strong>Modèles réutilisables</strong><small>Gérer les modèles de suppléments partagés</small></span><span className="admin-fold-chevron">Ouvrir</span></summary>
+        <SockTemplateManager />
+      </details>
 
-      <h2>Suppléments</h2>
-      <p className="muted">Accessoires proposés avec ce produit : leur prix s'ajoute au total.</p>
+      <section className="admin-supplements">
+        <div className="admin-supplements-heading">
+          <div><h2>Suppléments</h2><p className="muted">Accessoires proposés avec ce produit. Ouvre uniquement celui que tu souhaites modifier.</p></div>
+          <span className="admin-fold-count">{supplements.length} enregistré(s)</span>
+        </div>
 
-      {supplements.map((s) => (
-        <div key={s.id} className="float-card block">
-          <div className="head">
-            <div className="sup">
-              <span className="mini mini--lg"><Img src={s.image_url} ratio="img-frame--square" alt={s.name} /></span>
-              <div>
-                <strong>{s.name}</strong> <span className="price">{fcfa(s.price)}</span>
-                <div className="muted">{s.is_required ? 'Obligatoire' : 'Facultatif'}</div>
-              </div>
+        {supplements.map((s) => (
+          <details key={s.id} className="admin-fold admin-fold--supplement">
+            <summary>
+              <span className="admin-supplement-summary">
+                <span className="admin-supplement-thumb"><Img src={s.image_url} ratio="img-frame--square" alt={s.name} /></span>
+                <span className="admin-supplement-title"><strong>{s.name}</strong><small>{fcfa(s.price)} · {s.is_required ? 'Obligatoire' : 'Facultatif'} · {(s.supplement_option_types || []).length} option(s)</small></span>
+              </span>
+              <span className="admin-fold-chevron">Gérer</span>
+            </summary>
+            <div className="admin-fold-body">
+              <div className="admin-fold-actions"><span className="muted">Options proposées au client</span><button type="button" className="link-danger" onClick={remove('supplements', s.id)}>Supprimer ce supplément</button></div>
+              {(s.supplement_option_types ?? []).length ? <div className="admin-supplement-options">
+                {(s.supplement_option_types ?? []).map((o) => (
+                  <div key={o.id} className="admin-supplement-option">
+                    <span><strong>{o.name}</strong><small>{(o.values || []).join(' · ')}</small></span>
+                    <button type="button" className="link-danger" onClick={remove('supplement_option_types', o.id)} aria-label={`Retirer ${o.name}`}>×</button>
+                  </div>
+                ))}
+              </div> : <p className="muted admin-supplement-empty">Aucune option ajoutée pour le moment.</p>}
+              <form className="admin-supplement-add-option" onSubmit={addSupplementOption(s.id)}>
+                <label>Nom de l'option<input name="name" placeholder="Ex. Couleur, marque, taille…" required /></label>
+                <label>Valeurs disponibles<input name="values" placeholder="Ex. Noir, Blanc, Beige" required /></label>
+                <button className="btn btn--ghost" type="submit">Ajouter une option</button>
+              </form>
             </div>
-            <button className="link-danger" onClick={remove('supplements', s.id)}>Supprimer</button>
-          </div>
-          <ul className="chips">
-            {(s.supplement_option_types ?? []).map((o) => (
-              <li key={o.id} className="chip">
-                {o.name} : {(o.values || []).join(' / ')}
-                <button className="link-danger" onClick={remove('supplement_option_types', o.id)} aria-label={`Retirer ${o.name}`}>×</button>
-              </li>
-            ))}
-          </ul>
-          <form className="form-inline" onSubmit={addSupplementOption(s.id)}>
-            <input name="name" placeholder="Variante (Couleur, Marque…)" required />
-            <input name="values" placeholder="Valeurs : Noir, Blanc" required />
-            <button className="btn btn--ghost" type="submit">Ajouter</button>
-          </form>
-        </div>
-      ))}
+          </details>
+        ))}
 
-      <form className="float-card form-col block" onSubmit={addSupplement}>
-        <div className="two">
-          <label>Nom<input name="name" placeholder="Chaussettes" required /></label>
-          <label>Prix (FCFA)<input name="price" type="number" min="0" step="1" defaultValue="0" required /></label>
-        </div>
-        <label>Description<input name="description" /></label>
-        <label>Image<input name="image" type="file" accept="image/*" /></label>
-        <label className="check"><input name="is_required" type="checkbox" /> Supplément obligatoire</label>
-        <button className="btn" type="submit">Ajouter le supplément</button>
-      </form>
+        <details className="admin-fold admin-fold--new-supplement">
+          <summary><span><strong>+ Ajouter un supplément</strong><small>Créer un nouvel accessoire pour ce produit</small></span><span className="admin-fold-chevron">Nouveau</span></summary>
+          <form className="admin-fold-body form-col" onSubmit={addSupplement}>
+            <div className="two">
+              <label>Nom<input name="name" placeholder="Ex. Chaussettes" required /></label>
+              <label>Prix (FCFA)<input name="price" type="number" min="0" step="1" defaultValue="0" required /></label>
+            </div>
+            <label>Description<input name="description" placeholder="Description courte (facultatif)" /></label>
+            <label>Photo du supplément<input name="image" type="file" accept="image/*" /></label>
+            <label className="check"><input name="is_required" type="checkbox" /> Supplément obligatoire</label>
+            <button className="btn" type="submit">Enregistrer le supplément</button>
+          </form>
+        </details>
+      </section>
     </section>
   );
 }
