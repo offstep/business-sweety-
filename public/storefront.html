@@ -1320,6 +1320,37 @@ header>.w{max-width:1320px}
 }
 @media(prefers-reduced-motion:reduce){.runner-gallery-arrow,.runner-related-card{transition:none}}
 
+
+/* Ajustements vidéo Nike Mind 001 : image intégrale, carte produit séparée et lecture sans contrôles. */
+.hero-carousel:has(.hero-video-slide){height:auto;min-height:0;aspect-ratio:16/9;padding:0 0 112px;background:#111;border-radius:20px}
+.hero-carousel .hero-slide.hero-video-slide{inset:0 0 112px;display:block;overflow:hidden;background:#111}
+.hero-carousel .hero-video-slide .im{position:absolute;inset:0;width:100%;height:100%;padding:0;background:#111;display:grid;place-items:center}
+.hero-carousel .hero-video-slide .im video.hero-video{width:100%;height:100%;object-fit:contain;object-position:center;background:#111;display:block}
+.hero-carousel .hero-video-slide:before{background:linear-gradient(180deg,rgba(0,0,0,.48),transparent 42%,rgba(0,0,0,.12))}
+.hero-carousel .hero-video-slide .tx{position:absolute;top:18px;left:18px;right:auto;bottom:auto;z-index:3;width:auto;max-width:min(440px,72%);padding:12px 16px;border-radius:12px;background:rgba(15,18,16,.42);backdrop-filter:blur(7px);text-align:left}
+.hero-carousel .hero-video-slide .tx h1{font-size:clamp(24px,3.2vw,40px);margin:4px 0;text-align:left}
+.hero-carousel .hero-video-slide .tx p{margin:4px 0 0;font-size:14px;text-align:left}
+.hero-carousel .hero-video-product{position:absolute;left:0;right:0;bottom:0;z-index:4;width:100%;height:112px;display:flex;align-items:center;gap:16px;padding:12px 20px;border:0;border-top:1px solid #e8e2d8;border-radius:0 0 20px 20px;background:#f7f4ed;color:#20211e;text-align:left;cursor:pointer}
+.hero-carousel .hero-video-product-image{width:82px;height:82px;flex:0 0 82px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#fff}
+.hero-carousel .hero-video-product-image img{width:100%;height:100%;object-fit:contain;display:block}
+.hero-carousel .hero-video-product-copy{display:grid;gap:3px;min-width:0}
+.hero-carousel .hero-video-product-copy small{font-size:10px;letter-spacing:.12em;color:#77736b;font-weight:700}
+.hero-carousel .hero-video-product-copy strong{font-size:18px;line-height:1.2;color:#20211e}
+.hero-carousel .hero-video-product-copy>span{font-size:14px;font-weight:700;color:#3f5a4e}
+.hero-carousel .hero-video-product-arrow{margin-left:auto;font-size:26px;color:#3f5a4e}
+.hero-carousel:has(.hero-video-slide.active) .hero-controls{display:none}
+@media(max-width:700px){
+ .hero-carousel:has(.hero-video-slide){aspect-ratio:4/5;padding-bottom:104px;margin:12px 0;border-radius:18px}
+ .hero-carousel .hero-slide.hero-video-slide{inset:0 0 104px}
+ .hero-carousel .hero-video-slide .im video.hero-video{object-fit:contain}
+ .hero-carousel .hero-video-slide .tx{top:12px;left:12px;max-width:80%;padding:10px 12px}
+ .hero-carousel .hero-video-slide .tx h1{font-size:25px}
+ .hero-carousel .hero-video-slide .tx p{font-size:12px}
+ .hero-carousel .hero-video-product{height:104px;padding:10px 14px;gap:12px;border-radius:0 0 18px 18px}
+ .hero-carousel .hero-video-product-image{width:78px;height:78px;flex-basis:78px}
+ .hero-carousel .hero-video-product-copy strong{font-size:16px}
+ .hero-carousel .hero-video-product-copy>span{font-size:13px}
+}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1376,10 +1407,23 @@ const HeroCarousel=({go})=>{
   const baseSlides=slides.length?slides:[{image:VISUALS.hero||"images/inspiration/d88b11a9-2230-4434-99ba-822bb6d510d3_067904F2-0B46-4DFA-AF2C-37BF6C125ABB.jpeg",kicker:"SÉLECTION SWEETY · NEW BALANCE",title:"Le confort prend une nouvelle allure.",subtitle:"Des lignes iconiques, un style affirmé. Découvrez notre sélection New Balance.",buttonLabel:"Découvrir New Balance",buttonTarget:"catalogue"}];
   const adSlides=ADS.filter(ad=>ad&&ad.is_active!==false&&ad.placement==='hero'&&ad.image_url).map(ad=>({...ad,id:'ad-'+ad.id,ad:true,image:ad.image_url}));
   const list=[...baseSlides,...adSlides];
-  const [active,setActive]=useState(0),touchStart=React.useRef(null);
+  const [active,setActive]=useState(0),touchStart=React.useRef(null),videoRef=React.useRef(null);
+  const activeSlide=list[active];
   useEffect(()=>{setActive(0)},[list.length]);
-  useEffect(()=>{if(list.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(()=>setActive(i=>(i+1)%list.length),Math.max(3,Math.min(12,Number(VISUALS.hero_interval)||5))*1000);return()=>clearInterval(timer)},[list.length,active]);
-  useEffect(()=>{const slide=list[active];if(slide?.ad)sb.rpc('record_ad_event',{p_ad:slide.id.slice(3),p_type:'impression'}).then(({error})=>error&&console.warn('Statistique publicitaire indisponible',error));},[active]);
+  useEffect(()=>{
+    if(list.length<2||activeSlide?.videoUrl||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const timer=setInterval(()=>setActive(i=>(i+1)%list.length),Math.max(3,Math.min(12,Number(VISUALS.hero_interval)||5))*1000);
+    return()=>clearInterval(timer);
+  },[list.length,active,!!activeSlide?.videoUrl]);
+  useEffect(()=>{
+    const slide=list[active];
+    if(slide?.ad)sb.rpc('record_ad_event',{p_ad:slide.id.slice(3),p_type:'impression'}).then(({error})=>error&&console.warn('Statistique publicitaire indisponible',error));
+    if(slide?.videoUrl&&videoRef.current){
+      videoRef.current.currentTime=0;
+      const playback=videoRef.current.play();
+      if(playback?.catch)playback.catch(error=>console.warn('Lecture automatique vidéo indisponible :',error));
+    }
+  },[active]);
   const goTo=(slide)=>go(slide.buttonTarget||'catalogue'),step=delta=>setActive(i=>(i+delta+list.length)%list.length);
   const touchEnd=e=>{if(touchStart.current===null)return;const dx=e.changedTouches[0].clientX-touchStart.current;touchStart.current=null;if(Math.abs(dx)>42)step(dx<0?1:-1)};
   return html`<section class="hero hero-nb hero-carousel" aria-label="Bannières promotionnelles et publicités partenaires" onTouchStart=${e=>{touchStart.current=e.touches[0].clientX}} onTouchEnd=${touchEnd}>
@@ -1388,11 +1432,21 @@ const HeroCarousel=({go})=>{
       <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
       ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} →</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
     </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(slide.videoUrl?'hero-video-slide ':'')+(i===active?'active':'')} aria-hidden=${i!==active}>
-      <div class="im">${slide.videoUrl?html`<video class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted loop playsinline controls preload=${i===active?'auto':'none'} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
+      <div class="im">${slide.videoUrl?html`<video ref=${i===active?videoRef:undefined} class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted playsinline preload=${i===active?'auto':'none'} onEnded=${()=>step(1)} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
       <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}</div>
-      ${slide.videoUrl&&slide.productId?html`<div class="hero-video-product"><button type="button" class="bt" onClick=${()=>go('product',{id:slide.productId})}>Voir Nike Mind 001 · 24 000 FCFA</button></div>`:(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
+      ${slide.videoUrl&&slide.productId?(()=>{
+        const product=P.find(p=>p.id===slide.productId);
+        const image=product?.coverImage||product?.images?.[0]||slide.image;
+        const name=product?.n||slide.title||'Nike Mind 001';
+        const price=product?.p||24000;
+        return html`<button type="button" class="hero-video-product" onClick=${()=>go('product',{id:slide.productId})} aria-label=${'Voir le produit '+name}>
+          <span class="hero-video-product-image"><img src=${image} alt=${name} loading="eager"/></span>
+          <span class="hero-video-product-copy"><small>DÉCOUVRIR LE PRODUIT</small><strong>${name}</strong><span>${F(price)}</span></span>
+          <span class="hero-video-product-arrow" aria-hidden="true">→</span>
+        </button>`;
+      })():(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
     </div>`)}
-    ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente" onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i} aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>setActive(i)}></button>`)}</div><button type="button" aria-label="Bannière suivante" onClick=${()=>step(1)}>›</button></div>`}
+    ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente" onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i} aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>step(i-active)}></button>`)}</div><button type="button" aria-label="Bannière suivante" onClick=${()=>step(1)}>›</button></div>`}
   </section>`;
 };
 
