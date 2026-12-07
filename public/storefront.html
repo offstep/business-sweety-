@@ -1572,19 +1572,7 @@ header>.w{max-width:1320px}
 }
 
 
-/* Écran de chargement initial Sweety */
-.sweety-loader{min-height:100svh;min-height:100dvh;display:grid;place-items:center;padding:28px 20px;background:var(--bg);color:var(--fg);text-align:center}
-.sweety-loader__inner{display:grid;justify-items:center;gap:18px;width:min(100%,320px)}
-.sweety-loader__brand{font:700 34px/.95 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;padding-left:.2em}
-.sweety-loader__sub{font:500 10px/1.4 'DM Sans',system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--mu)}
-.sweety-loader__ring{width:38px;height:38px;border:2px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:sweety-spin .85s linear infinite}
-.sweety-loader__track{width:118px;height:2px;background:var(--ln);overflow:hidden;border-radius:9px}
-.sweety-loader__track:after{content:'';display:block;width:42%;height:100%;background:var(--ac);border-radius:9px;animation:sweety-loading 1.35s ease-in-out infinite}
-.sweety-loader__hint{font:400 12px/1.5 'DM Sans',system-ui,sans-serif;color:var(--mu)}
-@keyframes sweety-spin{to{transform:rotate(360deg)}}
-@keyframes sweety-loading{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-@media(prefers-reduced-motion:reduce){.sweety-loader__ring,.sweety-loader__track:after{animation:none}.sweety-loader__ring{border-top-color:var(--ac)}}
-</style></head><body><div id="root"><div class="sweety-loader" role="status" aria-live="polite"><div class="sweety-loader__inner"><div class="sweety-loader__brand">SWEETY</div><div class="sweety-loader__sub">L'élégance au quotidien</div><div class="sweety-loader__ring" aria-hidden="true"></div><div class="sweety-loader__track" aria-hidden="true"></div><div class="sweety-loader__hint">Préparation de votre boutique…</div></div></div></div>
+</style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
@@ -1978,7 +1966,7 @@ tot=sub(cart),opt=API.delivery.find(o=>o.id==dl),ship=API.freeFrom&&tot>=API.fre
 v0=()=>{const x={};if(f.nom.trim().length<3)x.nom='Saisissez votre nom complet.';if(!EM.test(f.e))x.e='Adresse e-mail invalide.';if(!okp(f.tel))x.tel='Numéro invalide.';if(f.wa&&!okp(f.wa))x.wa='Numéro WhatsApp invalide.';return x},
 v1=()=>{const x={};if(f.ville.trim().length<2)x.ville='Indiquez la ville.';if(f.q.trim().length<2)x.q='Indiquez le quartier.';if(f.adr.trim().length<5)x.adr='Saisissez l’adresse complète.';if(!okp(f.tel2))x.tel2='Numéro de contact invalide.';if(API.delivery.length&&!dl)x.dl='Choisissez une option de livraison.';return x},
 next=()=>{const x=st==0?v0():v1();setEr(x);if(Object.keys(x).length)return;if(st==0&&!f.tel2)set('tel2')(f.tel);setSt(st+1)},valid=!Object.keys(v0()).length&&!Object.keys(v1()).length,
-run=()=>{setLd(true);setMs('');API.pay({items:cart,client:f,livraison:dl}).then(o=>{if(o?.redirecting)return;setCart([]);setOrder(o);go('confirm')}).catch(y=>{setMs(y.message||'Le paiement n’a pas pu être lancé.');setLd(false)})},
+run=()=>{if(ld)return;setLd(true);setMs('');window.__showSweetyPaymentLoading?.();API.pay({items:cart,client:f,livraison:dl}).then(o=>{if(o?.redirecting)return;window.__hideSweetyPaymentLoading?.();setCart([]);setOrder(o);go('confirm')}).catch(y=>{window.__hideSweetyPaymentLoading?.();setMs(y.message||'Le paiement n’a pas pu être lancé.');setLd(false)})},
 addr=[f.adr,f.q,f.ville,f.pays].filter(Boolean).join(', '),prev=()=>{setOrder({no:'APERÇU',preview:1,paid:false,total,items:cart,addr});go('confirm')};
 useEffect(()=>{let active=true;if(user&&API.addresses)API.addresses.list().then(rows=>{if(active)setSavedAddresses(rows)}).catch(err=>{if(active)setAddressMsg('Adresses enregistrées indisponibles : '+(err.message||'erreur'))});return()=>{active=false}},[user?.id]);
 const applySavedAddress=a=>{sf(o=>({...o,nom:a.recipient_name||o.nom,tel2:a.phone||o.tel2,pays:a.country||'Bénin',ville:a.city||'',q:a.district||'',adr:a.address_line||'',note:a.delivery_instructions||''}));setAddressMsg('Adresse chargée.');};
@@ -2053,6 +2041,37 @@ ${mn&&html`<div class="dr" onClick=${()=>setMn(false)}><div onClick=${e=>e.stopP
 const sb=window.__sweetySb;
 const userShape=u=>u?({id:u.id,nom:u.user_metadata?.full_name||u.user_metadata?.nom||'',email:u.email||'',tel:u.user_metadata?.phone||'',wa:u.user_metadata?.whatsapp||''}):null;
 window.__sweetyMapUser=userShape;
+
+  const paymentLoaderStyles=document.createElement('style');
+  paymentLoaderStyles.textContent=`
+    .sw-payment-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:rgba(18,16,15,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+    .sw-payment-panel{width:min(100%,390px);padding:34px 26px 30px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#fffdfb;color:#282321;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+    .sw-payment-brand{font-family:'Cormorant Garamond',Georgia,serif;font-size:29px;font-weight:700;letter-spacing:.22em;padding-left:.22em}
+    .sw-payment-kicker{margin-top:8px;color:#8c7770;font:600 9px/1.4 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase}
+    .sw-payment-spinner{width:42px;height:42px;margin:28px auto 20px;border:2px solid #eadfda;border-top-color:#9b6558;border-radius:50%;animation:sw-payment-spin .8s linear infinite}
+    .sw-payment-title{font:600 17px/1.35 'DM Sans',sans-serif}
+    .sw-payment-copy{max-width:270px;margin:9px auto 20px;color:#807570;font:400 12px/1.65 'DM Sans',sans-serif}
+    .sw-payment-progress{height:3px;overflow:hidden;border-radius:9px;background:#eee6e2}
+    .sw-payment-progress:after{content:'';display:block;width:38%;height:100%;border-radius:9px;background:#9b6558;animation:sw-payment-move 1.4s ease-in-out infinite}
+    .sw-payment-foot{margin-top:18px;color:#9a908b;font:400 10px/1.5 'DM Sans',sans-serif}
+    @keyframes sw-payment-spin{to{transform:rotate(360deg)}}
+    @keyframes sw-payment-move{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
+    @media(prefers-reduced-motion:reduce){.sw-payment-spinner,.sw-payment-progress:after{animation:none}}
+  `;
+  document.head.appendChild(paymentLoaderStyles);
+  window.__showSweetyPaymentLoading=()=>{
+    if(document.getElementById('sw-payment-overlay'))return;
+    const overlay=document.createElement('div');
+    overlay.id='sw-payment-overlay';
+    overlay.className='sw-payment-overlay';
+    overlay.setAttribute('role','status');
+    overlay.setAttribute('aria-live','polite');
+    overlay.innerHTML='<div class="sw-payment-panel"><div class="sw-payment-brand">SWEETY</div><div class="sw-payment-kicker">Paiement sécurisé</div><div class="sw-payment-spinner" aria-hidden="true"></div><div class="sw-payment-title">Préparation de votre paiement</div><p class="sw-payment-copy">Connexion sécurisée à SebPay… Nous préparons votre redirection.</p><div class="sw-payment-progress" aria-hidden="true"></div><div class="sw-payment-foot">Ne fermez pas cette page et ne relancez pas le paiement.</div></div>';
+    document.body.appendChild(overlay);
+  };
+  window.__hideSweetyPaymentLoading=()=>{
+    document.getElementById('sw-payment-overlay')?.remove();
+  };
   const callSebpay=async(payload)=>{
     const response=await fetch(`${cfg.url.replace(/\/$/,'')}/functions/v1/sebpay-checkout`,{
       method:'POST',
@@ -2217,7 +2236,7 @@ async function loadSweetyData(){
 }
 async function startSweetyStore(){
   const root=document.getElementById('root');
-  root.innerHTML="<div class=\"sweety-loader\" role=\"status\" aria-live=\"polite\"><div class=\"sweety-loader__inner\"><div class=\"sweety-loader__brand\">SWEETY</div><div class=\"sweety-loader__sub\">L'élégance au quotidien</div><div class=\"sweety-loader__ring\" aria-hidden=\"true\"></div><div class=\"sweety-loader__track\" aria-hidden=\"true\"></div><div class=\"sweety-loader__hint\">Préparation de votre boutique…</div></div></div>";
+  root.innerHTML='<div style="min-height:70vh;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mu)">Connexion sécurisée à la boutique…</div>';
   try{
     const {data:{session}}=await sb.auth.getSession();
     // Après le callback OAuth traité sur storefront.html en plein écran,
