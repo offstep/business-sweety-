@@ -455,6 +455,12 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
  .hero-nb .hero-actions .bt.g{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.78);color:#fff;box-shadow:none}
 }
 
+/* Hero video: autoplay muted, native controls for sound and mobile playback. */
+.hero-carousel .hero-slide .im video.hero-video{width:100%;height:100%;display:block;object-fit:cover;background:#171717}
+.hero-carousel .hero-slide .im:has(video.hero-video){padding:0}
+.hero-carousel .hero-slide:has(video.hero-video):before{background:linear-gradient(90deg,rgba(12,12,12,.58),rgba(12,12,12,.16) 55%,rgba(12,12,12,.02))}
+@media(max-width:700px){.hero-carousel .hero-slide .im video.hero-video{object-position:center;object-fit:cover}}
+
 /* Bannière image en carrousel, entièrement alimentée par les visuels administrables. */
 .hero-carousel{position:relative;overflow:hidden;isolation:isolate;min-height:540px;background:#222}
 .hero-carousel .hero-slide{position:absolute;inset:0;display:flex;align-items:center;opacity:0;visibility:hidden;transition:opacity .65s ease,visibility .65s ease}
@@ -1362,7 +1368,7 @@ const HeroCarousel=({go})=>{
       <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
       ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} →</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
     </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(i===active?'active':'')} aria-hidden=${i!==active}>
-      <div class="im"><img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/></div>
+      <div class="im">${slide.videoUrl?html`<video class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted loop playsinline controls preload=${i===active?'auto':'none'} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
       <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}
       ${slide.buttonLabel&&html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`}</div>
     </div>`)}
