@@ -54,7 +54,7 @@ async function applySessionStatus(admin: ReturnType<typeof getAdmin>, session: R
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
-  if (origin && origin !== SHOP_ORIGIN) return json({ error: "Origine non autorisée." }, 403);
+  if (origin !== SHOP_ORIGIN) return json({ error: "Origine non autorisée." }, 403);
   const headers = cors(origin || SHOP_ORIGIN);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, headers);
