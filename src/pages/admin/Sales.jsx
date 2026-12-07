@@ -4,7 +4,7 @@ import { Badge, DateFields, Del, Form, Loading, Toggle, iso, period, useAdmin, u
 
 // ---------- Commandes ----------
 const ST = { new: 'Nouvelle', preparing: 'En préparation', shipped: 'Expédiée', delivered: 'Livrée', cancelled: 'Annulée' };
-const PAY = { pending: 'Paiement en attente', paid: 'Payée', failed: 'Paiement échoué', refunded: 'Remboursée', unpaid_whatsapp: 'À régler (WhatsApp)' };
+const PAY = { pending: 'Paiement en attente', paid: 'Payée', failed: 'Paiement échoué', refunded: 'Remboursée', unpaid_whatsapp: 'À régler (WhatsApp)', cash_on_delivery: 'Paiement à la livraison' };
 
 export function Orders() {
   const { note } = useAdmin();
