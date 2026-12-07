@@ -1451,6 +1451,44 @@ header>.w{max-width:1320px}
  .hero-carousel:has(.hero-video-slide)>.hero-video-product{left:8px!important;right:8px!important;width:calc(100% - 16px)!important;bottom:8px!important;height:80px!important}
 }
 
+
+/* Structure finale Nike Mind : bannière et carte produit dans deux blocs distincts. */
+.hero-carousel-wrap{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;width:100%;min-width:0}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide){
+  position:relative!important;display:block!important;width:100%!important;
+  aspect-ratio:16/7!important;height:auto!important;min-height:0!important;max-height:none!important;
+  padding:0!important;margin:16px 0 0!important;overflow:hidden!important;
+  box-sizing:border-box!important;border-radius:22px 22px 0 0!important;background:#111!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:0!important;display:block!important;overflow:hidden!important;z-index:2!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  padding:0!important;overflow:hidden!important;background:#111!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im>video.hero-video{
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center 42%!important;
+}
+.hero-carousel-wrap>.hero-video-product{
+  position:relative!important;inset:auto!important;display:flex!important;
+  width:100%!important;height:88px!important;min-height:88px!important;
+  margin:0 0 20px!important;padding:10px 14px!important;box-sizing:border-box!important;
+  border:1px solid #e8e5dd!important;border-top:0!important;border-radius:0 0 18px 18px!important;
+  background:#fff!important;color:#20211e!important;z-index:1!important;
+  box-shadow:0 8px 24px rgba(20,28,22,.08)!important;
+}
+.hero-carousel-wrap>.hero-video-product .hero-video-product-image{width:66px!important;height:66px!important;flex:0 0 66px!important}
+.hero-carousel-wrap>.hero-video-product .hero-video-product-copy{display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;gap:3px!important;align-items:flex-start!important}
+.hero-carousel-wrap>.hero-video-product .hero-video-product-arrow{margin-left:auto!important}
+@media(max-width:700px){
+ .hero-carousel-wrap>.hero-carousel:has(.hero-video-slide){aspect-ratio:16/10!important;margin:12px 0 0!important;border-radius:16px 16px 0 0!important}
+ .hero-carousel-wrap>.hero-video-product{height:82px!important;min-height:82px!important;margin:0 0 18px!important;padding:8px 10px!important;border-radius:0 0 15px 15px!important}
+ .hero-carousel-wrap>.hero-video-product .hero-video-product-image{width:62px!important;height:62px!important;flex-basis:62px!important}
+}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1526,19 +1564,21 @@ const HeroCarousel=({go})=>{
   },[active]);
   const goTo=(slide)=>go(slide.buttonTarget||'catalogue'),step=delta=>setActive(i=>(i+delta+list.length)%list.length);
   const touchEnd=e=>{if(touchStart.current===null)return;const dx=e.changedTouches[0].clientX-touchStart.current;touchStart.current=null;if(Math.abs(dx)>42)step(dx<0?1:-1)};
-  return html`<section class="hero hero-nb hero-carousel" aria-label="Bannières promotionnelles et publicités partenaires" onTouchStart=${e=>{touchStart.current=e.touches[0].clientX}} onTouchEnd=${touchEnd}>
-    ${list.map((slide,i)=>slide.ad?html`<a key=${slide.id} href=${slide.link_url||'#'} target=${slide.link_url?'_blank':undefined} rel="sponsored noopener noreferrer" class=${'hero-slide hero-ad-slide '+(i===active?'active':'')} aria-hidden=${i!==active} onClick=${()=>sb.rpc('record_ad_event',{p_ad:slide.id.slice(3),p_type:'click'}).then(({error})=>error&&console.warn(error))}>
-      <div class="im"><img src=${slide.image} alt=${slide.title||slide.business_name||'Publicité partenaire Sweety'} loading=${i===0?'eager':'lazy'}/></div>
-      <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
-      ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} →</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
-    </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(slide.videoUrl?'hero-video-slide ':'')+(i===active?'active':'')} aria-hidden=${i!==active}>
-      <div class="im">${slide.videoUrl?html`<video ref=${i===active?videoRef:undefined} class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted playsinline preload=${i===active?'auto':'none'} onEnded=${()=>step(1)} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
-      <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}</div>
-      ${(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
-    </div>`)}
+  return html`<div class="hero-carousel-wrap">
+    <section class="hero hero-nb hero-carousel" aria-label="Bannières promotionnelles et publicités partenaires" onTouchStart=${e=>{touchStart.current=e.touches[0].clientX}} onTouchEnd=${touchEnd}>
+      ${list.map((slide,i)=>slide.ad?html`<a key=${slide.id} href=${slide.link_url||'#'} target=${slide.link_url?'_blank':undefined} rel="sponsored noopener noreferrer" class=${'hero-slide hero-ad-slide '+(i===active?'active':'')} aria-hidden=${i!==active} onClick=${()=>sb.rpc('record_ad_event',{p_ad:slide.id.slice(3),p_type:'click'}).then(({error})=>error&&console.warn(error))}>
+        <div class="im"><img src=${slide.image} alt=${slide.title||slide.business_name||'Publicité partenaire Sweety'} loading=${i===0?'eager':'lazy'}/></div>
+        <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
+        ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} →</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
+      </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(slide.videoUrl?'hero-video-slide ':'')+(i===active?'active':'')} aria-hidden=${i!==active}>
+        <div class="im">${slide.videoUrl?html`<video ref=${i===active?videoRef:undefined} class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted playsinline preload=${i===active?'auto':'none'} onEnded=${()=>step(1)} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
+        <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}</div>
+        ${(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
+      </div>`)}
+      ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente" onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i} aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>step(i-active)}></button>`)}</div><button type="button" aria-label="Bannière suivante" onClick=${()=>step(1)}>›</button></div>`}
+    </section>
     ${list[active]?.videoUrl&&list[active]?.productId&&(()=>{const slide=list[active],product=P.find(p=>p.id===slide.productId),image=product?.coverImage||product?.images?.[0]||slide.image,name=product?.n||slide.title||'Nike Mind 001',price=product?.p||24000;return html`<button type="button" class="hero-video-product" onClick=${()=>go('product',{id:slide.productId})} aria-label=${'Voir le produit '+name}><span class="hero-video-product-image"><img src=${image} alt=${name} loading="eager"/></span><span class="hero-video-product-copy"><small>DÉCOUVRIR LE PRODUIT</small><strong>${name}</strong><span>${F(price)}</span></span><span class="hero-video-product-arrow" aria-hidden="true">→</span></button>`})()}
-    ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente" onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i} aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>step(i-active)}></button>`)}</div><button type="button" aria-label="Bannière suivante" onClick=${()=>step(1)}>›</button></div>`}
-  </section>`;
+  </div>`;
 };
 
 const InspirationCarousel=()=>{
