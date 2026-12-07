@@ -24,7 +24,7 @@ export function Orders() {
         <strong>Frais de paiement absorbés par Sweety</strong>
         <div className="muted">SebPay · 4,7 % · calculés uniquement après confirmation du paiement</div>
         <div className="head" style={{ marginTop: 10 }}>
-          <div><div className="muted">Frais cumulés · ${sebpayPaid.length} paiement(s)</div><strong>{fcfa(absorbedFees)}</strong></div>
+          <div><div className="muted">Frais cumulés · {sebpayPaid.length} paiement(s)</div><strong>{fcfa(absorbedFees)}</strong></div>
           <div style={{ textAlign: 'right' }}><div className="muted">Net estimé encaissé</div><strong>{fcfa(netReceived)}</strong></div>
         </div>
         <small className="muted">Synthèse des paiements SebPay confirmés parmi les 100 dernières commandes affichées. Le net est estimé à partir du taux de 4,7 %.</small>
