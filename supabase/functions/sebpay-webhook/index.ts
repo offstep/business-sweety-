@@ -19,15 +19,17 @@ function hex(bytes: ArrayBuffer) {
 async function validSignature(raw: string, header: string, secret: string) {
   const parts = header.split(",");
   const timestamp = parts.find((x) => x.trim().startsWith("t="))?.trim().slice(2);
-  const signature = parts.find((x) => x.trim().startsWith("v1="))?.trim().slice(3);
-  if (!timestamp || !signature || !/^\d+$/.test(timestamp)) return false;
+  const signatures = parts.filter((x) => x.trim().startsWith("v1=")).map((x) => x.trim().slice(3));
+  if (!timestamp || signatures.length === 0 || !/^\d+$/.test(timestamp)) return false;
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const expected = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${raw}`)));
-  if (expected.length !== signature.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
-  return diff === 0;
+  return signatures.some((signature) => {
+    if (expected.length !== signature.length) return false;
+    let diff = 0;
+    for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
+    return diff === 0;
+  });
 }
 async function readSession(identifier: string, keys: { publicKey: string; secretKey: string }) {
   const response = await fetch(`${API}/checkout/sessions/${encodeURIComponent(identifier)}`, {
