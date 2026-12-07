@@ -14,9 +14,21 @@ export function Orders() {
     return { list: list ?? [], shop: set?.shop_name || 'la boutique' };
   });
   if (!data) return <Loading />;
+  const sebpayPaid = data.list.filter((o) => o.payment_provider === 'sebpay' && o.payment_status === 'paid');
+  const absorbedFees = sebpayPaid.reduce((sum, o) => sum + (Number(o.payment_fee_amount) || 0), 0);
+  const netReceived = sebpayPaid.reduce((sum, o) => sum + (Number(o.payment_net_amount) || 0), 0);
   return (
     <>
       <h1>Commandes</h1>
+      <section className="float-card block" style={{ marginBottom: 18 }}>
+        <strong>Frais de paiement absorbés par Sweety</strong>
+        <div className="muted">SebPay · 4,7 % · calculés uniquement après confirmation du paiement</div>
+        <div className="head" style={{ marginTop: 10 }}>
+          <div><div className="muted">Frais cumulés · ${sebpayPaid.length} paiement(s)</div><strong>{fcfa(absorbedFees)}</strong></div>
+          <div style={{ textAlign: 'right' }}><div className="muted">Net estimé encaissé</div><strong>{fcfa(netReceived)}</strong></div>
+        </div>
+        <small className="muted">Synthèse des paiements SebPay confirmés parmi les 100 dernières commandes affichées. Le net est estimé à partir du taux de 4,7 %.</small>
+      </section>
       {data.list.length ? data.list.map((o) => {
         const wa = waLink(o.phone, `Bonjour ${o.full_name}, c'est ${data.shop} à propos de votre commande ${o.order_number}.`);
         return (
@@ -26,6 +38,11 @@ export function Orders() {
                 <div className="muted">{new Date(o.created_at).toLocaleString('fr-FR')} · {PAY[o.payment_status] || o.payment_status}</div></div>
               <div className="price">{fcfa(o.total)}</div>
             </div>
+            {o.payment_provider === 'sebpay' && o.payment_status === 'paid' ? (
+              <div className="muted" style={{ marginTop: -8, marginBottom: 12 }}>
+                Frais SebPay absorbés ({(Number(o.payment_fee_rate) * 100).toLocaleString('fr-FR')} %) : {fcfa(o.payment_fee_amount)} · Net estimé : <strong>{fcfa(o.payment_net_amount)}</strong>
+              </div>
+            ) : null}
             <p><strong>{o.full_name}</strong> · {o.phone}<br />{o.city}, {o.district}{o.address_notes ? <><br />{o.address_notes}</> : null}</p>
             <ul className="chips" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
               {(o.order_items ?? []).map((i) => {
