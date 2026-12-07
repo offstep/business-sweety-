@@ -1490,6 +1490,87 @@ header>.w{max-width:1320px}
  .hero-carousel-wrap>.hero-video-product .hero-video-product-image{width:62px!important;height:62px!important;flex-basis:62px!important}
 }
 
+
+/* Correctif isolé — empêcher le média Nike Mind de déborder sur les sections suivantes. */
+.hero-carousel-wrap{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:start!important;
+  gap:0!important;
+  width:100%!important;
+  min-width:0!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide){
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:clamp(280px,48vw,560px)!important;
+  min-height:0!important;
+  max-height:560px!important;
+  aspect-ratio:auto!important;
+  margin:16px 0 0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  isolation:isolate!important;
+  contain:paint!important;
+  z-index:0!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  z-index:0!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im>video.hero-video{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+.hero-carousel-wrap>.hero-video-product{
+  position:relative!important;
+  inset:auto!important;
+  z-index:0!important;
+  display:flex!important;
+  width:100%!important;
+  height:88px!important;
+  min-height:88px!important;
+  margin:0 0 20px!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:700px){
+  .hero-carousel-wrap>.hero-carousel:has(.hero-video-slide){
+    height:clamp(230px,64vw,390px)!important;
+    max-height:390px!important;
+    margin:12px 0 0!important;
+  }
+  .hero-carousel-wrap>.hero-video-product{
+    height:82px!important;
+    min-height:82px!important;
+    margin:0 0 16px!important;
+  }
+}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
