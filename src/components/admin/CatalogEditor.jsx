@@ -249,6 +249,9 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
   return (
     <section id="catalogue">
       {err && <p className="msg msg--err">{err}</p>}
+      <details className="admin-fold admin-fold--section">
+        <summary><span><strong>Variantes et pointures</strong><small>Tailles, modèles et disponibilité par couleur</small></span><span className="admin-fold-chevron">Gérer</span></summary>
+        <div className="admin-fold-body">
       <h2>Variantes</h2>
       <p className="muted">Couleur, taille, marque, modèle, matière… Pour une couleur, associe une photo : elle s'affichera quand le client la choisit.</p>
 
@@ -295,6 +298,9 @@ export default function CatalogEditor({ productId, images, optionTypes, suppleme
       </form>
 
       <VariantSizeMatrix productId={productId} optionTypes={optionTypes} />
+
+        </div>
+      </details>
 
       <details className="admin-fold admin-fold--section">
         <summary><span><strong>Couleurs et photos</strong><small>Associer chaque couleur à ses photos de référence</small></span><span className="admin-fold-count">{optionTypes.find(t => t.kind === 'color' || t.name.toLowerCase().includes('couleur'))?.option_values?.length || 0} couleur(s)</span></summary>
