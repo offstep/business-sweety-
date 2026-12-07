@@ -1198,6 +1198,18 @@ header>.w{max-width:1320px}
 #root [data-image-fit="natural"]{object-fit:initial!important}
 #root [style*="background-image"]{background-size:cover!important;background-position:center!important}
 
+/* Hermès Chypre — cadrage rapproché des visuels du produit, sans modifier les fichiers source */
+#root img[src*="6c621c1b-173a-4ddb-8f43-b93b663cc29e/"]{
+  object-fit:cover!important;
+  object-position:center 54%!important;
+  transform:scale(1.14)!important;
+}
+.runner-gallery-slide img[src*="6c621c1b-173a-4ddb-8f43-b93b663cc29e/"]{
+  object-fit:cover!important;
+  object-position:center 54%!important;
+  transform:scale(1.16)!important;
+}
+
 /* Runner R4-inspired product detail — connected to the existing Sweety catalogue and cart */
 .runner-detail{padding-top:18px;padding-bottom:70px}
 .runner-breadcrumb{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:0 0 22px}
@@ -1569,8 +1581,7 @@ ${Array.from({length:imageCount},(_,k)=>html`<div class="runner-gallery-slide" k
 </div>
 <button class="runner-gallery-arrow prev" aria-label="Photo précédente" onClick=${()=>nav(i-1)}>‹</button><button class="runner-gallery-arrow next" aria-label="Photo suivante" onClick=${()=>nav(i+1)}>›</button>
 <button class="runner-gallery-zoom" aria-label="Agrandir la photo" onClick=${()=>setFs(true)}>⤢</button>
-<div class="runner-thumbs">${Array.from({length:imageCount},(_,k)=>html`<button key=${k} class=${i===k?'on':''} aria-label=${'Voir la photo '+(k+1)} onClick=${()=>nav(k)}><${Shoe} c=${COL[c]} v=${k} src=${activeImages?.[k]} alt=""/></button>`)}</div>
-<div class="runner-gallery-note">DÉTAILS DU MODÈLE · ${String(i+1).padStart(2,'0')} / ${String(imageCount).padStart(2,'0')}</div>
+
 </div>
 <div class="runner-info">
 <div class="runner-eyebrow">SWEETY · SÉLECTION BOUTIQUE</div>
