@@ -2079,7 +2079,7 @@ async function loadSweetyData(){
     }
   };
   const callSebpay=async(payload)=>{
-    const response=await fetch(`${cfg.url.replace(/\\/$/,'')}/functions/v1/sebpay-checkout`,{
+    const response=await fetch(`${cfg.url.replace(/\/$/,'')}/functions/v1/sebpay-checkout`,{
       method:'POST',
       headers:{apikey:cfg.publishableKey,'Content-Type':'application/json'},
       body:JSON.stringify(payload)
