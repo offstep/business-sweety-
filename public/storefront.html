@@ -1956,6 +1956,17 @@ ${mn&&html`<div class="dr" onClick=${()=>setMn(false)}><div onClick=${e=>e.stopP
 const sb=window.__sweetySb;
 const userShape=u=>u?({id:u.id,nom:u.user_metadata?.full_name||u.user_metadata?.nom||'',email:u.email||'',tel:u.user_metadata?.phone||'',wa:u.user_metadata?.whatsapp||''}):null;
 window.__sweetyMapUser=userShape;
+  const callSebpay=async(payload)=>{
+    const response=await fetch(`${cfg.url.replace(/\/$/,'')}/functions/v1/sebpay-checkout`,{
+      method:'POST',
+      headers:{apikey:cfg.publishableKey,'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data?.error||data?.message||'Le service de paiement est momentanément indisponible.');
+    return data;
+  };
+
 async function loadSweetyData(){
   const {data:visualRow,error:visualError}=await sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle();
   if(visualError){console.warn('Visuels Sweety indisponibles, utilisation des visuels par défaut :',visualError);VISUALS={};}
@@ -2077,16 +2088,6 @@ async function loadSweetyData(){
       }
       window.top.location.assign(data.url);
     }
-  };
-  const callSebpay=async(payload)=>{
-    const response=await fetch(`${cfg.url.replace(/\/$/,'')}/functions/v1/sebpay-checkout`,{
-      method:'POST',
-      headers:{apikey:cfg.publishableKey,'Content-Type':'application/json'},
-      body:JSON.stringify(payload)
-    });
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data?.error||data?.message||'Le service de paiement est momentanément indisponible.');
-    return data;
   };
   API.pay=async({items,client,livraison})=>{
     const orderItems=items.map(item=>{
