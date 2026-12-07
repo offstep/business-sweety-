@@ -83,26 +83,40 @@ export default function ProductForm({ product, categories, images = [], onSaved,
   return (
     <>
       {err && <p className="msg msg--err">{err}</p>}
-      <form className="float-card form-col" onSubmit={submit}>
+      <form className="float-card form-col admin-product-form" onSubmit={submit}>
         <label>Modèle rapide
           <select defaultValue="" onChange={(e) => { if (e.target.value) setName(e.target.value); }}>
             <option value="">Choisir un modèle…</option><option value="Adidas Campus">Adidas Campus</option><option value="Nike Shox R4">Nike Shox R4</option>
           </select>
         </label>
-        <label>Nom<input name="name" value={name} onChange={(e) => setName(e.target.value)} required /></label>
-        <label>Description<textarea name="description" rows={5} defaultValue={p.description ?? ''} /></label>
-        <label>Prix (FCFA)<input name="price" type="number" min="0" step="1" defaultValue={p.price} required /></label>
-        <label>Catégorie
-          <select name="category_id" defaultValue={p.category_id ?? ''}><option value="">Sans catégorie</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        </label>
-        <label>Vidéo (lien, facultatif)<input name="video_url" type="url" defaultValue={p.video_url ?? ''} /></label>
-        <label>Image de couverture de la carte produit<input name="card_cover_image" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; setCoverPreview(URL.createObjectURL(file)); try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); setCoverWarning(warning); } catch (error) { setErr(error.message); } }} /></label>
-        {coverPreview && <div className="float-card" style={{ padding: 10, maxWidth: 220 }}><Img src={coverPreview} ratio="img-frame--square" alt="Aperçu de la couverture de la carte" /><small className="muted">Image affichée sur les cartes du catalogue · image entière privilégiée</small></div>}
-        <label>Ajouter des photos à la galerie<input name="images" type="file" accept="image/*" multiple onChange={async (e) => { const files = Array.from(e.target.files || []); const warnings = []; for (const file of files) { try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); if (warning) warnings.push(warning); } catch (error) { warnings.push(error.message); } } setGalleryWarnings(warnings); }} /></label>
-        <p className="muted image-guideline-note">Formats portrait, carré et paysage acceptés. Les dimensions atypiques déclenchent une alerte, sans bloquer l’import.</p>
-        {imageWarnings.length > 0 && <div className="msg msg--warning" role="status"><strong>Vérifie le cadrage avant l’enregistrement</strong><ul>{imageWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div>}
-        <label className="check"><input name="is_active" type="checkbox" defaultChecked={p.is_active} /> Visible dans la boutique</label>
-        <label className="check"><input name="is_popular" type="checkbox" defaultChecked={!!p.is_popular} /> Produit populaire</label>
+        <div className="admin-product-form-grid">
+          <label className="admin-product-name">Nom du produit<input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Adidas Campus" required /></label>
+          <label>Prix (FCFA)<input name="price" type="number" min="0" step="1" defaultValue={p.price} required /></label>
+          <label>Catégorie
+            <select name="category_id" defaultValue={p.category_id ?? ''}><option value="">Sans catégorie</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+          </label>
+        </div>
+        <details className="admin-fold admin-fold--section">
+          <summary><span><strong>Description et informations</strong><small>Texte de présentation et lien vidéo facultatif</small></span><span className="admin-fold-chevron">Modifier</span></summary>
+          <div className="admin-fold-body">
+            <label>Description<textarea name="description" rows={4} defaultValue={p.description ?? ''} /></label>
+            <label>Vidéo (lien, facultatif)<input name="video_url" type="url" defaultValue={p.video_url ?? ''} /></label>
+          </div>
+        </details>
+        <details className="admin-fold admin-fold--section">
+          <summary><span><strong>Images du produit</strong><small>Photo de couverture et galerie</small></span><span className="admin-fold-chevron">Ajouter</span></summary>
+          <div className="admin-fold-body">
+            <label>Image de couverture de la carte produit<input name="card_cover_image" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; setCoverPreview(URL.createObjectURL(file)); try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); setCoverWarning(warning); } catch (error) { setErr(error.message); } }} /></label>
+            {coverPreview && <div className="admin-cover-preview"><Img src={coverPreview} ratio="img-frame--square" alt="Aperçu de la couverture de la carte" /><small className="muted">Aperçu de la carte produit</small></div>}
+            <label>Ajouter des photos à la galerie<input name="images" type="file" accept="image/*" multiple onChange={async (e) => { const files = Array.from(e.target.files || []); const warnings = []; for (const file of files) { try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); if (warning) warnings.push(warning); } catch (error) { warnings.push(error.message); } } setGalleryWarnings(warnings); }} /></label>
+            <p className="muted image-guideline-note">Formats portrait, carré et paysage acceptés. Les dimensions atypiques déclenchent une alerte, sans bloquer l’import.</p>
+            {imageWarnings.length > 0 && <div className="msg msg--warning" role="status"><strong>Vérifie le cadrage avant l’enregistrement</strong><ul>{imageWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div>}
+          </div>
+        </details>
+        <div className="admin-product-flags">
+          <label className="check"><input name="is_active" type="checkbox" defaultChecked={p.is_active} /> Visible dans la boutique</label>
+          <label className="check"><input name="is_popular" type="checkbox" defaultChecked={!!p.is_popular} /> Produit populaire</label>
+        </div>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer le produit'}</button>
       </form>
       {product && <>
