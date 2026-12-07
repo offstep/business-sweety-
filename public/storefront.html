@@ -455,6 +455,26 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
  .hero-nb .hero-actions .bt.g{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.78);color:#fff;box-shadow:none}
 }
 
+
+/* Mise en avant vidéo produit: texte en haut à gauche, CTA sous le média. */
+.hero-carousel .hero-slide.hero-video-slide{display:block;overflow:hidden;background:#111}
+.hero-carousel .hero-video-slide .im{position:absolute;inset:0 0 76px 0;width:100%;height:auto}
+.hero-carousel .hero-video-slide .im video.hero-video{width:100%;height:100%;object-fit:cover;display:block}
+.hero-carousel .hero-video-slide:before{background:linear-gradient(180deg,rgba(0,0,0,.44),rgba(0,0,0,0) 32%,rgba(0,0,0,.08) 70%,rgba(0,0,0,.25))}
+.hero-carousel .hero-video-slide .tx{position:absolute;z-index:3;top:18px;left:18px;max-width:min(440px,70%);padding:14px 16px;border-radius:12px;background:rgba(15,18,16,.42);backdrop-filter:blur(7px);text-align:left}
+.hero-carousel .hero-video-slide .tx h1{font-size:clamp(24px,3.2vw,40px);margin:4px 0;text-align:left}
+.hero-carousel .hero-video-slide .tx p{margin:4px 0 0;font-size:14px;text-align:left}
+.hero-carousel .hero-video-slide .hero-video-product{position:absolute;z-index:4;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;justify-content:center;padding:10px 18px;background:#f7f4ed}
+.hero-carousel .hero-video-slide .hero-video-product .bt{min-height:48px;padding:13px 24px;border:0;border-radius:999px;background:#173c30;color:#fff;font-weight:700;box-shadow:0 6px 18px #0002}
+@media(max-width:700px){
+ .hero-carousel .hero-video-slide .im{inset:0 0 76px 0}
+ .hero-carousel .hero-video-slide .tx{top:12px;left:12px;max-width:78%;padding:10px 12px}
+ .hero-carousel .hero-video-slide .tx h1{font-size:25px}
+ .hero-carousel .hero-video-slide .tx p{font-size:12px}
+ .hero-carousel .hero-video-slide .hero-video-product{height:76px;padding:8px 14px}
+ .hero-carousel .hero-video-slide .hero-video-product .bt{width:100%;max-width:360px}
+}
+
 /* Hero video: autoplay muted, native controls for sound and mobile playback. */
 .hero-carousel .hero-slide .im video.hero-video{width:100%;height:100%;display:block;object-fit:cover;background:#171717}
 .hero-carousel .hero-slide .im:has(video.hero-video){padding:0}
@@ -1367,10 +1387,10 @@ const HeroCarousel=({go})=>{
       <div class="im"><img src=${slide.image} alt=${slide.title||slide.business_name||'Publicité partenaire Sweety'} loading=${i===0?'eager':'lazy'}/></div>
       <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
       ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} →</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
-    </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(i===active?'active':'')} aria-hidden=${i!==active}>
+    </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(slide.videoUrl?'hero-video-slide ':'')+(i===active?'active':'')} aria-hidden=${i!==active}>
       <div class="im">${slide.videoUrl?html`<video class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted loop playsinline controls preload=${i===active?'auto':'none'} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
-      <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}
-      ${slide.buttonLabel&&html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`}</div>
+      <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}</div>
+      ${slide.videoUrl&&slide.productId?html`<div class="hero-video-product"><button type="button" class="bt" onClick=${()=>go('product',{id:slide.productId})}>Voir Nike Mind 001 · 24 000 FCFA</button></div>`:(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
     </div>`)}
     ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente" onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i} aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>setActive(i)}></button>`)}</div><button type="button" aria-label="Bannière suivante" onClick=${()=>step(1)}>›</button></div>`}
   </section>`;
