@@ -46,7 +46,17 @@ async function applySessionStatus(admin: ReturnType<typeof getAdmin>, session: R
   if (session.transaction_status === "approved") paymentStatus = "paid";
   else if (session.status === "expired") paymentStatus = "failed";
   if (order.payment_status !== "paid" || paymentStatus === "paid") {
-    const { error } = await admin.from("orders").update({ payment_status: paymentStatus }).eq("id", order.id);
+    const orderUpdate: Record<string, unknown> = { payment_status: paymentStatus };
+    if (paymentStatus === "paid") {
+      // SebPay fees are absorbed by Sweety: the customer still pays only order.total.
+      // This is an estimate based on the merchant rate supplied by the owner (4.7%).
+      const fee = Math.round(Number(order.total) * 0.047);
+      orderUpdate.payment_provider = "sebpay";
+      orderUpdate.payment_fee_rate = 0.047;
+      orderUpdate.payment_fee_amount = fee;
+      orderUpdate.payment_net_amount = Math.max(0, Number(order.total) - fee);
+    }
+    const { error } = await admin.from("orders").update(orderUpdate).eq("id", order.id);
     if (error) throw error;
   }
   return { order_number: order.order_number, total: Number(order.total), payment_status: order.payment_status === "paid" ? "paid" : paymentStatus, session_status: session.status };
