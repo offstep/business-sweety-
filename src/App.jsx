@@ -25,6 +25,7 @@ export default function App() {
           <Route path="ventes" element={<Sales />} />
           <Route path="contenu" element={<Content />} />
           <Route path="medias" element={<MediaLibrary />} />
+          <Route path="signalements" element={<SupportReports />} />
           <Route path="publicites" element={<Ads />} />
           <Route path="popups" element={<Popups />} />
           <Route path="notifications" element={<Notifications />} />
