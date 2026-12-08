@@ -10,6 +10,7 @@ import { Orders as Sales } from './pages/admin/Sales.jsx';
 import { Home as Content } from './pages/admin/Content.jsx';
 import Analytics from './pages/admin/Analytics.jsx';
 import MediaLibrary from './pages/admin/MediaLibrary.jsx';
+import SupportReports from './pages/admin/SupportReports.jsx';
 import { Ads, Popups, Notifications } from './pages/admin/Content.jsx';
 
 export default function App() {
