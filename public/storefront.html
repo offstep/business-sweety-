@@ -1572,6 +1572,71 @@ header>.w{max-width:1320px}
 }
 
 
+
+/* Bannière vidéo — règles finales unifiées, priorité sur les anciens correctifs. */
+.hero-carousel-wrap{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;min-width:0!important;gap:0!important;
+  position:relative!important;isolation:isolate!important;overflow:visible!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide){
+  position:relative!important;display:block!important;width:100%!important;
+  height:clamp(300px,48vw,600px)!important;min-height:0!important;max-height:600px!important;
+  aspect-ratio:auto!important;padding:0!important;margin:16px 0 0!important;
+  overflow:hidden!important;box-sizing:border-box!important;border-radius:22px 22px 0 0!important;
+  background:#111!important;isolation:isolate!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:0!important;display:block!important;overflow:hidden!important;z-index:1!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  display:block!important;padding:0!important;overflow:hidden!important;background-color:#111!important;
+  background-position:center!important;background-size:cover!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im>video.hero-video{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;object-fit:cover!important;object-position:center 42%!important;
+  background:#111!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im:has(video.video-needs-tap)::after{
+  content:"▶  Toucher pour lancer la vidéo";position:absolute;z-index:3;left:50%;top:50%;
+  transform:translate(-50%,-50%);padding:12px 18px;border-radius:999px;
+  background:#111c;color:#fff;font:700 13px/1.2 system-ui,sans-serif;
+  border:1px solid #ffffff66;pointer-events:none;white-space:nowrap;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide) .hero-video-slide .tx{
+  position:absolute!important;top:18px!important;left:18px!important;right:auto!important;
+  bottom:auto!important;z-index:4!important;max-width:min(440px,72%)!important;
+  padding:12px 16px!important;border-radius:14px!important;
+  background:rgba(12,16,14,.48)!important;backdrop-filter:blur(9px);
+}
+.hero-carousel-wrap>.hero-video-product{
+  position:relative!important;inset:auto!important;z-index:2!important;display:flex!important;
+  width:100%!important;height:88px!important;min-height:88px!important;
+  margin:0 0 20px!important;padding:10px 14px!important;box-sizing:border-box!important;
+  border:1px solid #e8e5dd!important;border-top:0!important;
+  border-radius:0 0 18px 18px!important;background:#fff!important;
+}
+@media(max-width:700px){
+  .hero-carousel-wrap>.hero-carousel:has(.hero-video-slide){
+    height:clamp(270px,78vw,440px)!important;max-height:440px!important;
+    margin:12px 0 0!important;border-radius:16px 16px 0 0!important;
+  }
+  .hero-carousel-wrap>.hero-carousel:has(.hero-video-slide) .hero-video-slide .tx{
+    top:10px!important;left:10px!important;max-width:80%!important;padding:9px 11px!important;
+  }
+  .hero-carousel-wrap>.hero-video-product{
+    height:82px!important;min-height:82px!important;margin:0 0 16px!important;
+    padding:8px 10px!important;border-radius:0 0 15px 15px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide{transition:none!important}
+}
+
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1654,7 +1719,7 @@ const HeroCarousel=({go})=>{
         <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
         ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} →</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
       </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(slide.videoUrl?'hero-video-slide ':'')+(i===active?'active':'')} aria-hidden=${i!==active}>
-        <div class="im">${slide.videoUrl?html`<video ref=${i===active?videoRef:undefined} class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted playsinline preload=${i===active?'auto':'none'} onEnded=${()=>step(1)} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
+        <div class="im">${slide.videoUrl?html`<video ref=${i===active?videoRef:undefined} class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted playsinline webkit-playsinline preload=${i===active?'auto':'none'} onCanPlay=${e=>{if(i===active)e.currentTarget.play().catch(()=>e.currentTarget.classList.add('video-needs-tap'))}} onClick=${e=>{const v=e.currentTarget;if(v.paused){v.muted=true;v.play().catch(()=>v.classList.add('video-needs-tap'))}}} onError=${e=>{const v=e.currentTarget;v.style.display='none';if(v.poster)v.parentElement.style.backgroundImage='url('+JSON.stringify(v.poster)+')';console.warn('Vidéo de bannière indisponible',v.currentSrc)}} onEnded=${()=>step(1)} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
         <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}</div>
         ${(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
       </div>`)}
