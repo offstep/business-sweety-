@@ -1643,6 +1643,26 @@ header>.w{max-width:1320px}
 .sweety-whatsapp-contact:hover{transform:translateY(-3px);box-shadow:0 14px 32px #0004}
 .sweety-whatsapp-contact-mark{width:25px;height:25px;display:grid;place-items:center;border:1.5px solid #ffffffb8;border-radius:50%;font-size:15px}
 @media(max-width:700px){.sweety-whatsapp-contact{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:12px 16px;font-size:13px}}
+
+/* Correctifs paiement mobile : boutons visibles, respect des zones système et modales scrollables. */
+@media(max-width:640px){
+  .checkout-page{width:100%;padding-left:14px;padding-right:14px;padding-bottom:calc(124px + env(safe-area-inset-bottom,0px));}
+  .checkout-page .fc{min-width:0;overflow:visible;padding:16px;}
+  .checkout-page .do{min-width:0;flex-wrap:wrap;}
+  .checkout-page .do span{min-width:0;overflow-wrap:anywhere;}
+  .checkout-page .nv{display:flex;flex-wrap:wrap;gap:10px;justify-content:stretch;}
+  .checkout-page .nv .bt{flex:1 1 130px;min-width:0;min-height:48px;text-align:center;padding:12px 14px;white-space:normal;}
+  .checkout-page:has(.pay) .pay{position:fixed;z-index:90;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;max-width:732px;margin:0 auto;min-height:54px;box-shadow:0 8px 28px rgba(33,31,27,.2);transform:none!important;}
+  .checkout-page:has(.pay) .nv{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:89;margin-top:14px;padding:10px 0;background:var(--bg);}
+  .mo2{position:fixed;inset:0;height:100vh;height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 0 env(safe-area-inset-bottom,0px);align-items:end;}
+  .mo2 .dlg{width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
+  .dac{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:380px){
+  .checkout-page{padding-left:12px;padding-right:12px;}
+  .checkout-page:has(.pay) .pay{left:12px;right:12px;font-size:16px;}
+  .checkout-page .nv .bt{font-size:14px;}
+}
 </style></head><body><div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -2043,7 +2063,7 @@ useEffect(()=>{let active=true;if(user&&API.addresses)API.addresses.list().then(
 const applySavedAddress=a=>{sf(o=>({...o,nom:a.recipient_name||o.nom,tel2:a.phone||o.tel2,pays:a.country||'Bénin',ville:a.city||'',q:a.district||'',adr:a.address_line||'',note:a.delivery_instructions||''}));setAddressMsg('Adresse chargée.');};
 const saveCurrentAddress=async()=>{setSavingAddress(true);setAddressMsg('');try{const row=await API.addresses.save({label:'Livraison',recipient_name:f.nom,phone:f.tel2,country:f.pays,city:f.ville,district:f.q,address_line:f.adr,delivery_instructions:f.note||null,is_default:savedAddresses.length===0});setSavedAddresses(rows=>[row,...rows]);setAddressMsg('Adresse enregistrée dans votre compte.');}catch(err){setAddressMsg(err.message||'Impossible d’enregistrer cette adresse.');}finally{setSavingAddress(false)}};
 if(!cart.length)return html`<div class="w sec"><${Empty} t="Votre panier est vide." b="Retourner au catalogue" to="catalogue"/></div>`;
-return html`<div class="w sec" style=${{maxWidth:760}}><h2 style=${{marginBottom:14}}>${VISUALS.builder_pages?.checkout?.title||'Commande'}</h2><${Steps} cur=${st+1}/>
+return html`<div class="w sec checkout-page" style=${{maxWidth:760}}><h2 style=${{marginBottom:14}}>${VISUALS.builder_pages?.checkout?.title||'Commande'}</h2><${Steps} cur=${st+1}/>
 ${!user&&html`<p class="nt">Vous n’êtes pas connecté : vos informations ne seront pas enregistrées dans un profil. <button class="lk" onClick=${()=>go('login')}>Se connecter</button></p>`}
 ${st==0&&html`<div class="fc"><h3>Vos informations</h3><${Fld} l="Nom complet" v=${f.nom} set=${set('nom')} er=${er.nom} ac="name"/><${Fld} l="Adresse e-mail" t="email" v=${f.e} set=${set('e')} er=${er.e} ac="email" im="email"/><${Fld} l="Téléphone" t="tel" v=${f.tel} set=${set('tel')} er=${er.tel} ac="tel" im="tel" ph="+229…"/><${Fld} l="WhatsApp (facultatif)" t="tel" v=${f.wa} set=${set('wa')} er=${er.wa} im="tel" ph="+229…"/></div>`}
 ${st==1&&html`<div class="fc"><h3>Mode de réception</h3>
@@ -2122,8 +2142,8 @@ window.__sweetyMapUser=userShape;
 
   const paymentLoaderStyles=document.createElement('style');
   paymentLoaderStyles.textContent=`
-    .sw-payment-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:rgba(18,16,15,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-    .sw-payment-panel{width:min(100%,390px);padding:34px 26px 30px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#fffdfb;color:#282321;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+    .sw-payment-overlay{position:fixed;inset:0;min-height:100vh;min-height:100dvh;z-index:2147483000;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 18px max(16px,env(safe-area-inset-bottom,0px));background:rgba(18,16,15,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);overflow-y:auto}
+    .sw-payment-panel{width:min(100%,390px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);overflow-y:auto;padding:34px 26px 30px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#fffdfb;color:#282321;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.28)}
     .sw-payment-brand{font-family:'Cormorant Garamond',Georgia,serif;font-size:29px;font-weight:700;letter-spacing:.22em;padding-left:.22em}
     .sw-payment-kicker{margin-top:8px;color:#8c7770;font:600 9px/1.4 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase}
     .sw-payment-spinner{width:42px;height:42px;margin:28px auto 20px;border:2px solid #eadfda;border-top-color:#9b6558;border-radius:50%;animation:sw-payment-spin .8s linear infinite}
@@ -2318,9 +2338,17 @@ async function loadSweetyData(){
     if(!data?.checkout_url)throw new Error(data?.error||'SebPay n’a pas renvoyé de lien de paiement.');
     const pending={no:data.order_number,total:Number(data.total),addr:isPickup?`${pickupAddress} · Contact : ${pickupPhone}`:[client.adr,client.q,client.ville,client.pays].filter(Boolean).join(', '),items,paid:false};
     try{localStorage.setItem('sw-pending-order',JSON.stringify(pending));}catch(_){}
-    sv('sw-cart',[]);
-    window.top.location.assign(data.checkout_url);
-    return {redirecting:true};
+    try{
+      const checkoutUrl=new URL(data.checkout_url,window.location.href);
+      if(checkoutUrl.protocol!=='https:')throw new Error('Lien de paiement non sécurisé.');
+      const destination=window.top||window;
+      destination.location.assign(checkoutUrl.href);
+      sv('sw-cart',[]);
+      return {redirecting:true};
+    }catch(redirectError){
+      try{localStorage.removeItem('sw-pending-order')}catch(_){}
+      throw new Error('La redirection vers SebPay n’a pas pu démarrer. Votre panier est conservé. Réessayez.');
+    }
   };
 }
 async function startSweetyStore(){
