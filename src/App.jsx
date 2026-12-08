@@ -10,7 +10,6 @@ import { Orders as Sales } from './pages/admin/Sales.jsx';
 import { Home as Content } from './pages/admin/Content.jsx';
 import Analytics from './pages/admin/Analytics.jsx';
 import MediaLibrary from './pages/admin/MediaLibrary.jsx';
-import SupportReports from './pages/admin/SupportReports.jsx';
 import { Ads, Popups, Notifications } from './pages/admin/Content.jsx';
 
 export default function App() {
@@ -25,7 +24,6 @@ export default function App() {
           <Route path="ventes" element={<Sales />} />
           <Route path="contenu" element={<Content />} />
           <Route path="medias" element={<MediaLibrary />} />
-          <Route path="signalements" element={<SupportReports />} />
           <Route path="publicites" element={<Ads />} />
           <Route path="popups" element={<Popups />} />
           <Route path="notifications" element={<Notifications />} />
