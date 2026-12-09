@@ -2323,7 +2323,7 @@ async function loadSweetyData(){
     const address=isPickup?[pickupAddress,'Téléphone du point de retrait : '+pickupPhone].filter(Boolean).join(' — '):[client.adr,client.note].filter(Boolean).join(' — ');
     const customer=isPickup?{name:client.nom,phone:client.tel,city:'Cotonou',district:'Retrait sur place',address}:{name:client.nom,phone:client.tel,city:client.ville,district:client.q,address};
     if(method!=='cash_on_pickup'&&method!=='cash_on_delivery')throw new Error('Moyen de paiement indisponible.');
-    const data=await callSebpay({
+    const data=await callOrderApi({
       action:method==='cash_on_pickup'?'create_cash_pickup':'create_cod',
       customer,
       customer_email:client.e,
