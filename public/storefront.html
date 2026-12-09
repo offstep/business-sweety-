@@ -1664,6 +1664,25 @@ header>.w{max-width:1320px}
   .checkout-page .nv .bt{font-size:14px;}
 }
 </style></head><body><div id="root"></div>
+<!-- SWEETY_DIAGNOSTIC_BOOTSTRAP -->
+<style>
+#sweety-diagnostic{position:fixed;z-index:2147483647;inset:auto 10px 10px;background:#171717;color:white;border:1px solid #e45b5b;border-radius:14px;padding:14px;font:13px/1.45 system-ui;box-shadow:0 8px 32px #0008;display:none;max-height:60vh;overflow:auto}
+#sweety-diagnostic h2{font-size:16px;margin:0 0 8px}#sweety-diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#252525;padding:9px;border-radius:8px;max-height:30vh;overflow:auto}
+#sweety-diagnostic button{border:0;border-radius:9px;padding:10px 13px;margin:4px 5px 0 0;font-weight:700}
+</style>
+<section id="sweety-diagnostic" role="alert" aria-live="assertive"><h2>Diagnostic SWEETY</h2><p id="sweety-diagnostic-status">Analyse…</p><pre id="sweety-diagnostic-report"></pre><button id="sweety-diagnostic-copy">Copier le rapport</button><button id="sweety-diagnostic-reload">Recharger</button><small>Les jetons et clés sensibles sont masqués. Aucune donnée n'est modifiée.</small></section>
+<script>
+(()=>{if(window.__SWEETY_DIAGNOSTIC_BOOTSTRAP)return;window.__SWEETY_DIAGNOSTIC_BOOTSTRAP=true;
+const errors=[],started=Date.now(),panel=document.getElementById('sweety-diagnostic'),status=document.getElementById('sweety-diagnostic-status'),out=document.getElementById('sweety-diagnostic-report'),root=document.getElementById('root');
+const clean=v=>String(v??'').replace(/Bearer\s+[^\s]+/gi,'Bearer [MASQUÉ]').replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,'[JETON MASQUÉ]').replace(/(apikey|api_key|publishableKey|anon key)(\s*[:=]\s*)[^\s,;]+/gi,'$1$2[MASQUÉ]').slice(0,1600);
+function add(type,message,source='',line=''){errors.push({type,message:clean(message),source:clean(source),line});panel.style.display='block';status.textContent=errors.length+' anomalie(s) détectée(s)';out.textContent=errors.slice(-12).map((e,i)=>(i+1)+'. ['+e.type+'] '+e.message+(e.source?'\n'+e.source+(e.line?':'+e.line:''):'')).join('\n\n');}
+window.addEventListener('error',e=>{if(e.target&&e.target!==window){const el=e.target;add('RESSOURCE','Échec de chargement: '+(el.tagName||'élément'),el.src||el.href||'URL indisponible');}else add('JAVASCRIPT',e.message||'Erreur JavaScript',e.filename||'',e.lineno||'');},true);
+window.addEventListener('unhandledrejection',e=>add('PROMESSE',e.reason?.stack||e.reason?.message||e.reason||'Promesse rejetée'));
+document.getElementById('sweety-diagnostic-copy').onclick=async()=>{const body=['Diagnostic SWEETY','Date: '+new Date().toISOString(),'URL: '+location.href.split('?')[0],'Durée: '+Math.round((Date.now()-started)/1000)+'s',...errors.map(e=>'['+e.type+'] '+e.message+' '+e.source+' '+e.line)].join('\n');try{await navigator.clipboard.writeText(body);status.textContent='Rapport copié. Collez-le ici.';}catch(_){out.textContent=body;status.textContent='Sélectionnez puis copiez le rapport.';}};
+document.getElementById('sweety-diagnostic-reload').onclick=()=>location.reload();
+setTimeout(()=>{if(!errors.length&&root&&!root.children.length)add('DÉMARRAGE','La boutique n’a rien affiché après 12 secondes.');},12000);
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
