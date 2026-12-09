@@ -66,7 +66,7 @@ function ManualMtnPayments() {
 
 // ---------- Commandes ----------
 const ST = { new: 'Nouvelle', preparing: 'En préparation', shipped: 'Expédiée', delivered: 'Livrée', cancelled: 'Annulée' };
-const PAY = { pending: 'Paiement en attente', paid: 'Payée', failed: 'Paiement échoué', refunded: 'Remboursée', unpaid_whatsapp: 'À régler (WhatsApp)', cash_on_delivery: 'Paiement à la livraison', cash_on_pickup: 'Espèces au retrait' };
+const PAY = { pending: 'Paiement en attente', pending_verification: 'Preuve MTN à vérifier', paid: 'Payée', failed: 'Paiement échoué', refunded: 'Remboursée', unpaid_whatsapp: 'À régler (WhatsApp)', cash_on_delivery: 'Paiement à la livraison', cash_on_pickup: 'Espèces au retrait' };
 
 export function Orders() {
   const { note } = useAdmin();
