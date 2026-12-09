@@ -2158,7 +2158,7 @@ window.__sweetyMapUser=userShape;
   `;
   document.head.appendChild(paymentLoaderStyles);
   const callOrderApi=async(payload)=>{
-    const response=await fetch(`${cfg.url.replace(/\\/$/,'')}/functions/v1/orders-create`,{
+    const response=await fetch(`${cfg.url.replace(/\/$/,'')}/functions/v1/orders-create`,{
       method:'POST',headers:{apikey:cfg.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(payload)
     });
     const data=await response.json().catch(()=>({}));
