@@ -1674,6 +1674,8 @@ header>.w{max-width:1320px}
 <script>
 (()=>{if(window.__SWEETY_DIAGNOSTIC_BOOTSTRAP)return;window.__SWEETY_DIAGNOSTIC_BOOTSTRAP=true;
 const errors=[],started=Date.now(),panel=document.getElementById('sweety-diagnostic'),status=document.getElementById('sweety-diagnostic-status'),out=document.getElementById('sweety-diagnostic-report'),root=document.getElementById('root');
+const debugMode=new URLSearchParams(location.search).has('debug');
+if(debugMode){panel.style.display='block';status.textContent='Diagnostic actif — aucune erreur détectée pour le moment.';out.textContent='Surveillance active. Les erreurs JavaScript, ressources bloquées et promesses rejetées apparaîtront ici.';}
 const clean=v=>String(v??'').replace(/Bearer\s+[^\s]+/gi,'Bearer [MASQUÉ]').replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,'[JETON MASQUÉ]').replace(/(apikey|api_key|publishableKey|anon key)(\s*[:=]\s*)[^\s,;]+/gi,'$1$2[MASQUÉ]').slice(0,1600);
 function add(type,message,source='',line=''){errors.push({type,message:clean(message),source:clean(source),line});panel.style.display='block';status.textContent=errors.length+' anomalie(s) détectée(s)';out.textContent=errors.slice(-12).map((e,i)=>(i+1)+'. ['+e.type+'] '+e.message+(e.source?'\n'+e.source+(e.line?':'+e.line:''):'')).join('\n\n');}
 window.addEventListener('error',e=>{if(e.target&&e.target!==window){const el=e.target;add('RESSOURCE','Échec de chargement: '+(el.tagName||'élément'),el.src||el.href||'URL indisponible');}else add('JAVASCRIPT',e.message||'Erreur JavaScript',e.filename||'',e.lineno||'');},true);
