@@ -1753,7 +1753,7 @@ setTimeout(()=>{if(!errors.length&&root&&!root.children.length)add('DÉMARRAGE',
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 const cfg=window.SWEETY_SUPABASE_CONFIG;
 if(!cfg?.url||!cfg?.publishableKey)throw new Error("Configuration Supabase manquante");
-window.__sweetySb=createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.__sweetySb=createClient(cfg.url,cfg.publishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const {useState,useEffect,useContext,createContext}=React,html=htm.bind(React.createElement),X=createContext();
 const F=n=>n.toLocaleString('fr-FR')+' FCFA',COL={Noir:'#1b1b1d',Blanc:'#f3efe8',Rose:'#e7a6b8',Beige:'#cbb596',Bleu:'#3b5b8c'};
 /* Catalogue, variantes et stocks chargés depuis Supabase. */
