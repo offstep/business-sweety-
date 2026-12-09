@@ -1,6 +1,68 @@
+import { useEffect, useState } from 'react';
 import { sb } from '../../lib/supabase';
 import { fcfa, waLink } from '../../lib/utils';
 import { Badge, DateFields, Del, Form, Loading, Toggle, iso, period, useAdmin, useLoad } from './common';
+
+// ---------- Vérification des paiements MTN manuels ----------
+function ManualMtnPayments() {
+  const { note } = useAdmin();
+  const [rows, setRows] = useState([]);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState('');
+  const [working, setWorking] = useState('');
+  const load = async () => {
+    setBusy(true); setError('');
+    try {
+      const { data, error: invokeError } = await sb.functions.invoke('mtn-payment-proof', { body: { action: 'admin_list' } });
+      if (invokeError) throw invokeError;
+      setRows(data?.payments || []);
+    } catch (e) { setError(e.message || 'Impossible de charger les preuves MTN.'); }
+    finally { setBusy(false); }
+  };
+  useEffect(() => { load(); }, []);
+  const review = async (payment, decision) => {
+    const label = decision === 'approve' ? 'confirmer le paiement' : 'rejeter cette preuve';
+    if (!window.confirm('Après vérification réelle dans le compte MTN, veux-tu ' + label + ' ?')) return;
+    setWorking(payment.id);
+    try {
+      const { error: invokeError } = await sb.functions.invoke('mtn-payment-proof', {
+        body: { action: 'admin_review', payment_id: payment.id, decision }
+      });
+      if (invokeError) throw invokeError;
+      note(decision === 'approve' ? 'Paiement MTN confirmé.' : 'Preuve MTN rejetée.');
+      await load();
+    } catch (e) { setError(e.message || 'La vérification a échoué.'); }
+    finally { setWorking(''); }
+  };
+  const pending = rows.filter(x => x.status === 'pending');
+  return (
+    <section className="float-card block" style={{ marginBottom: 18 }}>
+      <div className="head"><div><strong>Preuves MTN Mobile Money</strong><div className="muted">{pending.length} en attente · {rows.length} historique(s)</div></div><button className="btn btn--ghost sm" onClick={load} disabled={busy}>Actualiser</button></div>
+      {busy ? <p className="muted">Chargement des preuves…</p> : null}
+      {error ? <p className="error">{error}</p> : null}
+      {!busy && !rows.length ? <p className="muted">Aucune preuve MTN reçue.</p> : null}
+      {rows.map(p => {
+        const o = p.orders || {};
+        return (
+          <article key={p.id} style={{ borderTop: '1px solid var(--line, #ddd)', paddingTop: 14, marginTop: 14 }}>
+            <div className="head"><div><strong>{o.order_number || 'Commande'}</strong><div className="muted">{o.full_name || 'Client'} · {o.phone || 'Téléphone non renseigné'}</div></div><strong>{fcfa(p.amount)}</strong></div>
+            <div className="muted">Référence : {p.provider_ref || 'Non renseignée'} · {new Date(p.created_at).toLocaleString('fr-FR')}</div>
+            {p.proof_url ? <p><a href={p.proof_url} target="_blank" rel="noopener noreferrer">Ouvrir la capture de paiement</a></p> : <p className="muted">Aucune capture jointe — référence uniquement.</p>}
+            {p.admin_note ? <p className="muted">Note : {p.admin_note}</p> : null}
+            <div className="inline-actions">
+              <span className="stock">{p.status === 'pending' ? 'À vérifier' : p.status === 'succeeded' ? 'Confirmé' : 'Rejeté'}</span>
+              {p.status === 'pending' ? <>
+                <button className="btn sm" disabled={!!working} onClick={() => review(p, 'approve')}>{working === p.id ? 'Traitement…' : 'Confirmer reçu'}</button>
+                <button className="btn btn--ghost sm" disabled={!!working} onClick={() => review(p, 'reject')}>Rejeter</button>
+              </> : null}
+            </div>
+          </article>
+        );
+      })}
+      <small className="muted">Confirme uniquement après avoir constaté le transfert dans le compte MTN Mobile Money. Une capture seule ne valide jamais le paiement.</small>
+    </section>
+  );
+}
 
 // ---------- Commandes ----------
 const ST = { new: 'Nouvelle', preparing: 'En préparation', shipped: 'Expédiée', delivered: 'Livrée', cancelled: 'Annulée' };
@@ -20,6 +82,7 @@ export function Orders() {
   return (
     <>
       <h1>Commandes</h1>
+      <ManualMtnPayments />
       <section className="float-card block" style={{ marginBottom: 18 }}>
         <strong>Frais de paiement absorbés par Sweety</strong>
         <div className="muted">SebPay · 4,7 % · calculés uniquement après confirmation du paiement</div>
