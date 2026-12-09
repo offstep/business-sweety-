@@ -31,3 +31,7 @@ revoke all on function public.handle_new_user() from public, anon, authenticated
 revoke all on function public.validate_order_item_variant_size_availability() from public, anon, authenticated;
 revoke all on function public.rls_auto_enable() from public, anon, authenticated;
 revoke all on function public.expire_ads() from public, anon, authenticated;
+
+-- Orders are created through the trusted checkout Edge Function using service_role.
+revoke all on function public.create_order(jsonb) from public, anon, authenticated;
+grant execute on function public.create_order(jsonb) to service_role;
