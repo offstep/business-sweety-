@@ -2422,4 +2422,20 @@ async function startSweetyStore(){
 
 startSweetyStore();
 
+
+<style id="sweety-mobile-scene-overflow-fix">
+/* Empêche l’image éditoriale de la section suivante de déborder derrière les collections. */
+@media(max-width:700px){
+  .lifestyle-scene-1{
+    position:relative!important;
+    isolation:isolate!important;
+    overflow:hidden!important;
+    contain:paint;
+  }
+  .lifestyle-scene-1>.lifestyle-scene-image,
+  .lifestyle-scene-1>.lifestyle-scene-shade{
+    clip-path:inset(0);
+  }
+}
+</style>
 </script></body></html>
