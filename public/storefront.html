@@ -1684,6 +1684,33 @@ header>.w{max-width:1320px}
 
 /* Empêche l’image éditoriale de la section suivante de déborder derrière les collections. */
 @media(max-width:700px){.lifestyle-scene-1{position:relative!important;isolation:isolate!important;overflow:hidden!important;contain:paint}.lifestyle-scene-1>.lifestyle-scene-image,.lifestyle-scene-1>.lifestyle-scene-shade{clip-path:inset(0)}}
+
+/* FIX DEFINITIF — l'image éditoriale ne doit jamais déborder sur les collections */
+.lifestyle-scene-1{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  contain:paint!important;
+  clip-path:inset(0 round 22px);
+}
+.lifestyle-scene-1>.lifestyle-scene-image,
+.lifestyle-scene-1>.lifestyle-scene-shade{
+  position:absolute!important;
+  inset:0 auto auto 0!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:100%!important;
+  clip-path:inset(0)!important;
+}
+.lifestyle-scene-1>.lifestyle-scene-image{
+  z-index:-2!important;
+  object-fit:cover!important;
+}
+.lifestyle-scene-1>.lifestyle-scene-shade{z-index:-1!important}
+@media(max-width:700px){
+  .lifestyle-scene-1{clip-path:inset(0 round 18px)}
+}
+
 </style></head><body><div id="root"></div>
 <!-- SWEETY_DIAGNOSTIC_BOOTSTRAP -->
 <style>
