@@ -35,3 +35,7 @@ revoke all on function public.expire_ads() from public, anon, authenticated;
 -- Orders are created through the trusted checkout Edge Function using service_role.
 revoke all on function public.create_order(jsonb) from public, anon, authenticated;
 grant execute on function public.create_order(jsonb) to service_role;
+
+-- Legacy order lookup returns customer contact/address data; keep it off the public API.
+revoke all on function public.get_order(text, text) from public, anon, authenticated;
+grant execute on function public.get_order(text, text) to service_role;
