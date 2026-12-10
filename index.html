@@ -24,6 +24,13 @@
 </head>
 <body>
   <div id="root"></div>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      }, { once: true });
+    }
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
