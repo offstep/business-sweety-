@@ -523,6 +523,11 @@ h1,h2,h3,.logo{font-family:'Manrope','Bricolage Grotesque',sans-serif;letter-spa
 .hero-carousel .hero-slide.active{opacity:1;visibility:visible;z-index:1}
 .hero-carousel .hero-slide .im{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:1;overflow:hidden}
 .hero-carousel .hero-slide .im img{width:100%;height:100%;object-fit:cover;display:block}
+/* Deuxième visuel après la vidéo : conserver l'image entière, sans recadrage ni texte superposé. */
+.hero-carousel .hero-slide.hero-image-full{background:#f4f4ef}
+.hero-carousel .hero-slide.hero-image-full:before{display:none}
+.hero-carousel .hero-slide.hero-image-full .im img{object-fit:contain!important;object-position:center center!important}
+.hero-carousel .hero-slide.hero-image-full .tx,.hero-carousel .hero-slide.hero-image-full .hero-actions{display:none!important}
 .hero-carousel .hero-slide:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,12,12,.72),rgba(12,12,12,.32) 48%,rgba(12,12,12,.02));pointer-events:none}
 .hero-carousel .hero-slide .tx{position:relative;z-index:2;color:#fff;max-width:650px;padding:48px 42px}
 .hero-carousel .hero-slide .hero-kicker{color:#f4e7d2}
@@ -1280,12 +1285,6 @@ header>.w{max-width:1320px}
 
 /* Runner R4-inspired product detail — connected to the existing Sweety catalogue and cart */
 .runner-detail{padding-top:18px;padding-bottom:70px}
-.runner-detail.numeris-product{--bg:#f3f7f1;--fg:#203b29;--mu:#637b68;--tile:#e4eee3;--ln:#c8d9c8;--ac:#3f7650;background:linear-gradient(155deg,#f5f8f2 0%,#e7f0e5 48%,#f8faf6 100%);border-radius:24px;padding:22px clamp(14px,3vw,30px) 70px}
-.runner-detail.numeris-product .runner-gallery{background:linear-gradient(145deg,#e1ecdf,#f5f8f2)}
-.runner-detail.numeris-product .runner-option-block,.runner-detail.numeris-product .runner-trust{border-color:#c8d9c8}
-.runner-detail.numeris-product .runner-option-title b,.runner-detail.numeris-product .runner-eyebrow{color:#3f7650}
-.runner-detail.numeris-product .runner-add,.runner-detail.numeris-product .runner-buy-now{background:#315d3d;border-color:#315d3d;color:#fff}
-.runner-detail.numeris-product .runner-add:disabled,.runner-detail.numeris-product .runner-buy-now:disabled{opacity:.45}
 .runner-breadcrumb{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:0 0 22px}
 .runner-breadcrumb button{border:0;background:none;padding:0;color:var(--fg);font-weight:650}
 .runner-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.85fr);gap:clamp(24px,5vw,68px);align-items:start}
@@ -2250,7 +2249,7 @@ const HeroCarousel=({go})=>{
         <div class="im"><img src=${slide.image} alt=${slide.title||slide.business_name||'Publicité partenaire Sweety'} loading=${i===0?'eager':'lazy'}/></div>
         <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
         ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} →</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
-      </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(slide.videoUrl?'hero-video-slide ':'')+(i===active?'active':'')} aria-hidden=${i!==active}>
+      </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(slide.videoUrl?'hero-video-slide ':(!slide.ad&&i===1?'hero-image-full ':''))+(i===active?'active':'')} aria-hidden=${i!==active}>
         <div class="im">${slide.videoUrl?html`<video ref=${i===active?videoRef:undefined} class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted playsinline webkit-playsinline preload=${i===active?'auto':'none'} onLoadedMetadata=${e=>{const v=e.currentTarget,hero=v.closest('.hero-carousel');if(hero&&v.videoWidth&&v.videoHeight){hero.classList.add('has-native-video');hero.style.setProperty('--hero-video-ratio',String(v.videoWidth/v.videoHeight))}}} onCanPlay=${e=>{if(i===active)e.currentTarget.play().catch(()=>e.currentTarget.classList.add('video-needs-tap'))}} onClick=${e=>{const v=e.currentTarget;if(v.paused){v.muted=true;v.play().catch(()=>v.classList.add('video-needs-tap'))}}} onError=${e=>{const v=e.currentTarget;v.style.display='none';if(v.poster)v.parentElement.style.backgroundImage='url('+JSON.stringify(v.poster)+')';console.warn('Vidéo de bannière indisponible',v.currentSrc)}} onEnded=${()=>step(1)} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
         <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}</div>
         ${(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
@@ -2465,7 +2464,7 @@ const productSupplements=(p.supplements||[]).filter(x=>x.is_active!==false),sele
 const nav=k=>{const n=(k+imageCount)%imageCount;setI(n);if(tr.current)tr.current.scrollTo({left:n*tr.current.clientWidth,behavior:'smooth'})},
 pickC=x=>{if(!p.av[x].length){setModal({k:'unavail',c:x});return}setC(x);setAm('');if(s&&!p.av[x].includes(s))setModal({k:'alt',c:x,s,alts:cols.filter(y=>p.av[y].includes(s)),pick:setC})},
 line={k:p.id+c+s+'-'+supplementKey,id:p.id,n:p.n,price:pr+supplementTotal,c,s,q,tint:p.colorMeta?.[c]||COL[c]||'#d8d3ca',image:p.colorImages?.[c]||p.images?.[0],supplements:selectedSupplementRows.map(sp=>({id:sp.id,name:sp.name,price:Number(sp.price)||0,options:selectedSupplements[sp.id]||{}})),options:{...p.extraOptions,[p.sizeOptionName]:String(s),...(p.colorOptionName?{[p.colorOptionName]:c}:{})}};
-return html`<div class=${"w sec runner-detail "+(p.n==="Numeris – Vert"?"numeris-product":"")}><${PartnerAds} placement="produit"/>
+return html`<div class="w sec runner-detail"><${PartnerAds} placement="produit"/>
 <div class="runner-breadcrumb"><button onClick=${()=>go('catalogue',{cat:p.cat})}>← Retour au catalogue</button><span>/</span><span>${p.cat}</span></div>
 <div class="runner-layout">
 <div class="runner-gallery-column">
