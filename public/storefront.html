@@ -2082,7 +2082,7 @@ ${productSupplements.length>0&&html`<section class="runner-supplements" id="swee
 <div class="runner-supplements-head"><div><h3>Complétez votre paire</h3><small>Accessoires disponibles avec ce produit</small></div><span>${selectedSupplementRows.length} sélectionné(s)</span></div>
 <div class="runner-supplement-list">${productSupplements.map(sp=>{const chosen=Object.prototype.hasOwnProperty.call(selectedSupplements,sp.id);return html`<article class="runner-supplement-card" key=${sp.id}>
 <label class="runner-supplement-choice"><input type="checkbox" checked=${chosen} disabled=${!!sp.is_required} onChange=${e=>setSelectedSupplements(old=>{const next={...old};if(e.target.checked)next[sp.id]=Object.fromEntries((sp.supplement_option_types||[]).map(o=>[o.name,(o.values||[]).length===1?o.values[0]:'']));else delete next[sp.id];return next})}/>
-${sp.image_url?html`<img src=${sp.image_url} alt="" loading="lazy"/>`:html`<span class="runner-supplement-placeholder">＋</span>`}
+${sp.image_url?html`<img src=${sp.image_url} alt="" loading="lazy"/>`:html`<span class="runner-supplement-placeholder" aria-hidden="true">🧦</span>`}
 <span class="runner-supplement-copy"><b>${sp.name}</b><small>${sp.description|| (sp.is_required?'Inclus obligatoirement':'Option facultative')}</small><strong>+${F(sp.price)}</strong></span></label>
 ${chosen&&(sp.supplement_option_types||[]).map(o=>html`<label class="runner-supplement-option"><span>${o.name}</span><select value=${(selectedSupplements[sp.id]||{})[o.name]||''} onChange=${e=>setSelectedSupplements(old=>({...old,[sp.id]:{...(old[sp.id]||{}),[o.name]:e.target.value}}))}><option value="">Choisir ${o.name.toLowerCase()}</option>${(o.values||[]).map(v=>html`<option key=${v} value=${v}>${v}</option>`)}</select></label>`)}
 </article>`})}</div>
@@ -2285,7 +2285,7 @@ async function loadSweetyData(){
     sb.from('product_images').select('id,product_id,url,alt,position').order('position'),
     sb.from('option_types').select('id,product_id,name,kind,position').order('position'),
     sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,image_ids,is_available,position').order('position'),
-    sb.from('supplements').select('id,product_id,name,description,price,image_url,is_required,is_active,supplement_option_types(id,name,values,position)').eq('is_active',true),
+    sb.from('supplements').select('id,product_id,name,description,price,image_url,is_required,is_active,supplement_option_types(id,name,values)').eq('is_active',true),
     sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
     sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true),
     sb.from('ads').select('*').eq('is_active',true),
@@ -2320,7 +2320,7 @@ async function loadSweetyData(){
     zones=zonesResult.error?[]:(zonesResult.data||[]);
   const categoryById=new Map(categories.map(x=>[x.id,x.name]));
   const imagesByProduct=new Map(),imageById=new Map(),typesByProduct=new Map(),valuesByType=new Map(),availabilityByProduct=new Map(),supplementsByProduct=new Map();
-  for(const row of supplements){if(!supplementsByProduct.has(row.product_id))supplementsByProduct.set(row.product_id,[]);supplementsByProduct.get(row.product_id).push({...row,price:Number(row.price)||0,supplement_option_types:[...(row.supplement_option_types||[])].sort((a,b)=>(a.position||0)-(b.position||0))});}
+  for(const row of supplements){if(!supplementsByProduct.has(row.product_id))supplementsByProduct.set(row.product_id,[]);supplementsByProduct.get(row.product_id).push({...row,price:Number(row.price)||0,supplement_option_types:[...(row.supplement_option_types||[])]});}
   for(const row of images){imageById.set(row.id,row);if(!imagesByProduct.has(row.product_id))imagesByProduct.set(row.product_id,[]);imagesByProduct.get(row.product_id).push(row);}
   for(const row of types){if(!typesByProduct.has(row.product_id))typesByProduct.set(row.product_id,[]);typesByProduct.get(row.product_id).push(row);}
   for(const row of values){if(!valuesByType.has(row.option_type_id))valuesByType.set(row.option_type_id,[]);valuesByType.get(row.option_type_id).push(row);}
