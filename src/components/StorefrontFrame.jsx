@@ -1,13 +1,13 @@
 import React from 'react';
 
 export default function StorefrontFrame() {
-  // Force the iframe to fetch the corrected storefront instead of a stale cached copy.
-  const src = `${import.meta.env.BASE_URL}storefront.html?v=custom-domain-root-fix-20261209`;
+  // La hauteur CSS fournit 100vh en secours et 100dvh sur les navigateurs récents.
+  const src = `${import.meta.env.BASE_URL}storefront.html?v=chrome-layout-fix-20261210`;
   return (
     <iframe
+      className="storefront-frame"
       title="Sweety Store — boutique"
       src={src}
-      style={{ display: 'block', width: '100%', height: '100dvh', minHeight: '100vh', border: 0 }}
       referrerPolicy="strict-origin-when-cross-origin"
     />
   );
