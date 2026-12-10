@@ -19,6 +19,17 @@ if (check.status !== 0) {
   process.stderr.write(check.stderr || check.stdout);
   process.exit(check.status || 1);
 }
+// CSS storefront : éviter les séquences \\n littérales qui peuvent invalider des règles différemment selon le navigateur.
+const styleBlocks = [...html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)];
+if (!styleBlocks.length) throw new Error('Aucun bloc CSS intégré dans storefront.html.');
+for (const [index, block] of styleBlocks.entries()) {
+  if (block[1].includes('\\\\n')) throw new Error(`CSS storefront : séquence \\\\n littérale détectée dans le bloc ${index + 1}.`);
+  const css = block[1].replace(/\\/\\*[\\s\\S]*?\\*\\//g, '');
+  const opens = (css.match(/\\{/g) || []).length;
+  const closes = (css.match(/\\}/g) || []).length;
+  if (opens !== closes) throw new Error(`CSS storefront : accolades déséquilibrées dans le bloc ${index + 1} (${opens} / ${closes}).`);
+}
+
 const config = fs.readFileSync(configPath, 'utf8');
 if (!config.includes('https://prwxezelazbaiifpntne.supabase.co')) throw new Error('URL Supabase de la boutique absente.');
 if (!config.includes('sb_publishable_')) throw new Error('Clé publishable Supabase absente.');
