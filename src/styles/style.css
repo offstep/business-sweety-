@@ -18,3 +18,10 @@ body{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .admin .orders-table-wrap{max-width:100%;width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .admin .orders-table{width:100%;border-collapse:separate;border-spacing:0}
 .admin .login{min-height:100vh;min-height:100dvh}
+
+/* Compatibilité Chromium : même palette et même métrique typographique que Firefox. */
+:root { color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#root, .admin, .store-main, .shop { min-width: 0; }
+button, input, select, textarea { font-family: inherit; }
+img, video, canvas, svg { max-width: 100%; }
