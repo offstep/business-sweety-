@@ -2005,6 +2005,104 @@ header>.w{padding-inline:10px!important}
 @media(max-width:700px){
   .hero-carousel.has-native-video{max-height:68vh!important;min-height:0!important}
 }
+
+/* SWEETY HERO V3 — vidéo plein cadre, suppression de la carte texte, visuels non rognés. */
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide){
+  height:clamp(320px,58vw,720px)!important;
+  max-height:720px!important;
+  background:#080a0d!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im,
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im>video.hero-video{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im>video.hero-video{
+  max-width:none!important;max-height:none!important;margin:0!important;
+  object-fit:cover!important;object-position:center center!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.tx{
+  display:none!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide:before{
+  content:none!important;display:none!important;background:transparent!important;opacity:0!important;
+}
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide):before,
+.hero-carousel-wrap>.hero-carousel:has(.hero-video-slide):after{
+  display:none!important;content:none!important;opacity:0!important;
+}
+/* Les images de la bannière restent intégrales : aucun zoom ni découpe automatique. */
+.hero-carousel .hero-slide:not(.hero-video-slide):not(.hero-ad-slide)>.im>img{
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center center!important;
+  transform:none!important;filter:none!important;
+}
+.hero-carousel .hero-slide:not(.hero-video-slide):not(.hero-ad-slide)>.im{
+  background:#f4f1eb!important;
+}
+.hero-carousel .hero-slide:not(.hero-video-slide):not(.hero-ad-slide):before{
+  background:transparent!important;opacity:0!important;
+}
+/* Carte produit Nike — panneau 3D premium, tout en conservant le lien produit. */
+.hero-carousel-wrap>.hero-video-product{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  transform:perspective(1100px) rotateX(3deg) translateY(-2px)!important;
+  transform-origin:50% 0!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  border-top:1px solid rgba(255,255,255,.95)!important;
+  border-radius:0 0 22px 22px!important;
+  background:linear-gradient(145deg,#ffffff 0%,#f5f2eb 52%,#e8e3d9 100%)!important;
+  box-shadow:0 3px 0 #d5d0c6,0 10px 0 rgba(184,174,156,.45),
+    0 22px 38px rgba(28,34,30,.19),inset 0 1px 0 #fff!important;
+  transition:transform .28s ease,box-shadow .28s ease,filter .28s ease!important;
+  cursor:pointer!important;
+}
+.hero-carousel-wrap>.hero-video-product:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.78) 38%,transparent 58%);
+  transform:translateX(-130%);transition:transform .7s ease;
+}
+.hero-carousel-wrap>.hero-video-product:hover{
+  transform:perspective(1100px) rotateX(0deg) translateY(-5px) scale(1.006)!important;
+  box-shadow:0 4px 0 #d5d0c6,0 13px 0 rgba(184,174,156,.38),
+    0 28px 48px rgba(28,34,30,.24),inset 0 1px 0 #fff!important;
+}
+.hero-carousel-wrap>.hero-video-product:hover:before{transform:translateX(130%)}
+.hero-carousel-wrap>.hero-video-product>*{position:relative;z-index:1}
+.hero-carousel-wrap>.hero-video-product .hero-video-product-image{
+  border:1px solid #fff!important;border-radius:16px!important;
+  background:linear-gradient(145deg,#fff,#e8e8e5)!important;
+  box-shadow:0 5px 0 #d9d8d2,0 10px 18px rgba(20,28,22,.16),inset 0 1px 0 #fff!important;
+  transform:perspective(500px) rotateY(-8deg) rotateX(3deg)!important;
+}
+.hero-carousel-wrap>.hero-video-product .hero-video-product-image img{
+  object-fit:contain!important;transform:translateZ(14px)!important;
+}
+.hero-carousel-wrap>.hero-video-product .hero-video-product-copy strong{
+  font-size:clamp(16px,2vw,20px)!important;letter-spacing:-.025em!important;
+  text-shadow:0 1px 0 #fff!important;
+}
+.hero-carousel-wrap>.hero-video-product .hero-video-product-arrow{
+  display:grid!important;place-items:center;width:42px;height:42px;flex:0 0 42px;
+  border-radius:50%;color:#fff!important;font-size:24px!important;
+  background:linear-gradient(145deg,#285b47,#102e23)!important;
+  box-shadow:0 4px 0 #0a2119,0 8px 16px rgba(16,46,35,.24),inset 0 1px 0 #ffffff55!important;
+}
+@media(max-width:700px){
+  .hero-carousel-wrap>.hero-carousel:has(.hero-video-slide){
+    height:clamp(340px,112vw,620px)!important;max-height:620px!important;
+  }
+  .hero-carousel-wrap>.hero-video-product{
+    transform:perspective(900px) rotateX(2deg)!important;
+    border-radius:0 0 17px 17px!important;
+  }
+  .hero-carousel-wrap>.hero-video-product .hero-video-product-image{
+    transform:perspective(500px) rotateY(-5deg)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-carousel-wrap>.hero-video-product,
+  .hero-carousel-wrap>.hero-video-product:before{transition:none!important}
+}
 </style>
 <section id="sweety-diagnostic" role="alert" aria-live="assertive"><h2>Diagnostic SWEETY</h2><p id="sweety-diagnostic-status">Analyse…</p><pre id="sweety-diagnostic-report"></pre><button id="sweety-diagnostic-copy">Copier le rapport</button><button id="sweety-diagnostic-reload">Recharger</button><small>Les jetons et clés sensibles sont masqués. Aucune donnée n'est modifiée.</small></section>
 <script>
