@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { sb } from '../../lib/supabase';
 import { fcfa } from '../../lib/utils';
-import { Orders } from './Orders';
+export { Orders } from './Orders';
 import { Badge, DateFields, Del, Form, Loading, Toggle, iso, period, useAdmin, useLoad } from './common';
 
 // ---------- Vérification des paiements MTN manuels ----------
