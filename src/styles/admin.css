@@ -383,3 +383,56 @@
 @media(max-width:520px){
   .admin .orders-item-image{width:58px;height:58px;flex-basis:58px}
 }
+
+
+/* ===== Commandes : registre tabulaire ===== */
+.admin .orders-page{gap:16px}
+.admin .orders-results-head{margin:0 2px}
+.admin .orders-results-head strong{display:flex;align-items:center;gap:9px}
+.admin .orders-results-head strong span{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:7px;background:var(--bg-soft);font-size:11px}
+.admin .orders-table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--bg));box-shadow:0 5px 18px #17203308}
+.admin .orders-table{width:100%;border-collapse:separate;border-spacing:0;min-width:960px;text-align:left}
+.admin .orders-table th{padding:13px 12px;background:var(--bg-soft);border-bottom:1px solid var(--line);color:var(--ink-muted);font-size:10px;font-weight:850;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.admin .orders-table td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:12px}
+.admin .orders-table tbody tr:last-child td{border-bottom:0}
+.admin .orders-row:hover td{background:color-mix(in srgb,var(--bg-soft) 48%,transparent)}
+.admin .orders-row--test td{background:#fff9ed}
+.admin .orders-cell-order,.admin .orders-cell-client,.admin .orders-payment-cell{display:grid;gap:4px;min-width:0}
+.admin .orders-cell-order>strong{font-size:12px;font-weight:900;white-space:nowrap}
+.admin .orders-cell-order time,.admin .orders-cell-client span,.admin .orders-cell-client small,.admin .orders-products-preview,.admin .orders-payment-cell small{font-size:10px;color:var(--ink-muted);line-height:1.4}
+.admin .orders-cell-client>strong{font-size:12px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin .orders-cell-client span,.admin .orders-cell-client small{white-space:nowrap}
+.admin .orders-count{font-weight:850;white-space:nowrap}
+.admin .orders-products-preview{display:block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin .orders-cell-total{font-size:12px;font-weight:900;white-space:nowrap}
+.admin .orders-test-tag{display:inline-flex;width:max-content;padding:3px 6px;border-radius:5px;background:#fff0d2;color:#875300;font-size:8px;font-weight:900;letter-spacing:.04em}
+.admin .orders-row-actions{display:flex;align-items:center;gap:6px}
+.admin .orders-row-actions .btn{white-space:nowrap;min-height:32px}
+.admin .orders-wa-link{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 9px;border:1px solid #b9dfc7;border-radius:9px;color:#17683b;text-decoration:none;font-size:10px;font-weight:850;white-space:nowrap}
+.admin .orders-wa-link:hover{background:#e5f5eb}
+.admin .orders-expanded-row>td{padding:0!important;background:var(--bg-soft)}
+.admin .orders-expanded-row .orders-details{padding:18px;border:0;border-radius:0;box-shadow:none}
+.admin .orders-expanded-row .orders-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin .orders-expanded-row .orders-items{min-width:0}
+.admin .orders-expanded-row .orders-item{max-width:760px}
+.admin .orders-table .orders-status,.admin .orders-table .orders-payment{white-space:nowrap}
+@media(max-width:760px){
+ .admin .orders-table-wrap{overflow:visible;border:0;background:transparent;box-shadow:none}
+ .admin .orders-table{display:block;min-width:0}
+ .admin .orders-table thead{display:none}
+ .admin .orders-table tbody{display:grid;gap:10px}
+ .admin .orders-table tbody tr.orders-row{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card,var(--bg));box-shadow:0 4px 14px #17203308}
+ .admin .orders-table tbody tr.orders-row td{display:grid;gap:5px;min-width:0;padding:7px 5px;border:0}
+ .admin .orders-table tbody tr.orders-row td:before{content:attr(data-label);color:var(--ink-muted);font-size:9px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+ .admin .orders-table tbody tr.orders-row td:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:10px}
+ .admin .orders-table tbody tr.orders-row td:nth-child(2){grid-column:1/-1}
+ .admin .orders-table tbody tr.orders-row td:last-child{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+ .admin .orders-row-actions{flex-wrap:wrap}
+ .admin .orders-row-actions .btn,.admin .orders-wa-link{flex:1}
+ .admin .orders-expanded-row{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg-soft)}
+ .admin .orders-expanded-row>td{display:block;width:100%}
+ .admin .orders-expanded-row .orders-details{padding:13px}
+ .admin .orders-expanded-row .orders-detail-grid{grid-template-columns:1fr}
+ .admin .orders-table tbody tr:has(.orders-empty){display:block;padding:0;border:0;background:transparent;box-shadow:none}
+ .admin .orders-table tbody tr:has(.orders-empty) td{display:block}
+}
