@@ -1847,6 +1847,48 @@ button,a,input,select,textarea{touch-action:manipulation}
   .card .tile{height:auto;min-height:0}
 }
 
+
+/* Compatibilité Chrome/Android : conserver le thème éditorial clair du storefront.
+   Chrome peut préférer le thème sombre du système alors que Firefox reste en clair. */
+:root,
+:root:not([data-theme="light"]) {
+  color-scheme: light !important;
+  --bg: #fbfaf7 !important;
+  --fg: #141414 !important;
+  --mu: #6d6a65 !important;
+  --ac: #3f5a4e !important;
+  --tile: #f0ede7 !important;
+  --ln: #e6e2da !important;
+  --ok: #2f7a4f !important;
+  --er: #b23a3a !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  min-width: 320px;
+  width: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button, input, select, textarea {
+  font-family: inherit;
+  -webkit-appearance: none;
+}
+input[type="checkbox"], input[type="radio"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+}
+@supports (backdrop-filter: blur(1px)) {
+  header {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  header { background: rgba(251,250,247,.98) !important; }
+}
 </style></head><body><div id="root"></div>
 <!-- SWEETY_DIAGNOSTIC_BOOTSTRAP -->
 <style>
