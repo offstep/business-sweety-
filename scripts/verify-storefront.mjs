@@ -31,13 +31,12 @@ for (const [index, block] of styleBlocks.entries()) {
 }
 
 // Contrôle des blocs CSS intégrés : évite les séquences de ligne échappées qui invalident les règles.
-const styleBlocks = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)];
+const styleBlocks = html.split('<style').slice(1).map((part) => part.slice(part.indexOf('>') + 1, part.indexOf('</style>')));
 if (!styleBlocks.length) throw new Error('Aucun bloc CSS intégré dans storefront.html.');
-for (const [index, block] of styleBlocks.entries()) {
-  if (block[1].includes('\\n')) throw new Error('CSS storefront : séquence \\n littérale détectée dans le bloc ' + (index + 1) + '.');
-  const css = block[1].replace(/\/\*[\s\S]*?\*\//g, '');
-  const opens = (css.match(/\{/g) || []).length;
-  const closes = (css.match(/\}/g) || []).length;
+for (const [index, css] of styleBlocks.entries()) {
+  if (css.includes(String.fromCharCode(92) + 'n')) throw new Error('CSS storefront : séquence de retour à la ligne littérale détectée dans le bloc ' + (index + 1) + '.');
+  const opens = css.split('{').length - 1;
+  const closes = css.split('}').length - 1;
   if (opens !== closes) throw new Error('CSS storefront : accolades déséquilibrées dans le bloc ' + (index + 1) + ' (' + opens + ' / ' + closes + ').');
 }
 
