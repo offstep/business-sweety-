@@ -1919,6 +1919,51 @@ header>.w{padding-inline:10px!important}
 .hd>.logo{font-size:24px!important;letter-spacing:.07em!important}
 .hd>.header-menu,.hd>.header-actions>.ic[aria-label="Panier"]{width:33px!important;min-width:33px!important;height:33px!important}
 }
+
+/* SWEETY HERO V4 — neutralise les anciennes contraintes de ratio et de taille. */
+.hero-carousel-wrap{display:block!important;width:100%!important;max-width:none!important;min-width:0!important}
+.hero-carousel-wrap>.hero-carousel,
+.hero-carousel.has-native-video,
+.hero-carousel-wrap>.hero-carousel.has-native-video{
+  position:relative!important;display:block!important;width:100%!important;
+  height:calc(100svh - 76px)!important;min-height:420px!important;
+  max-height:none!important;aspect-ratio:auto!important;padding:0!important;
+  margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+  background:#080a0d!important;
+}
+.hero-carousel-wrap>.hero-carousel>.hero-slide.hero-video-slide,
+.hero-carousel.has-native-video>.hero-slide.hero-video-slide{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  max-height:none!important;overflow:hidden!important;
+}
+.hero-carousel .hero-slide.hero-video-slide>.im,
+.hero-carousel.has-native-video .hero-slide.hero-video-slide>.im{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  max-height:none!important;padding:0!important;margin:0!important;
+  overflow:hidden!important;background:#080a0d!important;
+}
+.hero-carousel .hero-slide.hero-video-slide>.im>video.hero-video,
+.hero-carousel.has-native-video .hero-slide.hero-video-slide>.im>video.hero-video{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-width:100%!important;
+  min-height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;object-fit:cover!important;
+  object-position:center center!important;background:#080a0d!important;
+}
+@media(max-width:700px){
+  .hero-carousel-wrap>.hero-carousel,
+  .hero-carousel.has-native-video,
+  .hero-carousel-wrap>.hero-carousel.has-native-video{
+    height:calc(100svh - 70px)!important;min-height:360px!important;
+    max-height:none!important;aspect-ratio:auto!important;
+  }
+}
+@supports not (height:100svh){
+  .hero-carousel-wrap>.hero-carousel,.hero-carousel.has-native-video{height:calc(100vh - 76px)!important}
+}
+
 </style></head><body><div id="root"></div>
 <!-- SWEETY_DIAGNOSTIC_BOOTSTRAP -->
 <style>
