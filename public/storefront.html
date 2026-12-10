@@ -1280,6 +1280,12 @@ header>.w{max-width:1320px}
 
 /* Runner R4-inspired product detail — connected to the existing Sweety catalogue and cart */
 .runner-detail{padding-top:18px;padding-bottom:70px}
+.runner-detail.numeris-product{--bg:#f3f7f1;--fg:#203b29;--mu:#637b68;--tile:#e4eee3;--ln:#c8d9c8;--ac:#3f7650;background:linear-gradient(155deg,#f5f8f2 0%,#e7f0e5 48%,#f8faf6 100%);border-radius:24px;padding:22px clamp(14px,3vw,30px) 70px}
+.runner-detail.numeris-product .runner-gallery{background:linear-gradient(145deg,#e1ecdf,#f5f8f2)}
+.runner-detail.numeris-product .runner-option-block,.runner-detail.numeris-product .runner-trust{border-color:#c8d9c8}
+.runner-detail.numeris-product .runner-option-title b,.runner-detail.numeris-product .runner-eyebrow{color:#3f7650}
+.runner-detail.numeris-product .runner-add,.runner-detail.numeris-product .runner-buy-now{background:#315d3d;border-color:#315d3d;color:#fff}
+.runner-detail.numeris-product .runner-add:disabled,.runner-detail.numeris-product .runner-buy-now:disabled{opacity:.45}
 .runner-breadcrumb{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:0 0 22px}
 .runner-breadcrumb button{border:0;background:none;padding:0;color:var(--fg);font-weight:650}
 .runner-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.85fr);gap:clamp(24px,5vw,68px);align-items:start}
@@ -2236,7 +2242,7 @@ const HeroCarousel=({go})=>{
       if(playback?.catch)playback.catch(error=>console.warn('Lecture automatique vidéo indisponible :',error));
     }
   },[active]);
-  const goTo=(slide)=>go(slide.buttonTarget||'catalogue'),step=delta=>setActive(i=>(i+delta+list.length)%list.length);
+  const goTo=(slide)=>slide.productId?go('product',{id:slide.productId}):go(slide.buttonTarget||'catalogue'),step=delta=>setActive(i=>(i+delta+list.length)%list.length);
   const touchEnd=e=>{if(touchStart.current===null)return;const dx=e.changedTouches[0].clientX-touchStart.current;touchStart.current=null;if(Math.abs(dx)>42)step(dx<0?1:-1)};
   return html`<div class="hero-carousel-wrap">
     <section class="hero hero-nb hero-carousel" aria-label="Bannières promotionnelles et publicités partenaires" onTouchStart=${e=>{touchStart.current=e.touches[0].clientX}} onTouchEnd=${touchEnd}>
@@ -2459,7 +2465,7 @@ const productSupplements=(p.supplements||[]).filter(x=>x.is_active!==false),sele
 const nav=k=>{const n=(k+imageCount)%imageCount;setI(n);if(tr.current)tr.current.scrollTo({left:n*tr.current.clientWidth,behavior:'smooth'})},
 pickC=x=>{if(!p.av[x].length){setModal({k:'unavail',c:x});return}setC(x);setAm('');if(s&&!p.av[x].includes(s))setModal({k:'alt',c:x,s,alts:cols.filter(y=>p.av[y].includes(s)),pick:setC})},
 line={k:p.id+c+s+'-'+supplementKey,id:p.id,n:p.n,price:pr+supplementTotal,c,s,q,tint:p.colorMeta?.[c]||COL[c]||'#d8d3ca',image:p.colorImages?.[c]||p.images?.[0],supplements:selectedSupplementRows.map(sp=>({id:sp.id,name:sp.name,price:Number(sp.price)||0,options:selectedSupplements[sp.id]||{}})),options:{...p.extraOptions,[p.sizeOptionName]:String(s),...(p.colorOptionName?{[p.colorOptionName]:c}:{})}};
-return html`<div class="w sec runner-detail"><${PartnerAds} placement="produit"/>
+return html`<div class=${"w sec runner-detail "+(p.n==="Numeris – Vert"?"numeris-product":"")}><${PartnerAds} placement="produit"/>
 <div class="runner-breadcrumb"><button onClick=${()=>go('catalogue',{cat:p.cat})}>← Retour au catalogue</button><span>/</span><span>${p.cat}</span></div>
 <div class="runner-layout">
 <div class="runner-gallery-column">
