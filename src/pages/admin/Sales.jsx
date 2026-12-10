@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { sb } from '../../lib/supabase';
-import { fcfa, waLink } from '../../lib/utils';
+import { fcfa } from '../../lib/utils';
+import { Orders } from './Orders';
 import { Badge, DateFields, Del, Form, Loading, Toggle, iso, period, useAdmin, useLoad } from './common';
 
 // ---------- Vérification des paiements MTN manuels ----------
@@ -61,72 +62,6 @@ function ManualMtnPayments() {
       })}
       <small className="muted">Confirme uniquement après avoir constaté le transfert dans le compte MTN Mobile Money. Une capture seule ne valide jamais le paiement.</small>
     </section>
-  );
-}
-
-// ---------- Commandes ----------
-const ST = { new: 'Nouvelle', preparing: 'En préparation', shipped: 'Expédiée', delivered: 'Livrée', cancelled: 'Annulée' };
-const PAY = { pending: 'Paiement en attente', pending_verification: 'Preuve MTN à vérifier', paid: 'Payée', failed: 'Paiement échoué', refunded: 'Remboursée', unpaid_whatsapp: 'À régler (WhatsApp)', cash_on_delivery: 'Paiement à la livraison', cash_on_pickup: 'Espèces au retrait' };
-
-export function Orders() {
-  const { note } = useAdmin();
-  const { data, reload } = useLoad(async () => {
-    const [{ data: list }, { data: set }] = await Promise.all([sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).limit(100),
-      sb.from('settings').select('shop_name').eq('id', 1).maybeSingle()]);
-    return { list: list ?? [], shop: set?.shop_name || 'la boutique' };
-  });
-  if (!data) return <Loading />;
-  const sebpayPaid = data.list.filter((o) => o.payment_provider === 'sebpay' && o.payment_status === 'paid');
-  const absorbedFees = sebpayPaid.reduce((sum, o) => sum + (Number(o.payment_fee_amount) || 0), 0);
-  const netReceived = sebpayPaid.reduce((sum, o) => sum + (Number(o.payment_net_amount) || 0), 0);
-  return (
-    <>
-      <h1>Commandes</h1>
-      <ManualMtnPayments />
-      <section className="float-card block" style={{ marginBottom: 18 }}>
-        <strong>Frais de paiement absorbés par Sweety</strong>
-        <div className="muted">SebPay · 4,7 % · calculés uniquement après confirmation du paiement</div>
-        <div className="head" style={{ marginTop: 10 }}>
-          <div><div className="muted">Frais cumulés · {sebpayPaid.length} paiement(s)</div><strong>{fcfa(absorbedFees)}</strong></div>
-          <div style={{ textAlign: 'right' }}><div className="muted">Net estimé encaissé</div><strong>{fcfa(netReceived)}</strong></div>
-        </div>
-        <small className="muted">Synthèse des paiements SebPay confirmés parmi les 100 dernières commandes affichées. Le net est estimé à partir du taux de 4,7 %.</small>
-      </section>
-      {data.list.length ? data.list.map((o) => {
-        const wa = waLink(o.phone, `Bonjour ${o.full_name}, c'est ${data.shop} à propos de votre commande ${o.order_number}.`);
-        return (
-          <article className="float-card block" key={o.id}>
-            <div className="head">
-              <div><strong>{o.order_number}</strong> <span className={`stock ${o.status === 'cancelled' ? 'stock--low' : 'stock--ok'}`}>{ST[o.status]}</span>
-                <div className="muted">{new Date(o.created_at).toLocaleString('fr-FR')} · {PAY[o.payment_status] || o.payment_status}</div></div>
-              <div className="price">{fcfa(o.total)}</div>
-            </div>
-            {o.payment_provider === 'sebpay' && o.payment_status === 'paid' ? (
-              <div className="muted" style={{ marginTop: -8, marginBottom: 12 }}>
-                Frais SebPay absorbés ({(Number(o.payment_fee_rate) * 100).toLocaleString('fr-FR')} %) : {fcfa(o.payment_fee_amount)} · Net estimé : <strong>{fcfa(o.payment_net_amount)}</strong>
-              </div>
-            ) : null}
-            <p><strong>{o.full_name}</strong> · {o.phone}<br />{o.city}, {o.district}{o.address_notes ? <><br />{o.address_notes}</> : null}</p>
-            <ul className="chips" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-              {(o.order_items ?? []).map((i) => {
-                const opt = Object.entries(i.options || {}).map(([k, v]) => `${k} : ${v}`).join(', ');
-                const su = (i.supplements || []).map((x) => `${x.name}${Object.values(x.options || {}).length ? ` (${Object.values(x.options).join(', ')})` : ''}`).join(', ');
-                return <li className="chip" key={i.id}>{i.quantity} × {i.product_name}{opt ? ` [${opt}]` : ''}{su ? ` + ${su}` : ''} · {fcfa(i.line_total)}</li>;
-              })}
-            </ul>
-            <div className="muted">Sous-total {fcfa(o.subtotal)}{o.discount_total ? ` · réduction -${fcfa(o.discount_total)}` : ''} · livraison {fcfa(o.shipping_fee)}</div>
-            <Form className="form-inline" onSubmit={async (f) => {
-              const { error } = await sb.rpc('admin_set_order_status', { p_order: o.id, p_status: f.get('status') });
-              if (error) throw error; note('Statut mis à jour.'); reload();
-            }}>
-              <select name="status" defaultValue={o.status}>{Object.entries(ST).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-              <button className="btn btn--ghost sm" type="submit">Mettre à jour</button>
-              <a className="btn wa sm" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp client</a>
-            </Form>
-          </article>
-        );
-      }) : <p className="muted">Aucune commande pour le moment.</p>}
-    </>
   );
 }
 
