@@ -1925,6 +1925,56 @@ header>.w{padding-inline:10px!important}
 #sweety-diagnostic{position:fixed;z-index:2147483647;inset:auto 10px 10px;background:#171717;color:white;border:1px solid #e45b5b;border-radius:14px;padding:14px;font:13px/1.45 system-ui;box-shadow:0 8px 32px #0008;display:none;max-height:60vh;overflow:auto}
 #sweety-diagnostic h2{font-size:16px;margin:0 0 8px}#sweety-diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#252525;padding:9px;border-radius:8px;max-height:30vh;overflow:auto}
 #sweety-diagnostic button{border:0;border-radius:9px;padding:10px 13px;margin:4px 5px 0 0;font-weight:700}
+
+/* SWEETY — médias de bannière et preuve de paiement : rendu sans voile ni recadrage. */
+.hero-carousel .hero-slide:not(.hero-ad-slide)::before{background:transparent!important;opacity:0!important}
+.hero-carousel .hero-slide:not(.hero-ad-slide)>.tx{
+  color:#173c30!important;background:rgba(255,255,255,.91)!important;
+  border:1px solid rgba(255,255,255,.82)!important;border-radius:16px!important;
+  box-shadow:0 10px 28px rgba(20,35,28,.12)!important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.hero-carousel .hero-slide:not(.hero-ad-slide)>.tx .hero-kicker,
+.hero-carousel .hero-slide:not(.hero-ad-slide)>.tx h1,
+.hero-carousel .hero-slide:not(.hero-ad-slide)>.tx p{color:#173c30!important;text-shadow:none!important}
+.hero-carousel .hero-slide:not(.hero-ad-slide)>.im img{object-fit:contain!important;object-position:center!important}
+.hero-carousel:has(.hero-video-slide){
+  height:auto!important;min-height:0!important;max-height:72vh!important;
+  aspect-ratio:var(--hero-video-ratio,1.777)!important;
+  padding:0!important;background:#f4f1eb!important;
+}
+.hero-carousel:has(.hero-video-slide)>.hero-slide.hero-video-slide>.im>video.hero-video{
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;background:#f4f1eb!important;
+}
+.hero-carousel .hero-video-slide>.tx{top:16px!important;left:16px!important;max-width:min(440px,78%)!important}
+@media(max-width:700px){
+  .hero-carousel:has(.hero-video-slide){max-height:68vh!important;min-height:0!important;border-radius:16px!important}
+  .hero-carousel .hero-video-slide>.tx{top:10px!important;left:10px!important;max-width:84%!important;padding:10px 12px!important}
+  .hero-carousel .hero-video-slide>.tx h1{font-size:clamp(20px,6vw,30px)!important}
+}
+.sw-proof-dropzone{
+  position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;width:100%;min-height:208px;margin:18px 0 14px;padding:24px 18px;
+  overflow:hidden;text-align:center;cursor:pointer;border:2px dashed #c58a42!important;
+  border-radius:22px!important;color:#183c30!important;
+  background:radial-gradient(circle at 50% 0%,#fff 0,#fff9ed 54%,#f3eadb 100%)!important;
+  box-shadow:0 5px 0 #d5b98e,0 12px 26px rgba(63,43,22,.13),inset 0 1px 0 #fff!important;
+  transform:translateY(0);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.sw-proof-dropzone:active{transform:translateY(3px);box-shadow:0 2px 0 #d5b98e,0 6px 14px rgba(63,43,22,.12),inset 0 1px 0 #fff!important}
+.sw-proof-file{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important;z-index:2}
+.sw-proof-plus{
+  display:grid;place-items:center;width:62px;height:62px;border-radius:19px;
+  color:#fff;background:linear-gradient(145deg,#2b6651,#153d30);
+  font-size:42px;font-weight:300;line-height:1;
+  box-shadow:0 7px 0 #0e2b22,0 13px 22px rgba(18,61,47,.25),inset 0 1px 0 #ffffff55;
+  text-shadow:0 1px 2px #0003;
+}
+.sw-proof-title{font-size:clamp(16px,4vw,19px);font-weight:850;line-height:1.25;color:#183c30}
+.sw-proof-name{max-width:100%;font-size:13px;color:#6d6254;overflow-wrap:anywhere}
+.sw-proof-formats{padding:6px 11px;border-radius:999px;background:#e9ddca;color:#67523a;font-size:11px;font-weight:800;letter-spacing:.06em}
+@media(prefers-reduced-motion:reduce){.sw-proof-dropzone{transition:none}}
 </style>
 <section id="sweety-diagnostic" role="alert" aria-live="assertive"><h2>Diagnostic SWEETY</h2><p id="sweety-diagnostic-status">Analyse…</p><pre id="sweety-diagnostic-report"></pre><button id="sweety-diagnostic-copy">Copier le rapport</button><button id="sweety-diagnostic-reload">Recharger</button><small>Les jetons et clés sensibles sont masqués. Aucune donnée n'est modifiée.</small></section>
 <script>
@@ -2022,7 +2072,7 @@ const HeroCarousel=({go})=>{
         <div class="tx"><span class="hero-kicker">PUBLICITÉ · ${slide.sector||'PARTENAIRE'}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.description&&html`<p>${slide.description}</p>`}
         ${slide.cta_label&&html`<div class="hero-actions"><span class="bt">${slide.cta_label} →</span></div>`}</div><span class="hero-ad-tag">PARTENAIRE SWEETY</span>
       </a>`:html`<div key=${slide.id||i} class=${'hero-slide '+(slide.videoUrl?'hero-video-slide ':'')+(i===active?'active':'')} aria-hidden=${i!==active}>
-        <div class="im">${slide.videoUrl?html`<video ref=${i===active?videoRef:undefined} class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted playsinline webkit-playsinline preload=${i===active?'auto':'none'} onCanPlay=${e=>{if(i===active)e.currentTarget.play().catch(()=>e.currentTarget.classList.add('video-needs-tap'))}} onClick=${e=>{const v=e.currentTarget;if(v.paused){v.muted=true;v.play().catch(()=>v.classList.add('video-needs-tap'))}}} onError=${e=>{const v=e.currentTarget;v.style.display='none';if(v.poster)v.parentElement.style.backgroundImage='url('+JSON.stringify(v.poster)+')';console.warn('Vidéo de bannière indisponible',v.currentSrc)}} onEnded=${()=>step(1)} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
+        <div class="im">${slide.videoUrl?html`<video ref=${i===active?videoRef:undefined} class="hero-video" src=${slide.videoUrl} poster=${slide.image} autoplay muted playsinline webkit-playsinline preload=${i===active?'auto':'none'} onLoadedMetadata=${e=>{const v=e.currentTarget,hero=v.closest('.hero-carousel');if(hero&&v.videoWidth&&v.videoHeight)hero.style.setProperty('--hero-video-ratio',String(v.videoWidth/v.videoHeight))}} onCanPlay=${e=>{if(i===active)e.currentTarget.play().catch(()=>e.currentTarget.classList.add('video-needs-tap'))}} onClick=${e=>{const v=e.currentTarget;if(v.paused){v.muted=true;v.play().catch(()=>v.classList.add('video-needs-tap'))}}} onError=${e=>{const v=e.currentTarget;v.style.display='none';if(v.poster)v.parentElement.style.backgroundImage='url('+JSON.stringify(v.poster)+')';console.warn('Vidéo de bannière indisponible',v.currentSrc)}} onEnded=${()=>step(1)} aria-label=${slide.title||'Vidéo de présentation Sweety'}></video>`:html`<img src=${slide.image} alt=${slide.title||'Visuel de la boutique Sweety'} fetchpriority=${i===0?'high':undefined} loading=${i===0?undefined:'lazy'} onLoad=${e=>{const img=e.currentTarget,ratio=img.naturalWidth/img.naturalHeight,slideEl=img.closest('.hero-slide'),hero=img.closest('.hero-carousel');if(!ratio||!slideEl)return;slideEl.style.setProperty('--hero-image-ratio',ratio);slideEl.classList.toggle('hero-image-portrait',ratio<1);if(hero&&i===active)hero.style.setProperty('--hero-image-ratio',ratio)}}/>`}</div>
         <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}</div>
         ${(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
       </div>`)}
@@ -2392,7 +2442,7 @@ const message=paid?'Votre paiement est confirmé.':o.paymentStatus==='cash_on_pi
 const status=paid?'Paiement confirmé':o.paymentStatus==='cash_on_pickup'?'Espèces au retrait':o.paymentStatus==='cash_on_delivery'?'Paiement à la livraison':o.paymentStatus==='failed'?'Paiement échoué':'Paiement en attente';
 return html`<div class="w sec cf"><${Steps} cur=${paid?5:4}/>${previewNote}
 <div class="dic big">${I.ck}</div><h1>${o.paymentStatus==='pending_verification'?'Paiement en attente':'Merci pour votre commande !'}</h1><p class="pr" style=${{margin:'8px 0'}}>${message}</p><span class=${'stb '+(paid?'ok':'wt')}>${status}</span>${paymentError}
-${o.paymentStatus==='pending_verification'&&o.paymentToken?html`<section class="fc" style=${{margin:'18px 0',textAlign:'left'}}><h3>Instructions de paiement MTN</h3><p class="pr">Envoyez exactement <b>${F(o.total)}</b> au numéro ci-dessous.</p><div class="ac3"><div><small>Bénéficiaire</small><b>${o.recipientName||'Brigitte Ganon'}</b></div><div><small>Réseau</small><b>MTN Mobile Money</b></div><div><small>Numéro MTN</small><b>${o.recipientNumber||'0156569639'}</b></div></div><p class="pr">Après le transfert, téléversez obligatoirement la capture d’écran du reçu MTN. La référence peut compléter la capture, mais ne la remplace pas.</p>${proofDone?html`<p class="ms">Preuve envoyée. Votre paiement reste en attente de vérification par Sweety.</p>`:html`<label class="fl" style=${{display:'block',marginTop:12}}>Capture du paiement (JPG, PNG ou WEBP, 5 Mo max)<input type="file" accept="image/jpeg,image/png,image/webp" onChange=${e=>setProofFile(e.target.files?.[0]||null)}/></label><label class="fl" style=${{display:'block'}}>Référence de transaction (facultatif si capture jointe)<input type="text" value=${proofRef} onInput=${e=>setProofRef(e.target.value)} placeholder="Ex. référence MTN" /></label><button class="bt" disabled=${proofBusy||!proofFile} onClick=${async()=>{if(proofFile&&proofFile.size>5*1024*1024){setProofMessage('La capture doit faire 5 Mo maximum.');return;}setProofBusy(true);setProofMessage('');try{const form=new FormData();form.append('order_number',o.no);form.append('payment_token',o.paymentToken);if(proofFile)form.append('proof',proofFile);if(proofRef.trim())form.append('transaction_ref',proofRef.trim());const response=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/mtn-payment-proof',{method:'POST',headers:{apikey:cfg.publishableKey},body:form});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Envoi impossible.');try{sessionStorage.setItem('sw-payment-proof-'+o.no,'1')}catch(_){}setProofDone(true);setProofMessage('');}catch(error){setProofMessage(error.message||'Impossible d’envoyer la preuve.');}finally{setProofBusy(false)}}}>${proofBusy?'Envoi…':'Envoyer ma preuve'}</button>${proofMessage&&html`<p class="er" role="alert">${proofMessage}</p>`}`}</section>`:null}
+${o.paymentStatus==='pending_verification'&&o.paymentToken?html`<section class="fc" style=${{margin:'18px 0',textAlign:'left'}}><h3>Instructions de paiement MTN</h3><p class="pr">Envoyez exactement <b>${F(o.total)}</b> au numéro ci-dessous.</p><div class="ac3"><div><small>Bénéficiaire</small><b>${o.recipientName||'Brigitte Ganon'}</b></div><div><small>Réseau</small><b>MTN Mobile Money</b></div><div><small>Numéro MTN</small><b>${o.recipientNumber||'0156569639'}</b></div></div><p class="pr">Après le transfert, téléversez obligatoirement la capture d’écran du reçu MTN. La référence peut compléter la capture, mais ne la remplace pas.</p>${proofDone?html`<p class="ms">Preuve envoyée. Votre paiement reste en attente de vérification par Sweety.</p>`:html`<label class="sw-proof-dropzone" for="sw-payment-proof-input"><input id="sw-payment-proof-input" class="sw-proof-file" type="file" accept="image/jpeg,image/png,image/webp" onChange=${e=>setProofFile(e.target.files?.[0]||null)}/><span class="sw-proof-plus" aria-hidden="true">+</span><strong class="sw-proof-title">${proofFile?'Capture sélectionnée':'Importer la capture d’écran du paiement'}</strong><span class="sw-proof-name">${proofFile?proofFile.name:'Touchez cette zone pour choisir votre reçu MTN'}</span><span class="sw-proof-formats">JPG · PNG · WEBP · 5 Mo maximum</span></label><label class="fl" style=${{display:'block'}}>Référence de transaction (facultatif si capture jointe)<input type="text" value=${proofRef} onInput=${e=>setProofRef(e.target.value)} placeholder="Ex. référence MTN" /></label><button class="bt" disabled=${proofBusy||!proofFile} onClick=${async()=>{if(proofFile&&proofFile.size>5*1024*1024){setProofMessage('La capture doit faire 5 Mo maximum.');return;}setProofBusy(true);setProofMessage('');try{const form=new FormData();form.append('order_number',o.no);form.append('payment_token',o.paymentToken);if(proofFile)form.append('proof',proofFile);if(proofRef.trim())form.append('transaction_ref',proofRef.trim());const response=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/mtn-payment-proof',{method:'POST',headers:{apikey:cfg.publishableKey},body:form});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Envoi impossible.');try{sessionStorage.setItem('sw-payment-proof-'+o.no,'1')}catch(_){}setProofDone(true);setProofMessage('');}catch(error){setProofMessage(error.message||'Impossible d’envoyer la preuve.');}finally{setProofBusy(false)}}}>${proofBusy?'Envoi…':'Envoyer la capture'}</button>${proofMessage&&html`<p class="er" role="alert">${proofMessage}</p>`}`}</section>`:null}
 <div class="ac3"><div><small>Numéro de commande</small><b>${o.no}</b></div><div><small>Montant total</small><b>${F(o.total)}</b></div><div><small>Livraison</small><b>${o.addr||'À renseigner'}</b></div><div><small>Statut de la commande</small><b>${o.preview?'Aperçu':'Commande créée'}</b></div></div>
 <h3 style=${{margin:'22px 0 4px',textAlign:'left'}}>Résumé</h3>${(o.items||[]).map(l=>html`<div class="ln" key=${l.k}><div class="m"><${Shoe} c=${l.tint} src=${l.image} alt=${l.n}/></div><div><b>${l.n}</b><div class="pr">${l.acc?'Accessoire':l.c+', pointure '+l.s}, quantité ${l.q}</div></div><b>${F(l.price*l.q)}</b></div>`)}
 <div class="nv" style=${{justifyContent:'center',marginTop:22}}>${verifyButton}<button class="bt" onClick=${()=>go('orders')}>Suivre ma commande</button><button class="bt g" onClick=${()=>go('home')}>Retour à la boutique</button></div></div>`};
