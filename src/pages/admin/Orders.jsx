@@ -37,7 +37,7 @@ export function Orders() {
   const [expanded, setExpanded] = useState('');
   const { data, reload } = useLoad(async () => {
     const [{ data: list, error }, { data: shop }] = await Promise.all([
-      sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).limit(100),
+      sb.from('orders').select('*, order_items(*, product:products(cover_image_url, product_images(url, position)))').order('created_at', { ascending: false }).limit(100),
       sb.from('settings').select('shop_name').eq('id', 1).maybeSingle()
     ]);
     if (error) throw error;
@@ -151,7 +151,15 @@ export function Orders() {
                     {items.length ? items.map(i => {
                       const options = Object.entries(i.options || {}).map(([k, v]) => `${k} : ${v}`).join(' · ');
                       const supplements = (i.supplements || []).map(x => `${x.name}${Object.values(x.options || {}).length ? ` (${Object.values(x.options).join(', ')})` : ''}`).join(', ');
-                      return <div className="orders-item" key={i.id}><div><strong>{i.quantity} × {i.product_name}</strong>{options ? <small>{options}</small> : null}{supplements ? <small>Suppléments : {supplements}</small> : null}</div><strong>{money(i.line_total)}</strong></div>;
+                      const productImages = i.product?.product_images || [];
+                      const productImage = i.product?.cover_image_url || [...productImages].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0]?.url;
+                      return <div className="orders-item" key={i.id}>
+                        <div className="orders-item-visual">
+                          {productImage ? <img className="orders-item-image" src={productImage} alt={i.product_name || 'Produit commandé'} loading="lazy" /> : <span className="orders-item-image orders-item-image--empty" aria-hidden="true">👟</span>}
+                          <div className="orders-item-copy"><strong>{i.quantity} × {i.product_name}</strong>{options ? <small>{options}</small> : null}{supplements ? <small>Suppléments : {supplements}</small> : null}</div>
+                        </div>
+                        <strong>{money(i.line_total)}</strong>
+                      </div>;
                     }) : <p className="muted">Aucun détail d'article disponible.</p>}
                   </div>
                   <div className="orders-totals">
