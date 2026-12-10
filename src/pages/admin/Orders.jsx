@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { sb } from '../../lib/supabase';
 import { fcfa, waLink } from '../../lib/utils';
 import { Form, Loading, useAdmin, useLoad } from './common';
@@ -124,7 +124,7 @@ export function Orders() {
               const wa = waLink(o.phone, `Bonjour ${o.full_name}, c'est ${data.shop} à propos de votre commande ${o.order_number}.`);
               const isOpen = expanded === o.id;
               return (
-                <>
+                <Fragment key={o.id}>
                   <tr className={`orders-row ${test ? 'orders-row--test' : ''}`} key={o.id}>
                     <td data-label="Commande"><div className="orders-cell-order"><strong>{o.order_number || 'Sans numéro'}</strong><time>{dateLabel(o.created_at)}</time>{test ? <span className="orders-test-tag">TEST · NE PAS TRAITER</span> : null}</div></td>
                     <td data-label="Client"><div className="orders-cell-client"><strong>{o.full_name || 'Client'}</strong><span>{o.phone || 'Téléphone absent'}</span><small>{[o.city, o.district].filter(Boolean).join(' · ') || 'Adresse non renseignée'}</small></div></td>
@@ -169,7 +169,7 @@ export function Orders() {
                       </Form> : <p className="orders-test-note">Les actions de traitement sont volontairement désactivées pour cette commande.</p>}
                     </div>
                   </td></tr> : null}
-                </>
+                </Fragment>
               );
             })}
             {!visible.length ? <tr><td colSpan={7}><div className="orders-empty"><span>⌕</span><strong>Aucune commande trouvée</strong><p>Essaie un autre mot-clé ou change le filtre.</p><button className="btn btn--ghost sm" onClick={() => { setQuery(''); setFilter('all'); }}>Effacer les filtres</button></div></td></tr> : null}
