@@ -143,7 +143,38 @@ a.bt{text-decoration:none}.fav.c{top:50px;font-size:16px}.fav.c[aria-pressed=tru
 .pay{background:var(--or);color:#fff;border:0;border-radius:28px;height:54px;width:100%;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s,box-shadow .2s}.pay:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 22px #e86a1055}.pay:active:not(:disabled){transform:scale(.97)}.pay:disabled{opacity:.45;cursor:not-allowed}.spn{width:18px;height:18px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 .cf{max-width:640px;text-align:center}.cf .ln{text-align:left}.stb{display:inline-block;border-radius:20px;padding:6px 16px;font-weight:600;margin:12px 0 18px}.stb.ok{background:#2f7a4f22;color:var(--ok)}.stb.wt{background:#e86a1022;color:var(--or)}.ac3{display:grid;gap:12px;text-align:left}.ac3 small{display:block;color:var(--mu)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-\n/* Hero New Balance + commandes tactiles mobile */\n.hero-nb{min-height:540px;background:#d8d2c8;color:#171815;isolation:isolate}\n.hero-nb .im{inset:0 0 0 auto;width:57%;padding:0;opacity:1;overflow:hidden}\n.hero-nb .im img{width:100%;height:100%;object-fit:cover;object-position:center 64%;display:block}\n.hero-nb::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#e8e3da 0%,#e8e3da 35%,rgba(232,227,218,.88) 48%,rgba(232,227,218,0) 78%)}\n.hero-nb::after{z-index:0;right:-110px;top:-110px;background:#8b927f;opacity:.18}\n.hero-nb .tx{z-index:2;max-width:570px;padding:42px 34px}\n.hero-kicker{display:block;margin-bottom:16px;font-size:11px;font-weight:800;letter-spacing:.19em;color:#626b56}\n.hero-nb h1{max-width:510px;font-size:clamp(38px,5.2vw,64px);letter-spacing:-.045em}\n.hero-nb p{max-width:390px;color:#5e5d57;font-size:16px}\n.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n.bt{min-height:46px;min-width:44px;text-align:center;white-space:normal;line-height:1.25}\n@media(max-width:700px){\n .hero-nb{min-height:650px;align-items:end;margin:12px 0;border-radius:18px;background:#34332f}\n .hero-nb .im{inset:0;width:100%;height:100%;opacity:1}\n .hero-nb .im img{object-position:center 58%}\n .hero-nb::before{background:linear-gradient(180deg,rgba(25,25,23,.02) 0%,rgba(25,25,23,.08) 38%,rgba(25,25,23,.82) 68%,#191917 100%)}\n .hero-nb::after{display:none}\n .hero-nb .tx{padding:26px 20px 24px;max-width:none;color:#fff}\n .hero-kicker{color:#e1d9c8;font-size:10px;letter-spacing:.16em}\n .hero-nb h1{font-size:clamp(36px,10vw,48px);max-width:440px}\n .hero-nb p{color:rgba(255,255,255,.84);font-size:15px;margin:10px 0 18px}\n .hero-actions{display:grid;grid-template-columns:1fr;gap:9px;width:100%}\n .hero-actions .bt{width:100%;min-height:50px;padding:13px 16px}\n .hero-actions .bt.g{border-color:rgba(255,255,255,.75);color:#fff;background:rgba(255,255,255,.08)}\n .bt{min-height:48px;padding:12px 16px;max-width:100%;}\n button,.bt,a.bt{touch-action:manipulation}\n .w button.bt{margin-left:0}\n}\n@media(max-width:380px){.hero-nb{min-height:620px}.hero-nb .tx{padding:22px 16px}.hero-nb h1{font-size:35px}.hero-actions .bt{font-size:14px}}\n
+
+/* Hero New Balance + commandes tactiles mobile */
+.hero-nb{min-height:540px;background:#d8d2c8;color:#171815;isolation:isolate}
+.hero-nb .im{inset:0 0 0 auto;width:57%;padding:0;opacity:1;overflow:hidden}
+.hero-nb .im img{width:100%;height:100%;object-fit:cover;object-position:center 64%;display:block}
+.hero-nb::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#e8e3da 0%,#e8e3da 35%,rgba(232,227,218,.88) 48%,rgba(232,227,218,0) 78%)}
+.hero-nb::after{z-index:0;right:-110px;top:-110px;background:#8b927f;opacity:.18}
+.hero-nb .tx{z-index:2;max-width:570px;padding:42px 34px}
+.hero-kicker{display:block;margin-bottom:16px;font-size:11px;font-weight:800;letter-spacing:.19em;color:#626b56}
+.hero-nb h1{max-width:510px;font-size:clamp(38px,5.2vw,64px);letter-spacing:-.045em}
+.hero-nb p{max-width:390px;color:#5e5d57;font-size:16px}
+.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bt{min-height:46px;min-width:44px;text-align:center;white-space:normal;line-height:1.25}
+@media(max-width:700px){
+ .hero-nb{min-height:650px;align-items:end;margin:12px 0;border-radius:18px;background:#34332f}
+ .hero-nb .im{inset:0;width:100%;height:100%;opacity:1}
+ .hero-nb .im img{object-position:center 58%}
+ .hero-nb::before{background:linear-gradient(180deg,rgba(25,25,23,.02) 0%,rgba(25,25,23,.08) 38%,rgba(25,25,23,.82) 68%,#191917 100%)}
+ .hero-nb::after{display:none}
+ .hero-nb .tx{padding:26px 20px 24px;max-width:none;color:#fff}
+ .hero-kicker{color:#e1d9c8;font-size:10px;letter-spacing:.16em}
+ .hero-nb h1{font-size:clamp(36px,10vw,48px);max-width:440px}
+ .hero-nb p{color:rgba(255,255,255,.84);font-size:15px;margin:10px 0 18px}
+ .hero-actions{display:grid;grid-template-columns:1fr;gap:9px;width:100%}
+ .hero-actions .bt{width:100%;min-height:50px;padding:13px 16px}
+ .hero-actions .bt.g{border-color:rgba(255,255,255,.75);color:#fff;background:rgba(255,255,255,.08)}
+ .bt{min-height:48px;padding:12px 16px;max-width:100%;}
+ button,.bt,a.bt{touch-action:manipulation}
+ .w button.bt{margin-left:0}
+}
+@media(max-width:380px){.hero-nb{min-height:620px}.hero-nb .tx{padding:22px 16px}.hero-nb h1{font-size:35px}.hero-actions .bt{font-size:14px}}
+
 /* Icon system: consistent outline, soft surfaces and tactile states */
 .ic{display:grid;place-items:center;width:44px;height:44px;border:1px solid transparent;color:var(--fg);font-size:0;transition:background .2s,border-color .2s,transform .2s}
 .ic svg{width:21px;height:21px;stroke-width:1.7;transition:transform .2s}
@@ -949,9 +980,15 @@ header>.w{max-width:1320px}
  .header-actions>.ic{width:35px;height:35px;flex-basis:35px}
 }
 
-\n/* Sweety — photo réelle dans le bloc promotionnel */\n.pb .pbs{height:clamp(190px,28vw,300px);min-width:0;display:grid;place-items:center;border-radius:16px;overflow:hidden;animation:none;background:color-mix(in srgb,var(--bg) 8%,transparent)}.pb .pb-photo{width:100%;height:100%;display:block;object-fit:cover;border-radius:16px;transform:scale(1.01);transition:transform .6s cubic-bezier(.2,.7,.2,1)}.pb:hover .pb-photo{transform:scale(1.055)}@media(max-width:799px){.pb .pbs{height:clamp(190px,55vw,270px);margin-top:8px}.pb .pb-photo{object-fit:cover}}\n/* Nettoyage des flèches décoratives bleues et des contrôles fléchés */
+
+/* Sweety — photo réelle dans le bloc promotionnel */
+.pb .pbs{height:clamp(190px,28vw,300px);min-width:0;display:grid;place-items:center;border-radius:16px;overflow:hidden;animation:none;background:color-mix(in srgb,var(--bg) 8%,transparent)}.pb .pb-photo{width:100%;height:100%;display:block;object-fit:cover;border-radius:16px;transform:scale(1.01);transition:transform .6s cubic-bezier(.2,.7,.2,1)}.pb:hover .pb-photo{transform:scale(1.055)}@media(max-width:799px){.pb .pbs{height:clamp(190px,55vw,270px);margin-top:8px}.pb .pb-photo{object-fit:cover}}
+/* Nettoyage des flèches décoratives bleues et des contrôles fléchés */
 .hero-controls,.inspire-controls,.collection-rail-controls,.inspire-card-arrow,.look-featured-arrow,.drawer-door-arrow,.drawer-open-label b,.ar{display:none!important}
-\n/* Sweety — visuels outfit dans les blocs éditoriaux */\n.ed-outfit-image{display:block;width:100%;height:clamp(180px,24vw,270px);padding:0;margin:0 0 16px;overflow:hidden;border:0;border-radius:12px;background:var(--tile);cursor:pointer}.ed-outfit-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.2,.7,.2,1)}.ed-outfit-image:hover img{transform:scale(1.035)}.ed-credit{display:block;margin-top:10px;color:var(--mu);font-size:10px;letter-spacing:.04em}\n
+
+/* Sweety — visuels outfit dans les blocs éditoriaux */
+.ed-outfit-image{display:block;width:100%;height:clamp(180px,24vw,270px);padding:0;margin:0 0 16px;overflow:hidden;border:0;border-radius:12px;background:var(--tile);cursor:pointer}.ed-outfit-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.2,.7,.2,1)}.ed-outfit-image:hover img{transform:scale(1.035)}.ed-credit{display:block;margin-top:10px;color:var(--mu);font-size:10px;letter-spacing:.04em}
+
 /* Sweety — bannière de la section Bons plans */
 .deals-home-banner{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:100%;min-height:clamp(230px,34vw,390px);padding:clamp(22px,4vw,48px);overflow:hidden;border:0;border-radius:24px;background:var(--tile);color:#fff;text-align:left;cursor:pointer}
 .deals-home-banner>img,.deals-home-shade{position:absolute;inset:0;width:100%;height:100%}
@@ -1754,6 +1791,62 @@ header>.w{max-width:1320px}
 /* Upsells panier et checkout */
 .sw-upsell{margin:20px 0;padding:18px;border:1px solid var(--ln);border-radius:18px;background:var(--tile)}.sw-upsell-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.sw-upsell-head small{font-size:10px;letter-spacing:.14em;color:var(--mu);font-weight:800}.sw-upsell-head h3{font-size:20px;margin:4px 0}.sw-upsell-head p{margin:0;color:var(--mu);font-size:13px}.sw-upsell-badge{background:var(--ac);color:white;border-radius:20px;padding:8px 12px;font-weight:800;white-space:nowrap}.sw-upsell-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sw-upsell-card{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;padding:10px;border-radius:14px;background:var(--bg);border:1px solid var(--ln);min-width:0}.sw-upsell-photo{position:relative;width:82px;height:96px;border-radius:10px;background:var(--tile);display:grid;place-items:center;overflow:hidden}.sw-upsell-photo img{width:100%;height:100%;object-fit:cover}.sw-upsell-photo>span{font-size:36px}.sw-upsell-photo>b{position:absolute;top:5px;left:5px;background:var(--ac);color:white;border-radius:10px;padding:3px 6px;font-size:10px}.sw-upsell-copy{min-width:0}.sw-upsell-copy>small{color:var(--mu);font-size:10px}.sw-upsell-copy h4{margin:2px 0 5px;font-size:14px}.sw-upsell-price{display:flex;align-items:baseline;gap:7px;margin-bottom:7px}.sw-upsell-price del{color:var(--mu);font-size:11px}.sw-upsell-price strong{font-size:15px}.sw-upsell-option{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:11px}.sw-upsell-option select{max-width:125px;min-width:0;height:30px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);padding:0 5px;font-size:11px}.sw-upsell-add{width:100%;margin-top:7px;border:1px solid var(--fg);border-radius:10px;background:var(--fg);color:var(--bg);padding:8px 5px;font-size:11px;font-weight:700}.sw-upsell-add.selected{background:var(--bg);color:var(--fg)}.sw-gift-top{margin-top:12px}
 @media(max-width:560px){.sw-upsell{padding:13px}.sw-upsell-grid{grid-template-columns:1fr}.sw-upsell-card{grid-template-columns:74px minmax(0,1fr)}.sw-upsell-photo{width:74px;height:88px}}
+
+
+/* =========================================================
+   SWEETY — normalisation multi-navigateurs (Chrome / Firefox)
+   ========================================================= */
+html,body{width:100%;min-width:320px;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{overflow-x:hidden}
+#root,main{width:100%;min-width:0;min-height:100vh;min-height:100dvh}
+header{position:sticky;top:0;z-index:80;isolation:isolate;background:rgba(251,250,247,.97);background:color-mix(in srgb,var(--bg) 96%,transparent)}
+.hd{display:grid!important;align-items:center!important;min-width:0!important}
+.hd>.logo,.hd>.sr,.header-actions,.hd>.header-menu{min-width:0}
+.header-actions{display:flex!important;align-items:center;justify-content:flex-end;gap:8px;grid-column:3;grid-row:1}
+.header-actions>.ic{flex:0 0 42px;width:42px;height:42px;min-width:42px}
+.hd>.logo{grid-column:1;grid-row:1;justify-self:start}
+.hd>.sr{grid-column:2;grid-row:1;width:100%;max-width:none;margin:0}
+@media(min-width:1000px){
+  .hd{grid-template-columns:minmax(160px,1fr) minmax(240px,420px) auto!important;grid-template-rows:auto!important;gap:clamp(10px,1.6vw,22px)}
+  .hd>.header-menu{display:none!important}
+  .hd>.logo{grid-column:1!important;grid-row:1!important}
+  .hd>.sr{grid-column:2!important;grid-row:1!important}
+  .header-actions{grid-column:3!important;grid-row:1!important;gap:8px}
+}
+@media(max-width:999px){
+  .hd{grid-template-columns:42px minmax(0,1fr) auto!important;grid-template-rows:48px auto!important;gap:8px 10px!important;min-height:0!important;padding:8px 0 10px!important}
+  .hd>.header-menu{display:grid!important;grid-column:1!important;grid-row:1!important;width:38px;height:38px;justify-self:start}
+  .hd>.logo{grid-column:2!important;grid-row:1!important;justify-self:start}
+  .hd>.sr{grid-column:1/-1!important;grid-row:2!important;width:100%;max-width:none;padding:0;margin:0}
+  .header-actions{grid-column:3!important;grid-row:1!important;gap:3px}
+  .header-actions>.ic{flex-basis:36px;width:36px;height:36px;min-width:36px}
+  .header-actions>.ic[aria-label="Favoris"],
+  .header-actions>.ic[aria-label="Notifications"],
+  .header-actions>.ic[aria-label="Mon compte"]{display:none!important}
+  .nav{display:none!important}
+}
+@media(max-width:380px){
+  .hd{grid-template-columns:36px minmax(0,1fr) 36px!important;gap:6px!important}
+  .hd>.logo{font-size:26px!important;letter-spacing:.08em!important}
+  .header-actions>.ic{flex-basis:34px;width:34px;height:34px;min-width:34px}
+}
+@media(hover:none){
+  .header-actions>.ic:hover,.card:hover .tile,.card:hover .tile svg{transform:none!important;box-shadow:none}
+}
+.tile img,.mn img,.sl img,.th img,.m img,.cmb img,.other-model-photo img,.sgp img,.cc .t img,.card .tile>img{
+  mix-blend-mode:normal!important;filter:none!important;opacity:1!important
+}
+img,video,svg{max-width:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+@supports not (backdrop-filter:blur(1px)){
+  header{background:rgba(251,250,247,.98)!important}
+}
+@supports not (aspect-ratio:1/1){
+  .tile{height:auto;min-height:180px}
+  .card .tile{height:auto;min-height:0}
+}
+
 </style></head><body><div id="root"></div>
 <!-- SWEETY_DIAGNOSTIC_BOOTSTRAP -->
 <style>
