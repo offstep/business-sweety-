@@ -1,0 +1,178 @@
+import { useMemo, useState } from 'react';
+import { sb } from '../../lib/supabase';
+import { fcfa, waLink } from '../../lib/utils';
+import { Form, Loading, useAdmin, useLoad } from './common';
+
+const STATUS = {
+  new: 'Nouvelle',
+  preparing: 'En préparation',
+  shipped: 'Expédiée',
+  delivered: 'Livrée',
+  cancelled: 'Annulée'
+};
+const PAYMENT = {
+  pending: 'En attente',
+  pending_verification: 'Preuve MTN à vérifier',
+  paid: 'Payée',
+  failed: 'Échec',
+  refunded: 'Remboursée',
+  unpaid_whatsapp: 'À régler',
+  cash_on_delivery: 'À la livraison',
+  cash_on_pickup: 'Espèces au retrait'
+};
+const PAYMENT_METHOD = {
+  mtn_manual: 'MTN Mobile Money',
+  cash_on_delivery: 'Paiement à la livraison',
+  cash_on_pickup: 'Espèces au retrait',
+  whatsapp: 'WhatsApp'
+};
+const money = (v) => fcfa(Number(v) || 0);
+const dateLabel = (v) => v ? new Date(v).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : 'Date inconnue';
+const isTestOrder = (o) => /test|ne pas traiter/i.test([o.full_name, o.address_notes, o.district].filter(Boolean).join(' '));
+
+export function Orders() {
+  const { note } = useAdmin();
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [expanded, setExpanded] = useState('');
+  const { data, reload } = useLoad(async () => {
+    const [{ data: list, error }, { data: shop }] = await Promise.all([
+      sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).limit(100),
+      sb.from('settings').select('shop_name').eq('id', 1).maybeSingle()
+    ]);
+    if (error) throw error;
+    return { list: list ?? [], shop: shop?.shop_name || 'Sweety' };
+  });
+  const orders = data?.list || [];
+  const stats = useMemo(() => ({
+    total: orders.length,
+    new: orders.filter(o => o.status === 'new').length,
+    preparing: orders.filter(o => o.status === 'preparing').length,
+    shipped: orders.filter(o => o.status === 'shipped').length,
+    delivered: orders.filter(o => o.status === 'delivered').length,
+    revenue: orders.filter(o => o.payment_status === 'paid').reduce((s, o) => s + (Number(o.total) || 0), 0)
+  }), [orders]);
+  const visible = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase('fr');
+    return orders.filter(o => {
+      const matchesStatus = filter === 'all' || o.status === filter;
+      const haystack = [o.order_number, o.full_name, o.phone, o.city, o.district, ...(o.order_items || []).map(i => i.product_name)]
+        .filter(Boolean).join(' ').toLocaleLowerCase('fr');
+      return matchesStatus && (!q || haystack.includes(q));
+    });
+  }, [orders, query, filter]);
+
+  if (!data) return <Loading />;
+
+  const setStatus = async (order, status) => {
+    const { error } = await sb.rpc('admin_set_order_status', { p_order: order.id, p_status: status });
+    if (error) throw error;
+    note('Commande mise à jour.');
+    reload();
+  };
+
+  return (
+    <div className="orders-page">
+      <header className="orders-heading">
+        <div>
+          <span className="orders-kicker">GESTION COMMERCIALE</span>
+          <h1>Commandes</h1>
+          <p>Retrouve les commandes, vérifie les détails et suis chaque livraison.</p>
+        </div>
+        <button className="btn btn--ghost sm" type="button" onClick={reload}>↻ Actualiser</button>
+      </header>
+
+      <section className="orders-stats" aria-label="Résumé des commandes">
+        <article className="orders-stat orders-stat--main"><span>Commandes reçues</span><strong>{stats.total}</strong><small>100 dernières au maximum</small></article>
+        <article className="orders-stat"><span>À traiter</span><strong>{stats.new}</strong><small>Nouvelles commandes</small></article>
+        <article className="orders-stat"><span>En préparation</span><strong>{stats.preparing}</strong><small>En cours de traitement</small></article>
+        <article className="orders-stat"><span>À expédier</span><strong>{stats.shipped}</strong><small>Prêtes / expédiées</small></article>
+        <article className="orders-stat"><span>Déjà livrées</span><strong>{stats.delivered}</strong><small>Commandes terminées</small></article>
+        <article className="orders-stat orders-stat--revenue"><span>Encaissements confirmés</span><strong>{money(stats.revenue)}</strong><small>Commandes marquées payées</small></article>
+      </section>
+
+      <section className="orders-toolbar">
+        <label className="orders-search">
+          <span aria-hidden="true">⌕</span>
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher un numéro, client, téléphone…" aria-label="Rechercher une commande" />
+        </label>
+        <div className="orders-filters" role="group" aria-label="Filtrer les commandes">
+          {[['all', 'Toutes'], ['new', 'Nouvelles'], ['preparing', 'En préparation'], ['shipped', 'Expédiées'], ['delivered', 'Livrées'], ['cancelled', 'Annulées']].map(([key, label]) => (
+            <button type="button" key={key} className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}>
+              {label}{key === 'all' ? <span>{stats.total}</span> : <span>{orders.filter(o => o.status === key).length}</span>}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="orders-results-head">
+        <strong>{visible.length} commande{visible.length > 1 ? 's' : ''}</strong>
+        <span>Les plus récentes en premier</span>
+      </div>
+
+      <section className="orders-list">
+        {visible.map(o => {
+          const test = isTestOrder(o);
+          const items = o.order_items || [];
+          const method = PAYMENT_METHOD[o.payment_method] || PAYMENT_METHOD[o.payment_provider] || (o.payment_status === 'cash_on_delivery' ? PAYMENT_METHOD.cash_on_delivery : o.payment_status === 'cash_on_pickup' ? PAYMENT_METHOD.cash_on_pickup : 'À confirmer');
+          const wa = waLink(o.phone, `Bonjour ${o.full_name}, c'est ${data.shop} à propos de votre commande ${o.order_number}.`);
+          const isOpen = expanded === o.id;
+          return (
+            <article className={`orders-card ${test ? 'orders-card--test' : ''}`} key={o.id}>
+              {test ? <div className="orders-test-banner">⚠ TEST TECHNIQUE — NE PAS PRÉPARER / NE PAS LIVRER</div> : null}
+              <div className="orders-card-top">
+                <div className="orders-id-block">
+                  <span className="orders-date">{dateLabel(o.created_at)}</span>
+                  <strong>{o.order_number || 'Commande sans numéro'}</strong>
+                  <div className="orders-customer-line">{o.full_name || 'Client'} <span>·</span> {o.phone || 'Téléphone absent'}</div>
+                </div>
+                <div className="orders-total"><strong>{money(o.total)}</strong><span>{items.length} article{items.length > 1 ? 's' : ''}</span></div>
+              </div>
+
+              <div className="orders-badges">
+                <span className={`orders-status orders-status--${o.status || 'new'}`}>{STATUS[o.status] || o.status || 'Statut inconnu'}</span>
+                <span className={`orders-payment ${o.payment_status === 'paid' ? 'is-paid' : ''}`}>{PAYMENT[o.payment_status] || o.payment_status || 'Paiement non renseigné'}</span>
+                <span className="orders-method">{method}</span>
+              </div>
+
+              <div className="orders-card-actions">
+                <button type="button" className="btn btn--ghost sm" onClick={() => setExpanded(isOpen ? '' : o.id)}>{isOpen ? 'Masquer les détails' : 'Voir les détails'} <span>{isOpen ? '↑' : '↓'}</span></button>
+                {o.phone ? <a className="btn wa sm" href={wa} target="_blank" rel="noopener noreferrer">Contacter sur WhatsApp</a> : null}
+              </div>
+
+              {isOpen ? (
+                <div className="orders-details">
+                  <div className="orders-detail-grid">
+                    <div><span>Livraison</span><strong>{[o.city, o.district].filter(Boolean).join(' · ') || 'Adresse non renseignée'}</strong>{o.address_notes ? <small>{o.address_notes}</small> : null}</div>
+                    <div><span>Paiement</span><strong>{PAYMENT[o.payment_status] || o.payment_status || 'Non renseigné'}</strong><small>{method}</small></div>
+                  </div>
+                  <div className="orders-items">
+                    <h3>Articles commandés</h3>
+                    {items.length ? items.map(i => {
+                      const options = Object.entries(i.options || {}).map(([k, v]) => `${k} : ${v}`).join(' · ');
+                      const supplements = (i.supplements || []).map(x => `${x.name}${Object.values(x.options || {}).length ? ` (${Object.values(x.options).join(', ')})` : ''}`).join(', ');
+                      return <div className="orders-item" key={i.id}><div><strong>{i.quantity} × {i.product_name}</strong>{options ? <small>{options}</small> : null}{supplements ? <small>Suppléments : {supplements}</small> : null}</div><strong>{money(i.line_total)}</strong></div>;
+                    }) : <p className="muted">Aucun détail d'article disponible.</p>}
+                  </div>
+                  <div className="orders-totals">
+                    <div><span>Sous-total</span><strong>{money(o.subtotal)}</strong></div>
+                    {Number(o.discount_total) > 0 ? <div><span>Réduction</span><strong>−{money(o.discount_total)}</strong></div> : null}
+                    <div><span>Livraison</span><strong>{money(o.shipping_fee)}</strong></div>
+                    <div className="orders-grand-total"><span>Total commande</span><strong>{money(o.total)}</strong></div>
+                  </div>
+                  {!test ? (
+                    <Form className="orders-update" onSubmit={async f => setStatus(o, f.get('status'))}>
+                      <label>Faire évoluer le statut<select name="status" defaultValue={o.status}>{Object.entries(STATUS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+                      <button className="btn sm" type="submit">Enregistrer le statut</button>
+                    </Form>
+                  ) : <p className="orders-test-note">Cette commande est identifiée comme test. Les actions de traitement sont volontairement masquées.</p>}
+                </div>
+              ) : null}
+            </article>
+          );
+        })}
+        {!visible.length ? <div className="orders-empty"><span>⌕</span><strong>Aucune commande trouvée</strong><p>Essaie un autre mot-clé ou change le filtre.</p><button className="btn btn--ghost sm" onClick={() => { setQuery(''); setFilter('all'); }}>Effacer les filtres</button></div> : null}
+      </section>
+    </div>
+  );
+}
