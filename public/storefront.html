@@ -1887,6 +1887,38 @@ input[type="checkbox"], input[type="radio"] {
 @supports not (backdrop-filter: blur(1px)) {
   header { background: rgba(251,250,247,.98) !important; }
 }
+
+/* En-tête Sweety — règles finales unifiées, indépendantes des anciens overrides. */
+header{position:sticky!important;position:-webkit-sticky!important;top:0!important;z-index:1000!important;isolation:auto!important;width:100%;background:#fbfaf7!important;border-bottom:1px solid #e6e2da!important;box-shadow:0 4px 18px rgba(20,20,20,.06)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header>.w{width:100%;max-width:1320px!important;margin-inline:auto;padding-inline:clamp(12px,2.2vw,24px)!important}
+.hd{display:grid!important;grid-template-columns:minmax(150px,1fr) minmax(220px,440px) auto!important;grid-template-rows:72px!important;grid-template-areas:"brand search actions"!important;align-items:center!important;gap:clamp(10px,2vw,26px)!important;width:100%;min-width:0!important;min-height:0!important;padding:8px 0!important}
+.hd>.header-menu{display:none!important}
+.hd>.logo{grid-area:brand!important;min-width:0!important;justify-self:start!important;white-space:nowrap!important;font-size:clamp(27px,2.5vw,35px)!important;letter-spacing:.12em!important}
+.hd>.sr{grid-area:search!important;position:relative!important;z-index:1001!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}
+.hd>.sr form{width:100%;min-width:0}
+.hd>.sr input{display:block;width:100%!important;min-width:0!important;height:44px!important;border-radius:24px!important;padding:0 16px 0 44px!important;background:#f0ede7!important;border:1px solid #e6e2da!important}
+.hd>.header-actions{grid-area:actions!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important;min-width:0!important;white-space:nowrap}
+.hd>.header-actions>.ic{display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;border:1px solid #e6e2da!important;border-radius:50%!important;background:#f0ede7!important;line-height:1!important}
+.hd>.header-actions>.ic:hover{transform:none!important;background:#e6e2da!important}
+.hd .sr .sg{z-index:1100!important}
+.nav{display:flex!important;justify-content:center!important;flex-wrap:wrap;gap:8px clamp(14px,2.4vw,30px)!important;padding:0 0 12px!important}
+@media(max-width:999px){
+.hd{grid-template-columns:38px minmax(0,1fr) auto!important;grid-template-rows:44px 42px!important;grid-template-areas:"menu brand actions" "search search search"!important;gap:8px 9px!important;padding:8px 0 10px!important}
+.hd>.header-menu{grid-area:menu!important;display:grid!important;place-items:center!important;width:36px!important;min-width:36px!important;height:36px!important;border:1px solid #e6e2da!important;border-radius:50%!important;background:#f0ede7!important}
+.hd>.logo{grid-area:brand!important;font-size:clamp(25px,6vw,30px)!important;letter-spacing:.09em!important}
+.hd>.sr{grid-area:search!important;width:100%!important}
+.hd>.sr input{height:40px!important}
+.hd>.header-actions{grid-area:actions!important;gap:0!important}
+.hd>.header-actions>.ic{display:none!important}
+.hd>.header-actions>.ic[aria-label="Panier"]{display:grid!important;flex-basis:36px!important;width:36px!important;min-width:36px!important;height:36px!important}
+.nav{display:none!important}
+}
+@media(max-width:380px){
+header>.w{padding-inline:10px!important}
+.hd{grid-template-columns:34px minmax(0,1fr) 34px!important;gap:7px!important}
+.hd>.logo{font-size:24px!important;letter-spacing:.07em!important}
+.hd>.header-menu,.hd>.header-actions>.ic[aria-label="Panier"]{width:33px!important;min-width:33px!important;height:33px!important}
+}
 </style></head><body><div id="root"></div>
 <!-- SWEETY_DIAGNOSTIC_BOOTSTRAP -->
 <style>
