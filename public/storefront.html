@@ -2285,7 +2285,8 @@ async function loadSweetyData(){
     sb.from('product_images').select('id,product_id,url,alt,position').order('position'),
     sb.from('option_types').select('id,product_id,name,kind,position').order('position'),
     sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,image_ids,is_available,position').order('position'),
-    sb.from('supplements').select('id,product_id,name,description,price,image_url,is_required,is_active,supplement_option_types(id,name,values)').eq('is_active',true),
+    sb.from('supplements').select('id,product_id,name,description,price,image_url,is_required,is_active').eq('is_active',true),
+    sb.from('supplement_option_types').select('id,supplement_id,name,values').order('name'),
     sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
     sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true),
     sb.from('ads').select('*').eq('is_active',true),
@@ -2295,7 +2296,7 @@ async function loadSweetyData(){
     sb.from('promotion_products').select('promotion_id,product_id'),
     sb.from('settings').select('pickup_address,phone,whatsapp_number').eq('id',1).maybeSingle()
   ]);
-  const [productsResult,categoriesResult,imagesResult,typesResult,valuesResult,supplementsResult,availabilityResult,zonesResult,adsResult,popupsResult,notificationsResult,promotionsResult,promotionProductsResult,settingsResult]=requests;
+  const [productsResult,categoriesResult,imagesResult,typesResult,valuesResult,supplementsResult,supplementTypesResult,availabilityResult,zonesResult,adsResult,popupsResult,notificationsResult,promotionsResult,promotionProductsResult,settingsResult]=requests;
   const nowForPromotions=new Date();
   const activeDiscounts=(promotionsResult?.error?[]:(promotionsResult?.data||[])).filter(p=>['quantity_discount','amount_discount'].includes(p.type)&&p.discount_percent>=1&&(!p.starts_at||new Date(p.starts_at)<=nowForPromotions)&&(!p.ends_at||new Date(p.ends_at)>=nowForPromotions)&&(p.type!=='quantity_discount'||(p.threshold_kind==='quantity'&&Number(p.threshold)<=1)));
   const promotionProductLinks=promotionProductsResult?.error?[]:(promotionProductsResult?.data||[]);
@@ -2311,16 +2312,18 @@ async function loadSweetyData(){
   if(popupsResult?.error)console.warn('Popups Sweety indisponibles :',popupsResult.error);
   if(notificationsResult?.error)console.warn('Notifications Sweety indisponibles :',notificationsResult.error);
   if(productsResult.error)throw productsResult.error;
-  for(const [name,result] of [['catégories',categoriesResult],['images',imagesResult],['options',typesResult],['valeurs d’options',valuesResult],['suppléments',supplementsResult],['disponibilités',availabilityResult],['livraisons',zonesResult]]){
+  for(const [name,result] of [['catégories',categoriesResult],['images',imagesResult],['options',typesResult],['valeurs d’options',valuesResult],['suppléments',supplementsResult],['options des suppléments',supplementTypesResult],['disponibilités',availabilityResult],['livraisons',zonesResult]]){
     if(result.error)console.warn('Données secondaires Sweety indisponibles ('+name+') :',result.error);
   }
   const products=productsResult.data||[],categories=categoriesResult.error?[]:(categoriesResult.data||[]),
     images=imagesResult.error?[]:(imagesResult.data||[]),types=typesResult.error?[]:(typesResult.data||[]),
-    values=valuesResult.error?[]:(valuesResult.data||[]),supplements=supplementsResult.error?[]:(supplementsResult.data||[]),availability=availabilityResult.error?[]:(availabilityResult.data||[]),
+    values=valuesResult.error?[]:(valuesResult.data||[]),supplements=supplementsResult.error?[]:(supplementsResult.data||[]),supplementTypes=supplementTypesResult.error?[]:(supplementTypesResult.data||[]),availability=availabilityResult.error?[]:(availabilityResult.data||[]),
     zones=zonesResult.error?[]:(zonesResult.data||[]);
   const categoryById=new Map(categories.map(x=>[x.id,x.name]));
   const imagesByProduct=new Map(),imageById=new Map(),typesByProduct=new Map(),valuesByType=new Map(),availabilityByProduct=new Map(),supplementsByProduct=new Map();
-  for(const row of supplements){if(!supplementsByProduct.has(row.product_id))supplementsByProduct.set(row.product_id,[]);supplementsByProduct.get(row.product_id).push({...row,price:Number(row.price)||0,supplement_option_types:[...(row.supplement_option_types||[])]});}
+  const supplementsById=new Map();
+  for(const row of supplements){if(!supplementsByProduct.has(row.product_id))supplementsByProduct.set(row.product_id,[]);const item={...row,price:Number(row.price)||0,supplement_option_types:[]};supplementsByProduct.get(row.product_id).push(item);supplementsById.set(row.id,item);}
+  for(const option of supplementTypes){const parent=supplementsById.get(option.supplement_id);if(parent)parent.supplement_option_types.push({id:option.id,name:option.name,values:Array.isArray(option.values)?option.values:[]});}
   for(const row of images){imageById.set(row.id,row);if(!imagesByProduct.has(row.product_id))imagesByProduct.set(row.product_id,[]);imagesByProduct.get(row.product_id).push(row);}
   for(const row of types){if(!typesByProduct.has(row.product_id))typesByProduct.set(row.product_id,[]);typesByProduct.get(row.product_id).push(row);}
   for(const row of values){if(!valuesByType.has(row.option_type_id))valuesByType.set(row.option_type_id,[]);valuesByType.get(row.option_type_id).push(row);}
