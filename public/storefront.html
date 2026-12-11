@@ -2181,6 +2181,40 @@ header>.w{padding-inline:10px!important}
   .hero-carousel-wrap>.hero-video-product,
   .hero-carousel-wrap>.hero-video-product:before{transition:none!important}
 }
+
+/* FIX FINAL : l'affiche Chavé est un visuel portrait. Ne pas laisser
+   le ratio 16:7 du carrousel publicitaire l'écraser ou la rogner. */
+.hero-carousel:has(.hero-slide.hero-image-full){
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:var(--hero-image-ratio,.706)!important;
+  overflow:hidden!important;
+  background:#f4f4ef!important;
+}
+.hero-carousel:has(.hero-slide.hero-image-full) .hero-slide.hero-image-full{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  display:block!important;min-height:0!important;background:#f4f4ef!important;
+}
+.hero-carousel:has(.hero-slide.hero-image-full) .hero-slide.hero-image-full .im{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  padding:0!important;margin:0!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;background:#f4f4ef!important;overflow:hidden!important;
+}
+.hero-carousel:has(.hero-slide.hero-image-full) .hero-slide.hero-image-full .im img{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+  max-height:100%!important;object-fit:contain!important;object-position:center center!important;
+}
+.hero-carousel:has(.hero-slide.hero-image-full) .hero-slide.hero-image-full .tx,
+.hero-carousel:has(.hero-slide.hero-image-full) .hero-slide.hero-image-full .hero-actions,
+.hero-carousel:has(.hero-slide.hero-image-full) .hero-controls{display:none!important}
+@media(max-width:700px){
+ .hero-carousel:has(.hero-slide.hero-image-full){
+   width:100%!important;margin:10px 0 18px!important;border-radius:18px!important;
+   aspect-ratio:var(--hero-image-ratio,.706)!important;
+ }
+ .sweety-whatsapp-contact{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:12px 15px;font-size:12px;border-radius:15px}
+}
 </style>
 <section id="sweety-diagnostic" role="alert" aria-live="assertive"><h2>Diagnostic SWEETY</h2><p id="sweety-diagnostic-status">Analyse…</p><pre id="sweety-diagnostic-report"></pre><button id="sweety-diagnostic-copy">Copier le rapport</button><button id="sweety-diagnostic-reload">Recharger</button><small>Les jetons et clés sensibles sont masqués. Aucune donnée n'est modifiée.</small></section>
 <script>
@@ -2697,7 +2731,7 @@ cookies:()=>html`<div class="w sec"><h1>Politique relative aux cookies et au sto
 return html`<${X.Provider} value=${{go,add,buyNow,cart,setCart,favs,tog,q,setQ,hist,addH,clrH,cmp,togC,alerts,addAl,delAl,ed,setEd,user,setUser,modal,setModal,panel,setPanel,order,setOrder,toast,checkout,gg,readNotificationIds,markNotificationRead,markAllNotificationsRead,openStoreLink}}><header><div class="w"><div class="hd"><button class="ic mb header-menu" aria-label="Menu" onClick=${()=>setMn(true)}>${I.menu}</button><button class="logo" aria-label="Sweety Store, accueil" onClick=${()=>go('home')}>SWEETY</button><${Search}/><div class="header-actions"><button class="ic" aria-label="Favoris" onClick=${()=>go('favs')}>${I.heart}${favs.length>0&&html`<i>${favs.length}</i>`}</button><button class="ic notice-trigger" aria-label="Notifications" onClick=${()=>go('notifications')}>♧${unreadNotificationCount>0&&html`<i>${unreadNotificationCount}</i>`}</button><button class="ic" aria-label="Mon compte" onClick=${()=>go('acct')}>${I.user}</button><button class="ic" aria-label="Panier" onClick=${()=>go('cart')}>${I.bag}${cnt>0&&html`<i>${cnt}</i>`}</button></div></div>
 <nav class="nav" aria-label="Navigation principale">${NAV.map(([k,t])=>html`<button key=${k} class=${r.n==k?'on':''} onClick=${()=>go(k)}>${t}</button>`)}</nav></div></header>
 ${mn&&html`<div class="dr" onClick=${()=>setMn(false)}><div onClick=${e=>e.stopPropagation()}><b style=${{fontSize:22}}>SWEETY</b>${NAV.map(([k,t])=>html`<button class="l" key=${k} onClick=${()=>go(k)}>${t}</button>`)}</div></div>`}
-<main><${V}/><${BuilderPageSections} pageKey=${r.n==='home'?null:builderPageKey(r.n)}/></main><a class="sweety-whatsapp-contact" href=${'https://wa.me/'+String(API.merchant.whatsapp||'22965532460').replace(/\D/g,'')+'?text='+encodeURIComponent('Bonjour Sweety ! Je souhaite avoir des informations sur vos produits et les disponibilités. Pouvez-vous m’aider ?')} target="_blank" rel="noopener noreferrer" aria-label="Contacter Sweety sur WhatsApp"><span>Contacter sur WhatsApp&nbsp; ↗</span></a>${cmp.length>0&&r.n!='compare'&&html`<div class="cb"><span>${cmp.length} à comparer</span><button class="bt" onClick=${()=>go('compare')}>Comparer</button><button class="cx" aria-label="Vider la comparaison" onClick=${()=>setCmp([])}>✕</button></div>`}
+<main><${V}/><${BuilderPageSections} pageKey=${r.n==='home'?null:builderPageKey(r.n)}/></main><a class="sweety-whatsapp-contact" href=${'https://wa.me/'+String(API.merchant.whatsapp||'22965532460').replace(/\D/g,'')+'?text='+encodeURIComponent('Bonjour Sweety ! Je souhaite avoir des informations sur vos produits et les disponibilités. Pouvez-vous m’aider ?')} target="_blank" rel="noopener noreferrer" aria-label="Contacter Sweety sur WhatsApp"><span>Contacter sur WhatsApp ↗</span></a>${cmp.length>0&&r.n!='compare'&&html`<div class="cb"><span>${cmp.length} à comparer</span><button class="bt" onClick=${()=>go('compare')}>Comparer</button><button class="cx" aria-label="Vider la comparaison" onClick=${()=>setCmp([])}>✕</button></div>`}
 <${Modal}/><${PopupNotice} popup=${activePopup} onClose=${closePopup} onAction=${popupAction}/>${contactPopupOpen&&html`<div class="sweety-contact-popup-backdrop" role="presentation" onClick=${()=>setContactPopupOpen(false)}><section class="sweety-contact-popup" role="dialog" aria-modal="true" aria-labelledby="sweety-contact-title" onClick=${e=>e.stopPropagation()}><button class="sweety-contact-close" aria-label="Fermer" onClick=${()=>setContactPopupOpen(false)}>×</button><span class="sweety-contact-kicker">SWEETY STORE</span><h2 id="sweety-contact-title">Besoin d’un conseil ?</h2><p>Une question sur une paire, une pointure ou une commande ? Notre équipe est disponible sur WhatsApp pour vous accompagner et vous aider à choisir.</p><a class="sweety-contact-action" href=${'https://wa.me/'+String(API.merchant.whatsapp||'22965532460').replace(/\D/g,'')+'?text='+encodeURIComponent('Bonjour Sweety ! Je visite votre boutique et j’aimerais obtenir des renseignements.')} target="_blank" rel="noopener noreferrer">Contacter la boutique</a></section></div>`}${panel&&html`<div class="dr cvo" onClick=${()=>setPanel(false)}><aside class="cvs" onClick=${e=>e.stopPropagation()} style=${{position:'relative'}}><button class="dx" aria-label="Fermer le panier" onClick=${()=>setPanel(false)}>${I.x}</button><${CartView} panel=${true}/></aside></div>`}${toast&&html`<div class="ts" role="status"><span>${toast.t}</span>${toast.a&&html`<button onClick=${()=>{go('favs');setToast(null)}}>${toast.a}</button>`}</div>`}<footer class="fo"><div class="w c"><div><h4 style=${{fontSize:22}}>SWEETY</h4><p>Chaussures, baskets et accessoires de mode.</p></div>
 <div><h4>Navigation</h4>${NAV.slice(0,6).map(([k,t])=>html`<button key=${k} onClick=${()=>go(k)}>${t}</button>`)}</div>
 <div><h4>Informations</h4><button onClick=${()=>go('shipping')}>Livraison & retours</button><button onClick=${()=>go('terms')}>Conditions générales de vente</button><button onClick=${()=>go('privacy')}>Confidentialité</button><button onClick=${()=>go('cookies')}>Cookies</button><button onClick=${()=>go('faq')}>Questions fréquentes</button><button onClick=${()=>go('legal')}>Informations légales</button><button onClick=${()=>go('about')}>À propos</button><button onClick=${()=>go('contact')}>Contact</button></div><div><h4>Réseaux</h4><p>Liens à renseigner</p><button onClick=${()=>{window.top.location.hash='/admin'}}>Administration</button></div></div><div class="w" style=${{marginTop:20}}>© 2026 Sweety Store</div></footer><//>`};
