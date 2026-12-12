@@ -1,5 +1,5 @@
 // Service worker réseau-d'abord : évite de servir à Chrome un ancien bundle CSS/JS.
-const V = 'sweety-v2-chrome-refresh-20261210';
+const V = 'sweety-cache-purge-20261212';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(['./', './index.html'])).then(() => self.skipWaiting()));
 });
