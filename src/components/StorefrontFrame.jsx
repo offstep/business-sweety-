@@ -8,6 +8,8 @@ export default function StorefrontFrame() {
       className="storefront-frame"
       title="Sweety Store — boutique"
       src={src}
+      loading="eager"
+      fetchPriority="high"
       referrerPolicy="strict-origin-when-cross-origin"
     />
   );
