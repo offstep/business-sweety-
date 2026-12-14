@@ -2304,9 +2304,9 @@ const HeroCarousel=({go})=>{
       if(playback?.catch)playback.catch(error=>console.warn('Lecture automatique vidéo indisponible :',error));
     }
   },[active]);
-  const goTo=(slide)=>slide.productId?go('product',{id:slide.productId}):go(slide.buttonTarget||'catalogue'),step=delta=>{if(activeSlide?.videoUrl&&!videoFinished)return;setActive(i=>(i+delta+list.length)%list.length);};
+  const goTo=(slide)=>slide.productId?go('product',{id:slide.productId}):go(slide.buttonTarget||'catalogue'),step=delta=>{if(activeSlide?.videoUrl&&videoRef.current)videoRef.current.pause();setVideoFinished(false);setActive(i=>(i+delta+list.length)%list.length);};
   const finishVideo=()=>{setVideoFinished(true);setActive(i=>(i+1)%list.length);};
-  const touchEnd=e=>{if(touchStart.current===null)return;const dx=e.changedTouches[0].clientX-touchStart.current;touchStart.current=null;if(Math.abs(dx)>42&&!(activeSlide?.videoUrl&&!videoFinished))step(dx<0?1:-1)};
+  const touchEnd=e=>{if(touchStart.current===null)return;const dx=e.changedTouches[0].clientX-touchStart.current;touchStart.current=null;if(Math.abs(dx)>42)step(dx<0?1:-1)};
   return html`<div class="hero-carousel-wrap">
     <section class="hero hero-nb hero-carousel" aria-label="Bannières promotionnelles et publicités partenaires" onTouchStart=${e=>{touchStart.current=e.touches[0].clientX}} onTouchEnd=${touchEnd}>
       ${list.map((slide,i)=>slide.ad?html`<a key=${slide.id} href=${slide.link_url||'#'} target=${slide.link_url?'_blank':undefined} rel="sponsored noopener noreferrer" class=${'hero-slide hero-ad-slide '+(i===active?'active':'')} aria-hidden=${i!==active} onClick=${()=>sb.rpc('record_ad_event',{p_ad:slide.id.slice(3),p_type:'click'}).then(({error})=>error&&console.warn(error))}>
@@ -2318,7 +2318,7 @@ const HeroCarousel=({go})=>{
         <div class="tx"><span class="hero-kicker">${slide.kicker||''}</span>${slide.title&&html`<h1>${slide.title}</h1>`}${slide.subtitle&&html`<p>${slide.subtitle}</p>`}</div>
         ${(!slide.videoUrl&&slide.buttonLabel)?html`<div class="hero-actions"><button class="bt" onClick=${()=>slide.buttonUrl?window.open(slide.buttonUrl,"_blank","noopener,noreferrer"):goTo(slide)}>${slide.buttonLabel}</button></div>`:null}
       </div>`)}
-      ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente" disabled=${!!activeSlide?.videoUrl&&!videoFinished} onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i} disabled=${!!activeSlide?.videoUrl&&!videoFinished} aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>step(i-active)}></button>`)}</div><button type="button" aria-label="Bannière suivante" disabled=${!!activeSlide?.videoUrl&&!videoFinished} onClick=${()=>step(1)}>›</button></div>`}
+      ${list.length>1&&html`<div class="hero-controls"><button type="button" aria-label="Bannière précédente"  onClick=${()=>step(-1)}>‹</button><div class="hero-dots">${list.map((_,i)=>html`<button type="button" key=${i}  aria-label=${'Afficher la bannière '+(i+1)} aria-pressed=${i===active} class=${i===active?'on':''} onClick=${()=>step(i-active)}></button>`)}</div><button type="button" aria-label="Bannière suivante"  onClick=${()=>step(1)}>›</button></div>`}
     </section>
     ${list[active]?.videoUrl&&list[active]?.productId&&(()=>{const slide=list[active],product=P.find(p=>p.id===slide.productId),image=product?.coverImage||product?.images?.[0]||slide.image,name=product?.n||slide.title||'Nike Mind 001',price=product?.p||24000;return html`<button type="button" class="hero-video-product" onClick=${()=>go('product',{id:slide.productId})} aria-label=${'Voir le produit '+name}><span class="hero-video-product-image"><img src=${image} alt=${name} loading="eager"/></span><span class="hero-video-product-copy"><small>DÉCOUVRIR LE PRODUIT</small><strong>${name}</strong><span>${F(price)}</span></span><span class="hero-video-product-arrow" aria-hidden="true">→</span></button>`})()}
   </div>`;
