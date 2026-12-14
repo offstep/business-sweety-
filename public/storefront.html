@@ -2769,32 +2769,36 @@ window.__sweetyMapUser=userShape;
   };
 
 async function loadSweetyData(){
-  const {data:visualRow,error:visualError}=await sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle();
+  // Charger en parallèle les réglages de la vitrine, le thème et les données du catalogue.
+  const [visualResult,themeResult,requests]=await Promise.all([
+    sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle(),
+    sb.from('store_themes').select('id,slug,name,version,manifest,assets_prefix').eq('status','active').maybeSingle(),
+    Promise.all([
+      sb.from('products').select('id,category_id,name,slug,description,price,stock,cover_image_url,is_active,is_popular,created_at').eq('is_active',true).order('created_at',{ascending:false}),
+      sb.from('categories').select('id,name,is_active,position').eq('is_active',true).order('position'),
+      sb.from('product_images').select('id,product_id,url,alt,position').order('position'),
+      sb.from('option_types').select('id,product_id,name,kind,position').order('position'),
+      sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,image_ids,is_available,position').order('position'),
+      sb.from('supplements').select('id,product_id,name,description,price,image_url,is_required,is_active').eq('is_active',true),
+      sb.from('supplement_option_types').select('id,supplement_id,name,values').order('name'),
+      sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
+      sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true),
+      sb.from('ads').select('*').eq('is_active',true),
+      sb.from('popups').select('*').eq('is_active',true).order('created_at',{ascending:false}),
+      sb.from('notifications').select('*').eq('is_active',true).order('created_at',{ascending:false}),
+      sb.from('promotions').select('id,type,threshold_kind,threshold,discount_percent,applies_to_all,starts_at,ends_at,is_active').eq('is_active',true),
+      sb.from('promotion_products').select('promotion_id,product_id'),
+      sb.from('settings').select('pickup_address,phone,whatsapp_number').eq('id',1).maybeSingle()
+    ])
+  ]);
+  const {data:visualRow,error:visualError}=visualResult;
   if(visualError){console.warn('Visuels Sweety indisponibles, utilisation des visuels par défaut :',visualError);VISUALS={};}
   else VISUALS=visualRow?.config||{};
   try{
-    const {data:activeTheme,error:themeError}=await sb.from('store_themes').select('id,slug,name,version,manifest,assets_prefix').eq('status','active').maybeSingle();
-    if(themeError)throw themeError;
-    ACTIVE_THEME=activeTheme||null;
+    if(themeResult.error)throw themeResult.error;
+    ACTIVE_THEME=themeResult.data||null;
     applyThemeSettings(ACTIVE_THEME);
   }catch(themeError){ACTIVE_THEME=null;console.warn('Thème actif indisponible, conservation du thème actuel :',themeError);}
-  const requests=await Promise.all([
-    sb.from('products').select('id,category_id,name,slug,description,price,stock,cover_image_url,is_active,is_popular,created_at').eq('is_active',true).order('created_at',{ascending:false}),
-    sb.from('categories').select('id,name,is_active,position').eq('is_active',true).order('position'),
-    sb.from('product_images').select('id,product_id,url,alt,position').order('position'),
-    sb.from('option_types').select('id,product_id,name,kind,position').order('position'),
-    sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,image_ids,is_available,position').order('position'),
-    sb.from('supplements').select('id,product_id,name,description,price,image_url,is_required,is_active').eq('is_active',true),
-    sb.from('supplement_option_types').select('id,supplement_id,name,values').order('name'),
-    sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
-    sb.from('delivery_zones').select('id,name,fee,is_active,is_pickup').eq('is_active',true),
-    sb.from('ads').select('*').eq('is_active',true),
-    sb.from('popups').select('*').eq('is_active',true).order('created_at',{ascending:false}),
-    sb.from('notifications').select('*').eq('is_active',true).order('created_at',{ascending:false}),
-    sb.from('promotions').select('id,type,threshold_kind,threshold,discount_percent,applies_to_all,starts_at,ends_at,is_active').eq('is_active',true),
-    sb.from('promotion_products').select('promotion_id,product_id'),
-    sb.from('settings').select('pickup_address,phone,whatsapp_number').eq('id',1).maybeSingle()
-  ]);
   const [productsResult,categoriesResult,imagesResult,typesResult,valuesResult,supplementsResult,supplementTypesResult,availabilityResult,zonesResult,adsResult,popupsResult,notificationsResult,promotionsResult,promotionProductsResult,settingsResult]=requests;
   const nowForPromotions=new Date();
   const activeDiscounts=(promotionsResult?.error?[]:(promotionsResult?.data||[])).filter(p=>['quantity_discount','amount_discount'].includes(p.type)&&p.discount_percent>=1&&(!p.starts_at||new Date(p.starts_at)<=nowForPromotions)&&(!p.ends_at||new Date(p.ends_at)>=nowForPromotions)&&(p.type!=='quantity_discount'||(p.threshold_kind==='quantity'&&Number(p.threshold)<=1)));
