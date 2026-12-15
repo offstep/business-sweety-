@@ -436,3 +436,15 @@
  .admin .orders-table tbody tr:has(.orders-empty){display:block;padding:0;border:0;background:transparent;box-shadow:none}
  .admin .orders-table tbody tr:has(.orders-empty) td{display:block}
 }
+
+
+/* Photos produits : conserver le produit entier dans les aperçus et sélecteurs. */
+.admin .prod .img-frame,.admin .thumb .img-frame,.admin .admin-cover-preview .img-frame,
+.admin .sb-color-photo-choice .img-frame,.admin .sb-color-current-photo .img-frame,
+.admin .admin-supplement-thumb .img-frame{background:#f2f4f3!important;}
+.admin .prod .img-frame>img,.admin .thumb .img-frame>img,
+.admin .admin-cover-preview .img-frame>img,.admin .sb-color-photo-choice .img-frame>img,
+.admin .sb-color-current-photo .img-frame>img,.admin .admin-supplement-thumb .img-frame>img{
+  object-fit:contain!important;object-position:center!important;padding:7px!important;
+  mix-blend-mode:normal!important;filter:none!important;transform:none!important;
+}
