@@ -2215,6 +2215,30 @@ header>.w{padding-inline:10px!important}
  }
  .sweety-whatsapp-contact{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:12px 15px;font-size:12px;border-radius:15px}
 }
+
+
+/* SWEETY IMAGE AUDIT — priorité à l'image produit entière, nette et non assombrie. */
+.tile{background:#f2f0eb!important;}
+.tile>img,.card .tile>img,.card .tile img{
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  padding:0!important;object-fit:contain!important;object-position:center!important;
+  mix-blend-mode:normal!important;filter:none!important;transform:none!important;
+  background:transparent!important;
+}
+@media(hover:hover) and (pointer:fine){.card:hover .tile>img{transform:scale(1.025)!important}}
+/* Vue produit : aucune partie de la chaussure ne doit être coupée par un zoom CSS. */
+.pg .mn{background:#f2f0eb!important;padding:12px!important;overflow:hidden!important;}
+.pg .mn>img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;transform:none!important;
+  mix-blend-mode:normal!important;filter:none!important;background:transparent!important;}
+.pg .th button{background:#f2f0eb!important;}
+.pg .th button img,.pg .sl img,.pg .cmb .t img,.pg .compare-thumbs img{
+  object-fit:contain!important;object-position:center!important;transform:none!important;
+  mix-blend-mode:normal!important;filter:none!important;background:transparent!important;
+}
+.pg .sl,.pg .cmb .t,.pg .compare-photo{background:#f2f0eb!important;}
+.pg .compare-photo>img{object-fit:contain!important;transform:none!important;mix-blend-mode:normal!important;filter:none!important;}
+/* Les photos éditoriales gardent leur cadrage cover : ces règles ne les modifient pas. */
 </style>
 <section id="sweety-diagnostic" role="alert" aria-live="assertive"><h2>Diagnostic SWEETY</h2><p id="sweety-diagnostic-status">Analyse…</p><pre id="sweety-diagnostic-report"></pre><button id="sweety-diagnostic-copy">Copier le rapport</button><button id="sweety-diagnostic-reload">Recharger</button><small>Les jetons et clés sensibles sont masqués. Aucune donnée n'est modifiée.</small></section>
 <script>
