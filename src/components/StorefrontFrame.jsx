@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function StorefrontFrame() {
   // La hauteur CSS fournit 100vh en secours et 100dvh sur les navigateurs récents.
-  const src = `${import.meta.env.BASE_URL}storefront.html?v=image-rendering-20261215`;
+  const src = `${import.meta.env.BASE_URL}storefront.html?v=whatsapp-contact-20261216`;
   return (
     <iframe
       className="storefront-frame"
