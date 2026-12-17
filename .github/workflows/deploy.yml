@@ -22,9 +22,9 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_STORAGE_BUCKET: ${{ vars.VITE_STORAGE_BUCKET }}
+          VITE_SUPABASE_URL: https://prwxezelazbaiifpntne.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_Ok6whdEBFqR85ym00CphcQ_QH5EsWqg
+          VITE_STORAGE_BUCKET: media
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -39,8 +39,6 @@ jobs:
         uses: actions/deploy-pages@v4
 
 # Relancer le déploiement après intégration du dernier ZIP.
-
 # Trigger deployment for the restored storefront product page.
-
 # La configuration des visuels de la boutique est chargée depuis Supabase.
 # Déploiement du frontend React après extraction complète du ZIP.
