@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
+import StorefrontFrame from './components/StorefrontFrame.jsx';
 
 const AdminLayout = lazy(() => import('./layouts/AdminLayout.jsx'));
 const ProductsList = lazy(() => import('./pages/admin/ProductsList.jsx'));
@@ -17,18 +18,6 @@ const Notifications = lazy(() => import('./pages/admin/Content.jsx').then(m => (
 
 function AdminLoading() {
   return <main role="status" aria-live="polite" style={{ minHeight: '55vh', display: 'grid', placeItems: 'center', color: '#777' }}>Chargement de l’administration…</main>;
-}
-
-function DisconnectedStorefront() {
-  return (
-    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: '#f7f7f5', color: '#101216', fontFamily: 'system-ui, sans-serif' }}>
-      <section style={{ width: 'min(100%, 520px)', padding: 32, border: '1px solid #e3e5e5', borderRadius: 24, background: '#fff', textAlign: 'center' }}>
-        <p style={{ margin: '0 0 12px', fontSize: 11, fontWeight: 800, letterSpacing: '.16em', color: '#777c83' }}>SWEETY BUSINESS</p>
-        <h1 style={{ margin: '0 0 12px', fontSize: 28, letterSpacing: '-.04em' }}>Nouvelle vitrine en préparation</h1>
-        <p style={{ margin: 0, color: '#777c83', lineHeight: 1.6 }}>L’ancienne vitrine a été isolée et déconnectée. Le nouvel frontend sera raccordé ici après vérification.</p>
-      </section>
-    </main>
-  );
 }
 
 export default function App() {
@@ -51,7 +40,7 @@ export default function App() {
             <Route path="reglages" element={<Settings />} />
             <Route path="administrateurs" element={<Admins />} />
           </Route>
-          <Route path="*" element={<DisconnectedStorefront />} />
+          <Route path="*" element={<StorefrontFrame />} />
         </Routes>
       </Suspense>
     </HashRouter>
