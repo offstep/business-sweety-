@@ -43,3 +43,4 @@ jobs:
 # Trigger deployment for the restored storefront product page.
 
 # La configuration des visuels de la boutique est chargée depuis Supabase.
+# Déploiement du frontend React après extraction complète du ZIP.
