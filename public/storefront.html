@@ -108,18 +108,11 @@ header nav{gap:4px;margin:0 0 0 24px}header nav a{padding:9px 14px;border-radius
 
 /* Fiche produit mobile : galerie pleine largeur */
 @media(max-width:600px){
-  #pd{width:96vw;height:94dvh;max-height:94dvh;border-radius:30px}
-  #pd .pad{padding:18px 18px 24px;gap:12px}
-  #pd .stagep{
-    flex:none;
-    width:calc(100% + 36px);
-    margin:0 -18px;
-    height:min(62dvh,560px);
-    min-height:320px;
-    border-radius:0;
-  }
-  #pd .pslides>div{padding:0;width:100%}
-  #pd .pslides img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+  #pd{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  #pd .pad{width:100%;min-height:100%;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px}
+  #pd .stagep{flex:none;width:calc(100% + 32px);margin:0 -16px;height:min(64dvh,620px);min-height:320px;border-radius:0;background:#f1eee8}
+  #pd .pslides>div{padding:0;width:100%;height:100%}
+  #pd .pslides img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center}
   #pd .stagep .vs{left:10px;top:12px}
   #pd .stagep .sd{right:10px;top:12px;bottom:12px}
 }
@@ -157,7 +150,7 @@ if(!supabaseConfig?.url||!supabaseConfig?.publishableKey)throw new Error('Config
 const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.45.4');
 const sb=createClient(supabaseConfig.url,supabaseConfig.publishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=i=>document.getElementById(i),P=id=>CONFIG.products.find(p=>p.id===id),money=n=>Number(n||0).toLocaleString('fr-FR')+' '+CONFIG.currency;
-const colorHexFromLabel=label=>{const s=String(label||'').trim().toLowerCase();const map={'noir':'#171717','black':'#171717','blanc':'#f7f7f4','white':'#f7f7f4','rouge':'#d62828','red':'#d62828','bleu':'#2563eb','blue':'#2563eb','bleu marine':'#172554','marine':'#172554','vert':'#238636','green':'#238636','kaki':'#78865b','olive':'#78865b','jaune':'#facc15','yellow':'#facc15','orange':'#f97316','rose':'#ec8ab5','pink':'#ec8ab5','violet':'#8b5cf6','purple':'#8b5cf6','gris':'#9ca3af','grey':'#9ca3af','gray':'#9ca3af','beige':'#d6c2a1','marron':'#795548','brown':'#795548','camel':'#b88754'};return map[s]||'#c9c4ba'};
+const colorHexFromLabel=(label,fallback)=>{const s=String(label||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();const map=[[/noir|black/,'#171717'],[/blanc|white/,'#f7f7f4'],[/rouge|red/,'#d62828'],[/bleu marine|marine|navy/,'#172554'],[/bleu|blue/,'#2563eb'],[/vert|green/,'#238636'],[/kaki|olive/,'#78865b'],[/jaune|yellow/,'#facc15'],[/orange/,'#f97316'],[/rose|pink/,'#ec8ab5'],[/violet|purple/,'#8b5cf6'],[/gris|grey|gray/,'#9ca3af'],[/beige|cream|creme/,'#d6c2a1'],[/marron|brown/,'#795548'],[/camel/,'#b88754']];const match=map.find(([re])=>re.test(s));if(match)return match[1];return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(fallback||''))?fallback:'#c9c4ba'};
 async function loadCatalog(){
  const queries=await Promise.all([
   sb.from('products').select('id,category_id,name,description,price,stock,cover_image_url,is_active,is_popular,created_at').eq('is_active',true).order('created_at',{ascending:false}),
@@ -185,7 +178,7 @@ async function loadCatalog(){
   const colorValues=(colorOpt?.values||[]).filter(v=>v.is_available!==false);
   const rows=availability.filter(v=>v.product_id===raw.id);
   const colors=colorValues.length?colorValues:[{id:null,label:'Unique',color_hex:'#d8d3ca',is_available:true}];
-  const variants=colors.map(color=>[color.color_hex||colorHexFromLabel(color.label),'#f3efe6']);
+  const variants=colors.map(color=>[colorHexFromLabel(color.label,color.color_hex),'#f3efe6']);
   const sizesByColor={};
   colors.forEach(color=>{
    const matching=rows.filter(v=>v.color_value_id===color.id);
