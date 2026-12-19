@@ -472,3 +472,6 @@
 .admin .showcase-save-bottom{display:flex;justify-content:flex-end;padding:10px 0 30px}
 @media(min-width:760px){.admin .showcase-fields{grid-template-columns:1fr 1fr}.admin .showcase-featured-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.admin .showcase-head,.admin .showcase-section-title{align-items:stretch;flex-direction:column}.admin .showcase-head>.btn{width:100%}}
+
+/* Bannière : sélection des médias existants et ordre du carrousel */
+.showcase-card-top .inline-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.showcase-fields select{min-width:0}.showcase-card label select{font-size:13px}.showcase-card .showcase-preview{max-height:260px;object-fit:cover}
