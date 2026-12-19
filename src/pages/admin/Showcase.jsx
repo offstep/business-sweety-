@@ -24,6 +24,7 @@ function AssetPreview({ image, video, label }) {
 
 export default function Showcase() {
   const [products, setProducts] = useState([]);
+  const [baseConfig, setBaseConfig] = useState({});
   const [slides, setSlides] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [featured, setFeatured] = useState(['', '', '', '']);
@@ -44,6 +45,7 @@ export default function Showcase() {
         if (catalog.error) throw catalog.error;
         if (!alive) return;
         const config = visuals.data?.config || {};
+        setBaseConfig(config);
         setProducts(catalog.data || []);
         setSlides(Array.isArray(config.hero_slides) ? config.hero_slides.map((s) => ({ ...blankSlide(), ...s, id: s.id || crypto.randomUUID() })) : []);
         setGallery(Array.isArray(config.gallery) ? config.gallery.map((g) => ({ ...blankGallery(), ...g, id: g.id || crypto.randomUUID() })) : []);
@@ -66,8 +68,8 @@ export default function Showcase() {
     try {
       const folder = kind === 'slide' ? 'banners' : 'gallery';
       const url = await uploadAsset(file, folder);
-      if (kind === 'slide') setSlides((current) => current.map((item, i) => i === index ? { ...item, [field]: url } : item));
-      else setGallery((current) => current.map((item, i) => i === index ? { ...item, [field]: url } : item));
+      if (kind === 'slide') setSlides((current) => current.map((item, i) => i === index ? { ...item, [field]: url, ...(field === 'image' ? { videoUrl: '' } : { image: '' }) } : item));
+      else setGallery((current) => current.map((item, i) => i === index ? { ...item, [field]: url, ...(field === 'src' ? { video: '' } : { src: '' }) } : item));
       setNotice('Média importé. Pense à enregistrer la vitrine pour le publier.');
     } catch (e) {
       setError(e.message || 'Échec de l’importation.');
@@ -83,12 +85,14 @@ export default function Showcase() {
     setBusy(true); setError(''); setNotice('');
     try {
       const payload = {
-        hero_slides: slides.map(({ id, title, kicker, subtitle, image, videoUrl, productId }) => ({ id, title, kicker, subtitle, image, videoUrl, productId: productId || '' })),
-        gallery: gallery.map(({ id, title, src, video, productId }) => ({ id, title, src, video, productId: productId || '' })),
+        ...baseConfig,
+        hero_slides: slides.filter((s) => s.image || s.videoUrl).map(({ id, title, kicker, subtitle, image, videoUrl, productId }) => ({ id, title, kicker, subtitle, image, videoUrl, productId: productId || '' })),
+        gallery: gallery.filter((g) => g.src || g.video).map(({ id, title, src, video, productId }) => ({ id, title, src, video, productId: productId || '' })),
         featured_products: chosen,
       };
       const { error: saveError } = await sb.from('storefront_visuals').upsert({ id: 'home', config: payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
       if (saveError) throw saveError;
+      setBaseConfig(payload);
       setNotice('Vitrine enregistrée. Les changements sont maintenant publiés sur la boutique.');
     } catch (e) {
       setError(e.message || 'Impossible d’enregistrer la vitrine.');
