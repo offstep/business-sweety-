@@ -85,7 +85,9 @@ export default function Showcase() {
     return () => { alive = false; };
   }, []);
 
-  useEffect(() => { loadReusableAssets().then(setAssets).catch(() => {}); }, []);\n\n  const productOptions = useMemo(() => products.map((p) => ({ ...p, label: p.name + ' · ' + Number(p.price || 0).toLocaleString('fr-FR') + ' FCFA' })), [products]);
+  useEffect(() => { loadReusableAssets().then(setAssets).catch(() => {}); }, []);
+
+  const productOptions = useMemo(() => products.map((p) => ({ ...p, label: p.name + ' · ' + Number(p.price || 0).toLocaleString('fr-FR') + ' FCFA' })), [products]);
 
   async function setMedia(kind, index, file, field) {
     if (!file) return;
