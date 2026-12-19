@@ -59,6 +59,7 @@ export default function MediaLibrary() {
   const [editorItem, setEditorItem] = useState(null);
   const [editorTitle, setEditorTitle] = useState('');
   const [editorDescription, setEditorDescription] = useState('');
+  const [editorIndex, setEditorIndex] = useState(0);
 
   const loadMedia = useCallback(async () => {
     setLoading(true);
@@ -270,7 +271,7 @@ export default function MediaLibrary() {
 
       {editorItem && <section className="media-detail-editor">
         <div className="media-detail-backdrop">{items.filter((x) => x.path !== editorItem.path && x.type === 'image').slice(0, 5).map((x) => <img key={x.path} src={x.url} alt="" />)}</div>
-        <div className="media-detail-head"><span>ÉDITION DU MÉDIA</span><button className="btn btn--ghost sm" type="button" onClick={() => setEditorItem(null)}>Fermer ×</button></div>
+        <div className="media-detail-head"><span>ÉDITION DU MÉDIA · {editorIndex + 1} / {items.length}</span><div className="inline-actions"><button className="btn btn--ghost sm" type="button" disabled={editorIndex <= 0} onClick={() => { const next = items[editorIndex - 1]; setEditorIndex(editorIndex - 1); setEditorItem(next); setEditorTitle(''); setEditorDescription(''); }}>←</button><button className="btn btn--ghost sm" type="button" disabled={editorIndex >= items.length - 1} onClick={() => { const next = items[editorIndex + 1]; setEditorIndex(editorIndex + 1); setEditorItem(next); setEditorTitle(''); setEditorDescription(''); }}>→</button><button className="btn btn--ghost sm" type="button" onClick={() => setEditorItem(null)}>Fermer ×</button></div></div>
         <div className="media-detail-main">{editorItem.type === 'video' ? <video src={editorItem.url} controls /> : <img src={editorItem.url} alt={editorItem.name} />}</div>
         <div className="media-detail-form"><strong>{editorItem.name}</strong><label>Titre<input value={editorTitle} onChange={(e) => setEditorTitle(e.target.value)} placeholder="Titre de l’image" /></label><label>Description<textarea rows="3" value={editorDescription} onChange={(e) => setEditorDescription(e.target.value)} placeholder="Description du visuel" /></label><button className="btn" type="button" disabled={busy} onClick={saveMediaDetails}>Enregistrer</button></div>
       </section>}
@@ -297,7 +298,7 @@ export default function MediaLibrary() {
                 <strong title={item.name}>{item.name}</strong>
                 <small>{item.category} · {humanSize(item.size)}</small>
                 <div className="media-card-actions">
-                  <button className="btn btn--ghost sm" type="button" onClick={() => copyUrl(item.url)}>Copier l’adresse</button><button className="btn btn--ghost sm" type="button" title="Modifier le titre et la description" onClick={() => { setEditorItem(item); setEditorTitle(''); setEditorDescription(''); }}>⚙️</button>
+                  <button className="btn btn--ghost sm" type="button" onClick={() => copyUrl(item.url)}>Copier l’adresse</button><button className="btn btn--ghost sm" type="button" title="Modifier le titre et la description" onClick={() => { setEditorIndex(items.findIndex((x) => x.path === item.path)); setEditorItem(item); setEditorTitle(''); setEditorDescription(''); }}>⚙️</button>
                   <button className="link-danger" type="button" onClick={() => deleteMedia(item)}>Supprimer</button>
                 </div>
               </div>
