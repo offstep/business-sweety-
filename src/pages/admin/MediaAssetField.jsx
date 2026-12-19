@@ -3,12 +3,12 @@ import { sb } from '../../lib/supabase.js';
 
 const IMAGE = /\\.(avif|gif|jpe?g|png|svg|webp)$/i;
 
-export default function MediaAssetField({ name, label = 'Choisir un visuel existant', defaultValue = '' }) {
+export default function MediaAssetField({ name, label = 'Choisir un visuel existant', defaultValue = '', multiple = false }) {
   const [items, setItems] = useState([]);
-  const [value, setValue] = useState(defaultValue || '');
+  const [value, setValue] = useState(multiple ? (Array.isArray(defaultValue) ? defaultValue : []) : (defaultValue || ''));
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { setValue(defaultValue || ''); }, [defaultValue]);
+  useEffect(() => { setValue(multiple ? (Array.isArray(defaultValue) ? defaultValue : []) : (defaultValue || '')); }, [defaultValue, multiple]);
   useEffect(() => {
     let active = true;
     (async () => {
@@ -42,18 +42,19 @@ export default function MediaAssetField({ name, label = 'Choisir un visuel exist
     return () => { active = false; };
   }, []);
 
+  const selectedValues = multiple ? value : (value ? [value] : []);
   const selectedExists = items.some(item => item.url === value);
   return (
     <div className="media-asset-field">
       <label>{label}
-        <select name={name} value={value} onChange={event => setValue(event.target.value)}>
+        <select name={name} multiple={multiple} value={value} onChange={event => setValue(multiple ? Array.from(event.target.selectedOptions, option => option.value) : event.target.value)}>
           <option value="">— Aucun visuel sélectionné —</option>
-          {value && !selectedExists ? <option value={value}>Visuel actuellement enregistré</option> : null}
+          {!multiple && value && !selectedExists ? <option value={value}>Visuel actuellement enregistré</option> : null}
           {items.map(item => <option key={item.path} value={item.url}>{item.path}</option>)}
         </select>
       </label>
       <div className="media-asset-meta">{loading ? 'Chargement de la médiathèque…' : `${items.length} image(s) réutilisable(s)`}</div>
-      {value ? <img className="media-asset-preview" src={value} alt="Aperçu du visuel sélectionné" loading="lazy" /> : null}
+      {selectedValues.map(url => <img key={url} className="media-asset-preview" src={url} alt="Aperçu du visuel sélectionné" loading="lazy" />)}
     </div>
   );
 }
