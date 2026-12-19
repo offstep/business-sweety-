@@ -448,3 +448,27 @@
   object-fit:contain!important;object-position:center!important;padding:7px!important;
   mix-blend-mode:normal!important;filter:none!important;transform:none!important;
 }
+
+
+/* ===== Gestion de la vitrine ===== */
+.admin .showcase-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:8px 0 22px}
+.admin .showcase-head h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.05em;margin:5px 0}
+.admin .showcase-head p{margin:0}
+.admin .showcase-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;color:var(--blue)}
+.admin .showcase-section{margin:26px 0 34px}
+.admin .showcase-section-title{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:14px}
+.admin .showcase-section-title h2{margin:0 0 5px}
+.admin .showcase-section-title p{margin:0;max-width:650px;font-size:13px}
+.admin .showcase-card{display:grid;gap:13px;padding:16px;margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.admin .showcase-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin .showcase-preview{display:block;width:100%;max-height:250px;object-fit:contain;background:var(--bg-soft);border-radius:14px}
+.admin .showcase-empty{display:grid;place-items:center;min-height:110px;padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--ink-muted);font-size:13px;text-align:center}
+.admin .showcase-fields{display:grid;gap:12px}
+.admin .showcase-gallery-admin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.admin .showcase-featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin .showcase-featured{display:grid;gap:9px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.admin .showcase-featured>span{font-size:12px;font-weight:800;color:var(--ink-muted)}
+.admin .showcase-featured img{width:100%;height:110px;object-fit:contain;background:var(--bg-soft);border-radius:10px}
+.admin .showcase-save-bottom{display:flex;justify-content:flex-end;padding:10px 0 30px}
+@media(min-width:760px){.admin .showcase-fields{grid-template-columns:1fr 1fr}.admin .showcase-featured-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.admin .showcase-head,.admin .showcase-section-title{align-items:stretch;flex-direction:column}.admin .showcase-head>.btn{width:100%}}
