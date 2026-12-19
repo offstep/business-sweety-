@@ -4,6 +4,7 @@ import { sb } from '../../lib/supabase.js';
 import { useAsync, must } from '../../hooks/useAsync.js';
 import { slugify } from '../../lib/helpers.js';
 import { uploadImage } from '../../lib/storage.js';
+import MediaAssetField from './MediaAssetField.jsx';
 
 export default function Categories() {
   const [version, setVersion] = useState(0);
@@ -24,7 +25,8 @@ export default function Categories() {
     run(async () => {
       const name = String(fd.get('name') || '').trim();
       if (!name) throw new Error('Le nom est obligatoire.');
-      const image_url = await uploadImage(fd.get('image'), 'categories', 'category');
+      const file = fd.get('image');
+      const image_url = file?.size ? await uploadImage(file, 'categories', 'category') : (fd.get('image_url') || null);
       const position = list.reduce((m, c) => Math.max(m, c.position ?? 0), 0) + 1;
       const row = { name, slug: slugify(name), image_url, position, is_active: true };
       let res = await sb.from('categories').insert(row);
@@ -52,6 +54,13 @@ export default function Categories() {
     const results = await Promise.all(order.map((c, k) => sb.from('categories').update({ position: k + 1 }).eq('id', c.id)));
     results.forEach(check);
   });
+  const saveImage = (c) => (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const image_url = String(fd.get('image_url') || '').trim();
+    if (!image_url) return;
+    run(async () => check(await sb.from('categories').update({ image_url }).eq('id', c.id)));
+  };
   const newImage = (c) => (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -68,7 +77,7 @@ export default function Categories() {
       <form className="float-card form-col" onSubmit={add}>
         <div className="two">
           <label>Nouvelle catégorie<input name="name" placeholder="Chaussures" required /></label>
-          <label>Image (facultatif)<input name="image" type="file" accept="image/*" /></label>
+          <div><MediaAssetField name="image_url" label="Image depuis la médiathèque" /></div><label>Ou importer une image<input name="image" type="file" accept="image/*" /></label>
         </div>
         <button className="btn" type="submit">Ajouter la catégorie</button>
       </form>
@@ -86,7 +95,7 @@ export default function Categories() {
                 <label className="check"><input type="checkbox" checked={!!c.is_active} onChange={() => toggle(c)} /> Visible</label>
                 <button className="link-danger" style={{ color: 'inherit' }} onClick={() => move(i, -1)} disabled={i === 0} aria-label="Monter">↑</button>
                 <button className="link-danger" style={{ color: 'inherit' }} onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Descendre">↓</button>
-                <label className="link-img">Changer l'image<input type="file" accept="image/*" onChange={newImage(c)} hidden /></label>
+                <form className="cat-image-picker" onSubmit={saveImage(c)}><MediaAssetField name="image_url" label="Réutiliser une image" defaultValue={c.image_url || ''} /><button className="btn btn--ghost sm" type="submit">Appliquer</button></form><label className="link-img">Importer une image<input type="file" accept="image/*" onChange={newImage(c)} hidden /></label>
                 <button className="link-danger" onClick={() => remove(c)}>Supprimer</button>
               </div>
             </div>
