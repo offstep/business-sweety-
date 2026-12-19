@@ -47,7 +47,8 @@ function AssetPreview({ image, video, label }) {
 }
 
 export default function Showcase() {
-  const [products, setProducts] = useState([]);\n  const [assets, setAssets] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [assets, setAssets] = useState([]);
   const [baseConfig, setBaseConfig] = useState({});
   const [slides, setSlides] = useState([]);
   const [gallery, setGallery] = useState([]);
