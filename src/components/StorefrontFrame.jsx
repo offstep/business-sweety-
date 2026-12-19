@@ -1,7 +1,7 @@
 import React from 'react';
 
 export default function StorefrontFrame() {
-  const src = `${import.meta.env.BASE_URL}storefront.html?v=banner-library-cta-order-20261219`;
+  const src = `${import.meta.env.BASE_URL}storefront.html?v=media-studio-product-fit-20261219`;
   return (
     <iframe
       className="storefront-frame"
