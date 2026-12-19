@@ -56,6 +56,9 @@ export default function MediaLibrary() {
   const [category, setCategory] = useState('videos');
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
+  const [editorItem, setEditorItem] = useState(null);
+  const [editorTitle, setEditorTitle] = useState('');
+  const [editorDescription, setEditorDescription] = useState('');
 
   const loadMedia = useCallback(async () => {
     setLoading(true);
@@ -182,6 +185,21 @@ export default function MediaLibrary() {
     }
   }
 
+  async function saveMediaDetails() {
+    if (!editorItem) return;
+    setBusy(true); setError('');
+    try {
+      const { data, error: readError } = await sb.from('storefront_visuals').select('config').eq('id', 'home').maybeSingle();
+      if (readError) throw readError;
+      const config = data?.config || {};
+      const media_metadata = { ...(config.media_metadata || {}), [editorItem.path]: { title: editorTitle, description: editorDescription } };
+      const { error: saveError } = await sb.from('storefront_visuals').upsert({ id: 'home', config: { ...config, media_metadata }, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+      if (saveError) throw saveError;
+      setNotice('Titre et description enregistrés.'); setEditorItem(null);
+    } catch (e) { setError(safeError(e, 'Impossible d’enregistrer les informations.')); }
+    finally { setBusy(false); }
+  }
+
   async function copyUrl(url) {
     try {
       if (navigator.clipboard?.writeText) {
@@ -250,6 +268,13 @@ export default function MediaLibrary() {
         </div>
       </section>
 
+      {editorItem && <section className="media-detail-editor">
+        <div className="media-detail-backdrop">{items.filter((x) => x.path !== editorItem.path && x.type === 'image').slice(0, 5).map((x) => <img key={x.path} src={x.url} alt="" />)}</div>
+        <div className="media-detail-head"><span>ÉDITION DU MÉDIA</span><button className="btn btn--ghost sm" type="button" onClick={() => setEditorItem(null)}>Fermer ×</button></div>
+        <div className="media-detail-main">{editorItem.type === 'video' ? <video src={editorItem.url} controls /> : <img src={editorItem.url} alt={editorItem.name} />}</div>
+        <div className="media-detail-form"><strong>{editorItem.name}</strong><label>Titre<input value={editorTitle} onChange={(e) => setEditorTitle(e.target.value)} placeholder="Titre de l’image" /></label><label>Description<textarea rows="3" value={editorDescription} onChange={(e) => setEditorDescription(e.target.value)} placeholder="Description du visuel" /></label><button className="btn" type="button" disabled={busy} onClick={saveMediaDetails}>Enregistrer</button></div>
+      </section>}
+
       <div className="media-toolbar">
         <div className="media-filters" aria-label="Filtrer les médias">
           <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>Tout <span>{counts.all}</span></button>
@@ -272,7 +297,7 @@ export default function MediaLibrary() {
                 <strong title={item.name}>{item.name}</strong>
                 <small>{item.category} · {humanSize(item.size)}</small>
                 <div className="media-card-actions">
-                  <button className="btn btn--ghost sm" type="button" onClick={() => copyUrl(item.url)}>Copier l’adresse</button>
+                  <button className="btn btn--ghost sm" type="button" onClick={() => copyUrl(item.url)}>Copier l’adresse</button><button className="btn btn--ghost sm" type="button" title="Modifier le titre et la description" onClick={() => { setEditorItem(item); setEditorTitle(''); setEditorDescription(''); }}>⚙️</button>
                   <button className="link-danger" type="button" onClick={() => deleteMedia(item)}>Supprimer</button>
                 </div>
               </div>
