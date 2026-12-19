@@ -515,3 +515,11 @@
 .admin .media-asset-field{display:grid;gap:7px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg-soft)}
 .admin .media-asset-field label{display:grid;gap:7px}.admin .media-asset-meta{font-size:10px;color:var(--ink-muted)}
 .admin .media-asset-preview{display:block;width:min(100%,320px);max-height:150px;object-fit:contain;object-position:left center;border-radius:10px;background:var(--card)}
+
+.admin .cat-image-picker{display:flex;align-items:flex-end;gap:8px;flex:1 1 220px;min-width:180px}
+.admin .cat-image-picker .media-asset-field{flex:1;min-width:0;padding:8px}
+.admin .cat-image-picker .media-asset-field label{font-size:11px}
+.admin .cat-image-picker .media-asset-preview{max-height:70px}
+.admin .media-asset-field select[multiple]{min-height:112px}
+.admin .media-asset-field:has(select[multiple]) .media-asset-preview{display:inline-block;width:74px;height:74px;margin:3px;object-fit:cover}
+@media(max-width:600px){.admin .cat-image-picker{align-items:stretch;flex-direction:column;min-width:0}.admin .cat-image-picker .btn{width:100%}}
