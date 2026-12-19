@@ -13,6 +13,7 @@ const Content = lazy(() => import('./pages/admin/Content.jsx').then(m => ({ defa
 const Analytics = lazy(() => import('./pages/admin/Analytics.jsx'));
 const MediaLibrary = lazy(() => import('./pages/admin/MediaLibrary.jsx'));
 const Showcase = lazy(() => import('./pages/admin/Showcase.jsx'));
+const ContentStudio = lazy(() => import('./pages/admin/ContentStudio.jsx'));
 const Ads = lazy(() => import('./pages/admin/Content.jsx').then(m => ({ default: m.Ads })));
 const Popups = lazy(() => import('./pages/admin/Content.jsx').then(m => ({ default: m.Popups })));
 const Notifications = lazy(() => import('./pages/admin/Content.jsx').then(m => ({ default: m.Notifications })));
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="contenu" element={<Content />} />
             <Route path="medias" element={<MediaLibrary />} />
             <Route path="vitrine" element={<Showcase />} />
+            <Route path="studio" element={<ContentStudio />} />
             <Route path="publicites" element={<Ads />} />
             <Route path="popups" element={<Popups />} />
             <Route path="notifications" element={<Notifications />} />
