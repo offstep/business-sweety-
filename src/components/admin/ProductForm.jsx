@@ -4,6 +4,7 @@ import { sb } from '../../lib/supabase.js';
 import { slugify } from '../../lib/helpers.js';
 import { uploadImage } from '../../lib/storage.js';
 import { IMAGE_PROFILES, inspectImageFile, imageFitWarning } from '../../lib/image-guidelines.js';
+import MediaAssetField from '../../pages/admin/MediaAssetField.jsx';
 
 export default function ProductForm({ product, categories, images = [], onSaved, onChanged, onDeleted }) {
   const p = product ?? { is_active: true, price: 0 };
@@ -53,7 +54,24 @@ export default function ProductForm({ product, categories, images = [], onSaved,
         const { error } = await sb.from('products').update({ cover_image_url: coverUrl }).eq('id', productId);
         if (error) throw error;
       }
+      const selectedCover = String(fd.get('card_cover_url') || '').trim();
+      if (!cardCover?.size && selectedCover) {
+        const { error } = await sb.from('products').update({ cover_image_url: selectedCover }).eq('id', productId);
+        if (error) throw error;
+      }
       const files = fd.getAll('images').filter((f) => f && f.size);
+      const selectedGallery = fd.getAll('gallery_urls').filter(Boolean);
+      if (selectedGallery.length) {
+        const { count } = await sb.from('product_images').select('*', { count: 'exact', head: true }).eq('product_id', productId);
+        let position = count ?? 0;
+        const existingUrls = new Set(images.map(image => image.url));
+        for (const url of selectedGallery) {
+          if (existingUrls.has(url)) continue;
+          const { error } = await sb.from('product_images').insert({ product_id: productId, url, alt: name, position: position++ });
+          if (error) throw error;
+          existingUrls.add(url);
+        }
+      }
       if (files.length) {
         const { count } = await sb.from('product_images').select('*', { count: 'exact', head: true }).eq('product_id', productId);
         let position = count ?? 0;
@@ -106,8 +124,10 @@ export default function ProductForm({ product, categories, images = [], onSaved,
         <details className="admin-fold admin-fold--section">
           <summary><span><strong>Images du produit</strong><small>Photo de couverture et galerie</small></span><span className="admin-fold-chevron">Ajouter</span></summary>
           <div className="admin-fold-body">
+            <MediaAssetField name="card_cover_url" label="Choisir une couverture dans la médiathèque" defaultValue={p.cover_image_url || ''} />
             <label>Image de couverture de la carte produit<input name="card_cover_image" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; setCoverPreview(URL.createObjectURL(file)); try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); setCoverWarning(warning); } catch (error) { setErr(error.message); } }} /></label>
             {coverPreview && <div className="admin-cover-preview"><Img src={coverPreview} ratio="img-frame--square" alt="Aperçu de la couverture de la carte" /><small className="muted">Aperçu de la carte produit</small></div>}
+            <MediaAssetField name="gallery_urls" label="Ajouter plusieurs images depuis la médiathèque" multiple defaultValue={[]} />
             <label>Ajouter des photos à la galerie<input name="images" type="file" accept="image/*" multiple onChange={async (e) => { const files = Array.from(e.target.files || []); const warnings = []; for (const file of files) { try { const dimensions = await inspectImageFile(file); const warning = imageFitWarning(file.name, dimensions, IMAGE_PROFILES.product); if (warning) warnings.push(warning); } catch (error) { warnings.push(error.message); } } setGalleryWarnings(warnings); }} /></label>
             <p className="muted image-guideline-note">Formats portrait, carré et paysage acceptés. Les dimensions atypiques déclenchent une alerte, sans bloquer l’import.</p>
             {imageWarnings.length > 0 && <div className="msg msg--warning" role="status"><strong>Vérifie le cadrage avant l’enregistrement</strong><ul>{imageWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div>}
