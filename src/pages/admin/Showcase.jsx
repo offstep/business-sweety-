@@ -92,6 +92,7 @@ export default function Showcase() {
     try {
       const folder = kind === 'slide' ? 'banners' : 'gallery';
       const url = await uploadAsset(file, folder);
+      loadReusableAssets().then(setAssets).catch(() => {});
       if (kind === 'slide') setSlides((current) => current.map((item, i) => i === index ? { ...item, [field]: url, ...(field === 'image' ? { videoUrl: '' } : { image: '' }) } : item));
       else setGallery((current) => current.map((item, i) => i === index ? { ...item, [field]: url, ...(field === 'src' ? { video: '' } : { src: '' }) } : item));
       setNotice('Média importé. Pense à enregistrer la vitrine pour le publier.');
