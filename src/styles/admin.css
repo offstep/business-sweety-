@@ -523,3 +523,19 @@
 .admin .media-asset-field select[multiple]{min-height:112px}
 .admin .media-asset-field:has(select[multiple]) .media-asset-preview{display:inline-block;width:74px;height:74px;margin:3px;object-fit:cover}
 @media(max-width:600px){.admin .cat-image-picker{align-items:stretch;flex-direction:column;min-width:0}.admin .cat-image-picker .btn{width:100%}}
+
+/* Studio médias : fiche visuelle avec profondeur et édition rapide */
+.media-detail-editor{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:22px;padding:22px;margin:18px 0 24px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 18px 45px #17203312}
+.media-detail-backdrop{position:absolute;inset:0;z-index:-1;display:flex;gap:18px;opacity:.16;filter:blur(13px);transform:scale(1.08);overflow:hidden}.media-detail-backdrop img{width:34%;height:100%;object-fit:cover}
+.media-detail-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.media-detail-head>span{font-size:10px;letter-spacing:.16em;font-weight:900;color:var(--blue)}
+.media-detail-main{min-height:260px;display:grid;place-items:center;overflow:hidden;border-radius:18px;background:var(--bg-soft)}.media-detail-main img,.media-detail-main video{display:block;width:100%;height:100%;max-height:430px;object-fit:contain}
+.media-detail-form{display:grid;align-content:center;gap:13px;min-width:0}.media-detail-form>strong{font-size:12px;overflow-wrap:anywhere}.media-detail-form label{display:grid;gap:6px;font-size:12px;font-weight:800}.media-detail-form input,.media-detail-form textarea{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+@media(max-width:700px){.media-detail-editor{grid-template-columns:1fr;padding:14px;gap:13px}.media-detail-main{min-height:220px}.media-detail-main img,.media-detail-main video{max-height:320px}}
+/* Publicités : cartes plus lisibles, visuel et performance hiérarchisés */
+.admin .float-card.block.head:has(.sup2){align-items:center;gap:16px;padding:16px;border-radius:18px}
+.admin .float-card.block.head:has(.sup2) .mini--lg{width:104px;height:84px;flex:0 0 104px;border-radius:13px;overflow:hidden;background:var(--bg-soft)}
+.admin .float-card.block.head:has(.sup2) .mini--lg img{width:100%;height:100%;object-fit:cover}
+.admin .float-card.block.head:has(.sup2) .sup2>div{display:grid;gap:5px;min-width:0}
+.admin .float-card.block.head:has(.sup2) .sup2>div>strong{font-size:15px}
+.admin .float-card.block.head:has(.sup2) .sup2>div>.muted:last-child{font-weight:700;color:var(--blue)}
+@media(max-width:600px){.admin .float-card.block.head:has(.sup2){align-items:stretch;flex-direction:column}.admin .float-card.block.head:has(.sup2) .mini--lg{width:100%;height:150px}}
