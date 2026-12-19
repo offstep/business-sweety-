@@ -51,9 +51,9 @@ body{background:radial-gradient(900px 520px at 12% 0,#ffffff,transparent),radial
 .tilt{transform-style:preserve-3d;will-change:transform}.thumb{transform-style:preserve-3d}.thumb svg{transform:translateZ(46px) rotate(-8deg);filter:drop-shadow(0 18px 12px #0003)}.rail,.grid,.gal{perspective:900px}
 .banner{position:relative;background:var(--panel)}.bt{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px calc(50% - min(210px,42vw));scrollbar-width:none;scroll-behavior:smooth}.bt::-webkit-scrollbar,.hgal::-webkit-scrollbar{display:none}.bn{position:absolute;top:50%;margin-top:-23px;background:var(--card);z-index:2}.bn.p{left:12px}.bn.n{right:12px}
 .hgal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:none;perspective:900px}.hgal .gt{flex:none;width:min(300px,76vw);margin:0;scroll-snap-align:start}.hgal .gt .ph,.hgal .gt img{height:300px;aspect-ratio:auto!important;object-fit:cover}
-.mi{flex:none;width:min(420px,84vw);height:210px;scroll-snap-align:center;border-radius:28px;display:grid;place-items:center;overflow:hidden;position:relative;color:#fff;box-shadow:0 14px 20px -14px #0007}.mi img{width:100%;height:100%;object-fit:cover}.mi span{position:absolute;left:12px;bottom:10px;font-weight:800;font-size:13px;text-shadow:0 1px 6px #0007}
+.mi{flex:none;width:min(420px,84vw);height:210px;scroll-snap-align:center;border-radius:28px;display:grid;place-items:center;overflow:hidden;position:relative;color:#fff;box-shadow:0 14px 20px -14px #0007}.mi img,.mi video{width:100%;height:100%;object-fit:cover}.mi span{position:absolute;left:12px;bottom:10px;font-weight:800;font-size:13px;text-shadow:0 1px 6px #0007}
 .gal{columns:3 220px;column-gap:14px}.gt{break-inside:avoid;margin:0 0 14px;border-radius:26px;overflow:hidden;position:relative;display:block;width:100%;padding:0;color:#fff;transition:transform .2s}.gt img{width:100%;display:block}.gt .ph{display:grid;place-items:center}.gt b{position:absolute;left:14px;bottom:12px;text-shadow:0 1px 8px #0008}
-#ld{width:min(94vw,620px);border-radius:32px}#ld img,#ld .ph{width:100%;border-radius:22px;display:grid;place-items:center}
+#ld{width:min(94vw,620px);border-radius:32px}#ld img,#ld video,#ld .ph{width:100%;max-height:70vh;border-radius:22px;display:grid;place-items:center}#gal video{width:100%;height:300px;object-fit:cover}
 header{position:fixed;left:0;right:0;top:0;padding-top:env(safe-area-inset-top,0);background:none!important;backdrop-filter:none;color:#fff;transition:background .25s,color .25s,box-shadow .25s}
 header .logo,header nav a{color:inherit}header .wrap{height:70px;gap:12px}header .logo{font-size:22px}header .pill{margin-left:0;background:#fff;color:#151515}
 .iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:inherit;background:#ffffff26;border:1px solid #ffffff55}
@@ -155,7 +155,7 @@ header nav{gap:4px;margin:0 0 0 24px}header nav a{padding:9px 14px;border-radius
 <main class="wrap">
 <div class="sec" id="galerie"><div class="grow"><h2>Galerie</h2><p>Nos looks et nos paires en images.</p></div></div><div class="hgal" id="gal"></div>
 <section class="intro"><div><h1 class="t2">Trouvez votre paire</h1><p class="lead">Des modèles pour chaque objectif, des accessoires pour finir le look.</p></div><form class="search" id="sf"><input id="q" placeholder="Modèle, marque, catégorie…" aria-label="Rechercher"><button aria-label="Lancer la recherche">⌕</button></form><div class="chips" id="hc"></div><div class="perks" id="perks"></div></section>
-<div class="sec"><div class="grow"><h2>Modèles populaires</h2><p>Nos best-sellers, choisis pour le confort et la performance.</p></div></div><div class="rail" id="rail"></div>
+<div class="sec"><div class="grow"><h2>Les 4 produits en vitrine</h2><p>Notre sélection du moment, à découvrir.</p></div></div><div class="rail" id="rail"></div>
 <div class="sec" id="marques"><div class="grow"><h2>Collections</h2><p>Plus qu'une boutique : un style de vie actif.</p></div></div><div class="collrow" id="coll"></div>
 
 <div class="sec" id="catalogue"><div class="grow"><h2>Catalogue</h2></div></div><div class="chips" id="cats" style="margin-bottom:14px"></div><div id="grid"></div>
@@ -185,9 +185,10 @@ async function loadCatalog(){
   sb.from('option_types').select('id,product_id,name,kind,position').order('position'),
   sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,image_ids,is_available,position').order('position'),
   sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
-  sb.from('settings').select('whatsapp_number').eq('id',1).maybeSingle()
+  sb.from('settings').select('whatsapp_number').eq('id',1).maybeSingle(),
+  sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle()
  ]);
- const [pr,cr,ir,tr,vr,ar,sr]=queries;
+ const [pr,cr,ir,tr,vr,ar,sr,visualsResult]=queries;
  if(pr.error)throw pr.error;
  const categories=cr.error?[]:(cr.data||[]), images=ir.error?[]:(ir.data||[]), types=tr.error?[]:(tr.data||[]), values=vr.error?[]:(vr.data||[]), availability=ar.error?[]:(ar.data||[]);
  const catById=new Map(categories.map(c=>[c.id,c.name]));
@@ -225,8 +226,17 @@ async function loadCatalog(){
  CONFIG.typeLabel=Object.fromEntries(CONFIG.uses.map(name=>[name,name]));
  CONFIG.sizes=[...new Set(products.flatMap(p=>p.sizes||[]))].sort((a,b)=>a-b);
  if(sr.data?.whatsapp_number)CONFIG.whatsapp=String(sr.data.whatsapp_number).replace(/\D/g,'');
- const photos=products.filter(p=>p.images?.length).slice(0,8);
- CONFIG.gallery=photos.map(p=>({title:p.name,src:p.images[0]}));
+ const visualConfig=visualsResult.error?{}:(visualsResult.data?.config||{});
+ CONFIG.featuredProductIds=Array.isArray(visualConfig.featured_products)?visualConfig.featured_products.slice(0,4):[];
+ if(Array.isArray(visualConfig.hero_slides)&&visualConfig.hero_slides.length){
+  CONFIG.banner=visualConfig.hero_slides.map(item=>({title:item.title||'',sub:item.subtitle||'',src:item.image||'',video:item.videoUrl||'',poster:item.image||'',productId:item.productId||'',bg:'#171717'}));
+ }
+ if(Array.isArray(visualConfig.gallery)){
+  CONFIG.gallery=visualConfig.gallery.map(item=>({title:item.title||'',src:item.src||'',video:item.video||'',productId:item.productId||''})).filter(item=>item.src||item.video);
+ }else{
+  const photos=products.filter(p=>p.images?.length).slice(0,8);
+  CONFIG.gallery=photos.map(p=>({title:p.name,src:p.images[0]}));
+ }
  const valid=new Set(products.map(p=>p.id));
  S.cart=S.cart.filter(line=>valid.has(line.id)).map(line=>({...line,size:line.size||null}));
  S.fav=S.fav.filter(id=>valid.has(id));
@@ -247,7 +257,8 @@ function drawShop(){const list=CONFIG.products.filter(p=>(S.use=='Tout'||(S.use=
  $('grid').innerHTML=[...CONFIG.uses,'Accessoires'].map(u=>{const l=list.filter(p=>p.use==u);return l.length?`<div class="rowt"><span>${u}</span><small>${l.length} article${l.length>1?'s':''}</small></div><div class="rail">${l.map(card).join('')}</div>`:''}).join('')||'<p class="type">Aucun article pour cette recherche.</p>';
  const chips=(a,k)=>a.map(u=>`<button class="chip${S.use==u?' on':''}" data-a="${k}:${u}">${u}</button>`).join('');
  $('cats').innerHTML=chips(['Tout',...CONFIG.uses,'Accessoires','Favoris'],'use');$('hc').innerHTML='<span style="align-self:center;font-weight:600;font-size:14px">Cat\u00e9gories :</span>'+chips([...CONFIG.uses],'use');
- $('rail').innerHTML=CONFIG.products.filter(p=>!p.noSize).slice(0,10).map(card).join('')}
+ const featured=CONFIG.featuredProductIds.map(P).filter(Boolean).slice(0,4);
+ $('rail').innerHTML=(featured.length===4?featured:CONFIG.products.filter(p=>!p.noSize).slice(0,4)).map(card).join('')}
 function drawStatic(){const tones=['#c9b79c','#6b7a8f','#59675b','#a39a8f'];
  const colCard=(u,i)=>`<button class="col tilt" data-a="use:${u}"><div class="pic" style="background:linear-gradient(135deg,${tones[i%tones.length]},#151515)">${u[0]}</div><div class="ct"><div class="ic">${i+1}</div><b>${u}</b><br><small>${CONFIG.typeLabel[u]}</small><br><b style="font-size:13px">Voir \u2192</b></div></button>`;
  const first3=CONFIG.uses.slice(0,3),rest=CONFIG.uses.slice(3);
@@ -285,7 +296,7 @@ function drawCart(){const t=total(),left=Math.max(0,CONFIG.freeShipping-t),up=CO
 function refresh(){$('cn').textContent=count();save();if($('cd').open)drawCart()}
 function addLine(id,size,v=0){const l=S.cart.find(x=>x.id==id&&x.size==size&&(x.v||0)==v);l?l.q++:S.cart.push({id,size,v,q:1});refresh()}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName=='A'&&el.getAttribute('href')=='#')e.preventDefault();const[a,x,y]=el.dataset.a.split(':');
- if(a=='user'){$('ud').innerHTML=`<div class="pad"><div class="row"><b class="grow" style="font-size:20px">Mon compte</b><button class="ico" data-a="closeud" aria-label="Fermer">✕</button></div><div class="row"><div class="iconbtn" style="color:var(--ink);transform:none;width:56px;height:56px;border-radius:50%;background:var(--panel)">${document.querySelector('[data-a=user] svg').outerHTML}</div><div><b>Invité</b><small style="display:block">La connexion arrivera avec le backend.</small></div></div><button class="chip" data-a="favs2">Mes favoris (${S.fav.length})</button><button class="chip" data-a="cart2">Mon panier (${count()})</button>${CONFIG.whatsapp?`<a class="cta" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}">Nous écrire sur WhatsApp</a>`:''}</div>`;$('ud').showModal()}else if(a=='closeud')$('ud').close();else if(a=='favs2'){$('ud').close();S.use='Favoris';drawShop();$('catalogue').scrollIntoView()}else if(a=='cart2'){$('ud').close();drawCart();$('cd').showModal()}else if(a=='zoom'){$('ld').innerHTML=`<div class="pad"><div class="row"><b class="grow">${G[+x].title}</b><button class="ico" data-a="closeld" aria-label="Fermer">\u2715</button></div>${media(G[+x])}</div>`;$('ld').showModal()}else if(a=='closeld')$('ld').close();else if(a=='use'){S.use=x;drawShop();$('catalogue').scrollIntoView()}else if(a=='open')drawProduct(x);else if(a=='fav'){S.fav=S.fav.includes(x)?S.fav.filter(i=>i!=x):[...S.fav,x];save();drawShop();if($('pd').open)drawProduct(x)}
+ if(a=='user'){$('ud').innerHTML=`<div class="pad"><div class="row"><b class="grow" style="font-size:20px">Mon compte</b><button class="ico" data-a="closeud" aria-label="Fermer">✕</button></div><div class="row"><div class="iconbtn" style="color:var(--ink);transform:none;width:56px;height:56px;border-radius:50%;background:var(--panel)">${document.querySelector('[data-a=user] svg').outerHTML}</div><div><b>Invité</b><small style="display:block">La connexion arrivera avec le backend.</small></div></div><button class="chip" data-a="favs2">Mes favoris (${S.fav.length})</button><button class="chip" data-a="cart2">Mon panier (${count()})</button>${CONFIG.whatsapp?`<a class="cta" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}">Nous écrire sur WhatsApp</a>`:''}</div>`;$('ud').showModal()}else if(a=='closeud')$('ud').close();else if(a=='favs2'){$('ud').close();S.use='Favoris';drawShop();$('catalogue').scrollIntoView()}else if(a=='cart2'){$('ud').close();drawCart();$('cd').showModal()}else if(a=='zoom'){$('ld').innerHTML=`<div class="pad"><div class="row"><b class="grow">${G[+x].title}</b><button class="ico" data-a="closeld" aria-label="Fermer">\u2715</button></div>${media(G[+x],true)}</div>`;$('ld').showModal()}else if(a=='closeld')$('ld').close();else if(a=='use'){S.use=x;drawShop();$('catalogue').scrollIntoView()}else if(a=='open')drawProduct(x);else if(a=='fav'){S.fav=S.fav.includes(x)?S.fav.filter(i=>i!=x):[...S.fav,x];save();drawShop();if($('pd').open)drawProduct(x)}
  else if(a=='size'){S.sel=+x;drawProduct(S.pid)}else if(a=='var'){S.v=+x;S.photo=0;drawProduct(S.pid)}else if(a=='photo'){S.photo=+x;drawProduct(S.pid)}
  else if(a=='cart'){$('pd').close();drawCart();$('cd').showModal()}else if(a=='close'){$('pd').close();$('cd').close()}
  else if(a=='sl')$('rail').scrollBy({left:x*270,behavior:'smooth'});else if(a=='gl')$('gal').scrollBy({left:x*314,behavior:'smooth'});else if(a=='bn')$('mqt').scrollBy({left:x*$('mqt').clientWidth,behavior:'smooth'});else if(a=='top')scrollTo(0,0);else if(a=='find'){$('q').scrollIntoView({block:'center'});$('q').focus()}else if(a=='favs'){S.use='Favoris';drawShop();$('catalogue').scrollIntoView()}
@@ -296,13 +307,13 @@ document.addEventListener('change',e=>{if(e.target.id!='sw')return;const p=P(S.p
 $('sf').addEventListener('submit',e=>{e.preventDefault();S.q=$('q').value.trim().toLowerCase();S.use='Tout';drawShop();$('catalogue').scrollIntoView()});
 ['pd','cd','ld','ud'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target==$(i))$(i).close()}));
 
-const G=[...CONFIG.gallery];
-const media=it=>it.src?`<img src="${it.src}" alt="${it.title}">`:`<div class="ph" style="background:${it.bg};aspect-ratio:${it.ratio||1.3}"><div style="width:70%">${shoe(...it.shoe,it.title)}</div></div>`;
+let G=[...CONFIG.gallery];
+const media=(it,large=false)=>it.video?'<video src="'+it.video+'" '+(large?'controls':'muted autoplay loop')+' playsinline preload="metadata" aria-label="'+(it.title||'Vidéo')+'"></video>':it.src?'<img src="'+it.src+'" alt="'+(it.title||'')+'">':'<div class="ph" style="background:'+(it.bg||'#ddd')+';aspect-ratio:'+(it.ratio||1.3)+'"><div style="width:70%">'+shoe(...(it.shoe||['#fff','#777']),it.title||'')+'</div></div>';
 function drawMedia(){$('gal').innerHTML=G.map((it,i)=>`<button class="gt tilt" data-a="zoom:${i}">${media(it)}<b>${it.title}</b></button>`).join('')}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let tl=null;const flat=()=>{if(tl)tl.style.transform='';tl=null};
 function tilt(e){if(still)return;const el=e.target.closest?.('.tilt');if(el!=tl)flat();if(!el)return;tl=el;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(800px) rotateY(${x*14}deg) rotateX(${-y*14}deg)`}
 ['pointermove','pointerdown'].forEach(n=>document.addEventListener(n,tilt));['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,flat));
-const B=[...CONFIG.banner];
+let B=[...CONFIG.banner];
 function drawBanner(){$('mqt').innerHTML=B.map(it=>`<div class="mi" style="background:${it.bg||'#151515'}">${it.video?`<video src="${it.video}" ${it.poster?`poster="${it.poster}"`:''} autoplay muted loop playsinline preload="metadata" aria-label="${it.title||'Vidéo'}"></video>`:it.src?`<img src="${it.src}" alt="${it.title||''}">`:`<div style="width:min(70%,640px)">${shoe(...it.shoe,it.title||'')}</div>`}<div class="cap"><b>${it.title||''}</b><small>${it.sub||''}</small></div></div>`).join('');$('bd').innerHTML=B.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('');syncVideos();plan()}
 const idx=()=>Math.round($('mqt').scrollLeft/$('mqt').clientWidth);let bTimer=0,bHold=false,bVis=true,sd=0;
 function syncVideos(){const i=idx();document.querySelectorAll('#mqt .mi').forEach((m,k)=>{const v=m.querySelector('video');if(!v)return;if(k==i&&bVis)v.play().catch(()=>{});else v.pause()})}
@@ -316,7 +327,7 @@ document.addEventListener('scroll',e=>{if(e.target.id!='ps')return;const p=P(S.p
 S.acc={};document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)S.acc[k]=e.target.open},true);
 async function boot(){
  const root=document.querySelector('main')||document.body;
- try{await loadCatalog();drawStatic();drawShop();drawOutfit();drawMedia();drawBanner();refresh();}
+ try{await loadCatalog();G=[...CONFIG.gallery];B=[...CONFIG.banner];drawStatic();drawShop();drawOutfit();drawMedia();drawBanner();refresh();}
  catch(error){console.error('Sweety Supabase:',error);const message=document.createElement('section');message.style.cssText='max-width:680px;margin:70px auto;padding:28px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px';message.innerHTML='<h2>La boutique est momentanément indisponible</h2><p>Impossible de charger les produits depuis notre catalogue sécurisé. Vérifiez votre connexion puis réessayez.</p><button class="pill" id="retry-catalog">Réessayer</button>';document.body.appendChild(message);message.querySelector('#retry-catalog').addEventListener('click',()=>location.reload());}
 }
 await boot();
