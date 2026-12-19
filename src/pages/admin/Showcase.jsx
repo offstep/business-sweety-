@@ -1,0 +1,155 @@
+import { useEffect, useMemo, useState } from 'react';
+import { sb } from '../../lib/supabase.js';
+
+const blankSlide = () => ({ id: crypto.randomUUID(), title: '', kicker: '', subtitle: '', image: '', videoUrl: '', productId: '' });
+const blankGallery = () => ({ id: crypto.randomUUID(), title: '', src: '', video: '', productId: '' });
+
+async function uploadAsset(file, folder) {
+  if (!file) return '';
+  const video = file.type.startsWith('video/');
+  const limit = video ? 100 * 1024 * 1024 : 12 * 1024 * 1024;
+  if ((!video && !file.type.startsWith('image/')) || file.size > limit) throw new Error(video ? 'Vidéo invalide ou supérieure à 100 Mo.' : 'Image invalide ou supérieure à 12 Mo.');
+  const ext = (file.name.split('.').pop() || (video ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || (video ? 'mp4' : 'jpg');
+  const path = 'storefront/' + folder + '/' + crypto.randomUUID() + '.' + ext;
+  const { error } = await sb.storage.from('media').upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
+  if (error) throw error;
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+
+function AssetPreview({ image, video, label }) {
+  if (video) return <video className="showcase-preview" src={video} controls playsInline preload="metadata" aria-label={label || 'Aperçu vidéo'} />;
+  if (image) return <img className="showcase-preview" src={image} alt={label || ''} />;
+  return <div className="showcase-empty">Aucun média ajouté</div>;
+}
+
+export default function Showcase() {
+  const [products, setProducts] = useState([]);
+  const [slides, setSlides] = useState([]);
+  const [gallery, setGallery] = useState([]);
+  const [featured, setFeatured] = useState(['', '', '', '']);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const [visuals, catalog] = await Promise.all([
+          sb.from('storefront_visuals').select('config').eq('id', 'home').maybeSingle(),
+          sb.from('products').select('id,name,price,cover_image_url,is_active').eq('is_active', true).order('name'),
+        ]);
+        if (visuals.error) throw visuals.error;
+        if (catalog.error) throw catalog.error;
+        if (!alive) return;
+        const config = visuals.data?.config || {};
+        setProducts(catalog.data || []);
+        setSlides(Array.isArray(config.hero_slides) ? config.hero_slides.map((s) => ({ ...blankSlide(), ...s, id: s.id || crypto.randomUUID() })) : []);
+        setGallery(Array.isArray(config.gallery) ? config.gallery.map((g) => ({ ...blankGallery(), ...g, id: g.id || crypto.randomUUID() })) : []);
+        const selected = Array.isArray(config.featured_products) ? config.featured_products.slice(0, 4) : [];
+        setFeatured([0, 1, 2, 3].map((i) => selected[i] || ''));
+      } catch (e) {
+        if (alive) setError(e.message || 'Impossible de charger les données de la vitrine.');
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const productOptions = useMemo(() => products.map((p) => ({ ...p, label: p.name + ' · ' + Number(p.price || 0).toLocaleString('fr-FR') + ' FCFA' })), [products]);
+
+  async function setMedia(kind, index, file, field) {
+    if (!file) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const folder = kind === 'slide' ? 'banners' : 'gallery';
+      const url = await uploadAsset(file, folder);
+      if (kind === 'slide') setSlides((current) => current.map((item, i) => i === index ? { ...item, [field]: url } : item));
+      else setGallery((current) => current.map((item, i) => i === index ? { ...item, [field]: url } : item));
+      setNotice('Média importé. Pense à enregistrer la vitrine pour le publier.');
+    } catch (e) {
+      setError(e.message || 'Échec de l’importation.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function save() {
+    const chosen = featured.filter(Boolean);
+    if (chosen.length !== 4) return setError('Sélectionne exactement quatre produits pour la vitrine.');
+    if (new Set(chosen).size !== 4) return setError('Chaque emplacement doit contenir un produit différent.');
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const payload = {
+        hero_slides: slides.map(({ id, title, kicker, subtitle, image, videoUrl, productId }) => ({ id, title, kicker, subtitle, image, videoUrl, productId: productId || '' })),
+        gallery: gallery.map(({ id, title, src, video, productId }) => ({ id, title, src, video, productId: productId || '' })),
+        featured_products: chosen,
+      };
+      const { error: saveError } = await sb.from('storefront_visuals').upsert({ id: 'home', config: payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+      if (saveError) throw saveError;
+      setNotice('Vitrine enregistrée. Les changements sont maintenant publiés sur la boutique.');
+    } catch (e) {
+      setError(e.message || 'Impossible d’enregistrer la vitrine.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) return <p className="empty">Chargement de la vitrine…</p>;
+
+  return (
+    <div className="showcase-admin">
+      <div className="showcase-head">
+        <div><span className="showcase-kicker">CONTENU DE LA BOUTIQUE</span><h1>Vitrine & bannières</h1><p className="muted">Prépare les visuels d’accueil, les vidéos et les quatre produits mis en avant.</p></div>
+        <button className="btn" type="button" onClick={save} disabled={busy}>{busy ? 'Enregistrement…' : 'Publier les changements'}</button>
+      </div>
+      {notice && <p className="msg msg--ok" role="status">{notice}</p>}
+      {error && <p className="msg msg--err" role="alert">{error}</p>}
+      <section className="showcase-section">
+        <div className="showcase-section-title"><div><h2>Bannières principales</h2><p className="muted">Ajoute des images ou des vidéos au carrousel situé en haut de la boutique. Tu peux relier chaque bannière à un produit.</p></div><button className="btn btn--ghost" type="button" onClick={() => setSlides((v) => [...v, blankSlide()])}>＋ Ajouter une bannière</button></div>
+        {slides.length === 0 && <p className="showcase-empty">Aucune bannière personnalisée. Ajoute ton premier visuel.</p>}
+        {slides.map((slide, index) => (
+          <article className="showcase-card" key={slide.id}>
+            <div className="showcase-card-top"><strong>Bannière {index + 1}</strong><button className="link-danger" type="button" onClick={() => setSlides((v) => v.filter((_, i) => i !== index))}>Supprimer</button></div>
+            <AssetPreview image={slide.image} video={slide.videoUrl} label={slide.title} />
+            <div className="showcase-fields">
+              <label>Titre<input value={slide.title || ''} onChange={(e) => setSlides((v) => v.map((x, i) => i === index ? { ...x, title: e.target.value } : x))} placeholder="Nouvelle collection" /></label>
+              <label>Petit surtitre<input value={slide.kicker || ''} onChange={(e) => setSlides((v) => v.map((x, i) => i === index ? { ...x, kicker: e.target.value } : x))} placeholder="SWEETY · NOUVEAUTÉS" /></label>
+              <label>Sous-titre<input value={slide.subtitle || ''} onChange={(e) => setSlides((v) => v.map((x, i) => i === index ? { ...x, subtitle: e.target.value } : x))} placeholder="Découvre les modèles du moment" /></label>
+              <label>Image de bannière<input type="file" accept="image/*" disabled={busy} onChange={(e) => setMedia('slide', index, e.target.files?.[0], 'image')} /></label>
+              <label>Vidéo de bannière<input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={busy} onChange={(e) => setMedia('slide', index, e.target.files?.[0], 'videoUrl')} /></label>
+              <label>Produit associé<select value={slide.productId || ''} onChange={(e) => setSlides((v) => v.map((x, i) => i === index ? { ...x, productId: e.target.value } : x))}><option value="">Aucun produit</option>{productOptions.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+            </div>
+          </article>
+        ))}
+      </section>
+      <section className="showcase-section">
+        <div className="showcase-section-title"><div><h2>Galerie d’images & vidéos</h2><p className="muted">Ajoute des visuels complémentaires qui apparaîtront dans la galerie de la page d’accueil.</p></div><button className="btn btn--ghost" type="button" onClick={() => setGallery((v) => [...v, blankGallery()])}>＋ Ajouter un média</button></div>
+        {gallery.length === 0 && <p className="showcase-empty">Aucun média complémentaire. Tu peux ajouter des photos ou des vidéos.</p>}
+        <div className="showcase-gallery-admin">
+          {gallery.map((item, index) => (
+            <article className="showcase-card" key={item.id}>
+              <div className="showcase-card-top"><strong>Média {index + 1}</strong><button className="link-danger" type="button" onClick={() => setGallery((v) => v.filter((_, i) => i !== index))}>Supprimer</button></div>
+              <AssetPreview image={item.src} video={item.video} label={item.title} />
+              <label>Titre<input value={item.title || ''} onChange={(e) => setGallery((v) => v.map((x, i) => i === index ? { ...x, title: e.target.value } : x))} placeholder="Nom du visuel" /></label>
+              <label>Importer une image<input type="file" accept="image/*" disabled={busy} onChange={(e) => setMedia('gallery', index, e.target.files?.[0], 'src')} /></label>
+              <label>Importer une vidéo<input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={busy} onChange={(e) => setMedia('gallery', index, e.target.files?.[0], 'video')} /></label>
+              <label>Produit associé<select value={item.productId || ''} onChange={(e) => setGallery((v) => v.map((x, i) => i === index ? { ...x, productId: e.target.value } : x))}><option value="">Aucun produit</option>{productOptions.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="showcase-section">
+        <div className="showcase-section-title"><div><h2>Les quatre produits en vitrine</h2><p className="muted">Choisis les quatre produits qui seront affichés dans le bloc principal de la page d’accueil. Chaque carte ouvrira sa fiche produit.</p></div></div>
+        <div className="showcase-featured-grid">
+          {featured.map((id, index) => (
+            <label className="showcase-featured" key={index}><span>Emplacement {index + 1}</span><select value={id} onChange={(e) => setFeatured((v) => v.map((x, i) => i === index ? e.target.value : x))}><option value="">Choisir un produit</option>{productOptions.filter((p) => !featured.includes(p.id) || p.id === id).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>{id && <img src={products.find((p) => p.id === id)?.cover_image_url || ''} alt="" />}</label>
+          ))}
+        </div>
+      </section>
+      <div className="showcase-save-bottom"><button className="btn" type="button" onClick={save} disabled={busy}>{busy ? 'Enregistrement…' : 'Publier les changements'}</button></div>
+    </div>
+  );
+}
