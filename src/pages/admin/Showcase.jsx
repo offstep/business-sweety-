@@ -16,6 +16,30 @@ async function uploadAsset(file, folder) {
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
 
+
+async function loadReusableAssets() {
+  const found = [];
+  const walk = async (prefix = '', depth = 0) => {
+    if (depth > 5 || found.length >= 1500) return;
+    const { data, error } = await sb.storage.from('media').list(prefix, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
+    if (error) throw error;
+    for (const row of data || []) {
+      if (!row.name || row.name === '.emptyFolderPlaceholder') continue;
+      const path = prefix ? prefix + '/' + row.name : row.name;
+      const mime = row.metadata?.mimetype || row.metadata?.mimeType || '';
+      const isVideo = mime.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv)$/i.test(row.name);
+      const isImage = mime.startsWith('image/') || /\.(avif|gif|jpe?g|png|svg|webp)$/i.test(row.name);
+      if (!isVideo && !isImage && !row.id && !row.metadata) await walk(path, depth + 1);
+      else if (isVideo || isImage) {
+        const { data: urlData } = sb.storage.from('media').getPublicUrl(path);
+        found.push({ path, url: urlData.publicUrl, type: isVideo ? 'video' : 'image', name: row.name });
+      }
+    }
+  };
+  await walk();
+  return found;
+}
+
 function AssetPreview({ image, video, label }) {
   if (video) return <video className="showcase-preview" src={video} controls playsInline preload="metadata" aria-label={label || 'Aperçu vidéo'} />;
   if (image) return <img className="showcase-preview" src={image} alt={label || ''} />;
@@ -23,7 +47,7 @@ function AssetPreview({ image, video, label }) {
 }
 
 export default function Showcase() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState([]);\n  const [assets, setAssets] = useState([]);
   const [baseConfig, setBaseConfig] = useState({});
   const [slides, setSlides] = useState([]);
   const [gallery, setGallery] = useState([]);
@@ -60,7 +84,7 @@ export default function Showcase() {
     return () => { alive = false; };
   }, []);
 
-  const productOptions = useMemo(() => products.map((p) => ({ ...p, label: p.name + ' · ' + Number(p.price || 0).toLocaleString('fr-FR') + ' FCFA' })), [products]);
+  useEffect(() => { loadReusableAssets().then(setAssets).catch(() => {}); }, []);\n\n  const productOptions = useMemo(() => products.map((p) => ({ ...p, label: p.name + ' · ' + Number(p.price || 0).toLocaleString('fr-FR') + ' FCFA' })), [products]);
 
   async function setMedia(kind, index, file, field) {
     if (!file) return;
@@ -116,7 +140,7 @@ export default function Showcase() {
         {slides.length === 0 && <p className="showcase-empty">Aucune bannière personnalisée. Ajoute ton premier visuel.</p>}
         {slides.map((slide, index) => (
           <article className="showcase-card" key={slide.id}>
-            <div className="showcase-card-top"><strong>Bannière {index + 1}</strong><button className="link-danger" type="button" onClick={() => setSlides((v) => v.filter((_, i) => i !== index))}>Supprimer</button></div>
+            <div className="showcase-card-top"><strong>Bannière {index + 1}</strong><div className="inline-actions"><button className="btn btn--ghost sm" type="button" disabled={index === 0} onClick={() => setSlides((v) => { const n=[...v]; [n[index-1],n[index]]=[n[index],n[index-1]]; return n; }} aria-label="Monter la bannière">↑</button><button className="btn btn--ghost sm" type="button" disabled={index === slides.length-1} onClick={() => setSlides((v) => { const n=[...v]; [n[index+1],n[index]]=[n[index],n[index+1]]; return n; }} aria-label="Descendre la bannière">↓</button><button className="link-danger" type="button" onClick={() => setSlides((v) => v.filter((_, i) => i !== index))}>Supprimer</button></div></div>
             <AssetPreview image={slide.image} video={slide.videoUrl} label={slide.title} />
             <div className="showcase-fields">
               <label>Titre<input value={slide.title || ''} onChange={(e) => setSlides((v) => v.map((x, i) => i === index ? { ...x, title: e.target.value } : x))} placeholder="Nouvelle collection" /></label>
@@ -124,6 +148,8 @@ export default function Showcase() {
               <label>Sous-titre<input value={slide.subtitle || ''} onChange={(e) => setSlides((v) => v.map((x, i) => i === index ? { ...x, subtitle: e.target.value } : x))} placeholder="Découvre les modèles du moment" /></label>
               <label>Image de bannière<input type="file" accept="image/*" disabled={busy} onChange={(e) => setMedia('slide', index, e.target.files?.[0], 'image')} /></label>
               <label>Vidéo de bannière<input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={busy} onChange={(e) => setMedia('slide', index, e.target.files?.[0], 'videoUrl')} /></label>
+              <label>Réutiliser une image de la médiathèque<select value="" onChange={(e) => { const asset = assets.find((a) => a.url === e.target.value && a.type === 'image'); if (asset) setSlides((v) => v.map((x, i) => i === index ? { ...x, image: asset.url, videoUrl: '' } : x)); }}><option value="">Choisir une image déjà importée…</option>{assets.filter((a) => a.type === 'image').map((a) => <option key={a.path} value={a.url}>{a.path}</option>)}</select></label>
+              <label>Réutiliser une vidéo de la médiathèque<select value="" onChange={(e) => { const asset = assets.find((a) => a.url === e.target.value && a.type === 'video'); if (asset) setSlides((v) => v.map((x, i) => i === index ? { ...x, videoUrl: asset.url, image: '' } : x)); }}><option value="">Choisir une vidéo déjà importée…</option>{assets.filter((a) => a.type === 'video').map((a) => <option key={a.path} value={a.url}>{a.path}</option>)}</select></label>
               <label>Produit associé<select value={slide.productId || ''} onChange={(e) => setSlides((v) => v.map((x, i) => i === index ? { ...x, productId: e.target.value } : x))}><option value="">Aucun produit</option>{productOptions.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
             </div>
           </article>
