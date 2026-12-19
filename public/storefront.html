@@ -96,6 +96,15 @@ header.solid{background:none!important;box-shadow:none;backdrop-filter:none}head
 header nav{gap:4px;margin:0 0 0 24px}header nav a{padding:9px 14px;border-radius:20px;font-size:13px;font-weight:700;transition:background .2s}header nav a:hover,header nav a.on{background:#ffffff2e}header.solid nav a:hover,header.solid nav a.on{background:var(--panel)}
 @media(max-width:760px){header{padding-inline:8px}header .wrap{padding:0 8px 0 10px;gap:6px}.logo{font-size:18px}.mk{width:32px;height:32px}.icons{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.marquee{overflow-x:auto}}
+
+/* Correctif cartes produits : dimensions stables sur mobile, indépendantes des photos */
+.rail{align-items:flex-start}
+.rail>.card{align-self:flex-start;height:auto;min-height:0;flex:0 0 min(250px,72vw)}
+.rail>.card>.card{flex:0 0 auto;min-height:0;height:auto}
+.rail>.card .thumb{width:100%;aspect-ratio:1.2;height:auto;min-height:0;overflow:hidden}
+.rail>.card .thumb img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1.2}
+.rail>.card .buy{margin-top:8px;flex:0 0 auto}
+
 </style></head><body>
 <div class="banner" role="region" aria-label="Bannière principale"><div class="bt" id="mqt" tabindex="0"></div><div class="dots2" id="bd" aria-hidden="true"></div></div>
 <header id="hd"><div class="wrap"><a class="logo" href="#" data-a="top" aria-label="Sweety, accueil"><span class="mk">∞</span>SWEETY</a><nav><a href="#galerie">Galerie</a><a href="#catalogue">Catalogue</a><a href="#marques">Collections</a><a href="#outfit">Outfit</a><a href="#partenaires">Partenaires</a></nav><div class="icons"><button class="iconbtn" data-a="find" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="iconbtn" data-a="favs" aria-label="Favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="iconbtn" data-a="user" aria-label="Mon profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 4-6 7.5-6s6.700 2 7.500 6"/></svg></button><button class="iconbtn" data-a="cart" aria-label="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><span class="badge" aria-hidden="true"><span id="cn">0</span></span></button></div></div></header>
