@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { sb } from '../../lib/supabase';
 import { fcfa } from '../../lib/utils';
 import { Badge, DateFields, Del, Form, Loading, Thumb, Toggle, iso, period, upload, useAdmin, useLoad } from './common';
+import MediaAssetField from './MediaAssetField.jsx';
 
 const SECTIONS = { hero_banner: 'Bannière principale', image_slider: "Slider d'images", carousel: 'Carrousel tactile', categories: 'Catégories', popular: 'Produits populaires', new_arrivals: 'Nouveautés', promotions: 'Promotions', recommendations: 'Recommandations', partner_ads: 'Publicités partenaires', text_image: 'Texte et image', custom_banner: 'Bannière personnalisée', marquee: 'Bandeau défilant', countdown: 'Vente flash (compte à rebours)', features: 'Atouts de la boutique', collage: "Collage d'images flottantes", spotlight: 'Produit à la une', ad_invite: 'Invitation à faire sa publicité', rich_text: 'Texte éditorial', multicolumn: 'Colonnes / avantages', testimonials: 'Témoignages clients', video: 'Vidéo', collection_list: 'Liste de collections', image_with_text: 'Image et texte', featured_collection: 'Collection mise en avant', lookbook: 'Éditorial / Lookbook de marque' };
 
@@ -75,7 +76,7 @@ export function SectionEdit() {
     if (s.type === 'spotlight') out.product_id = f.get('product_id') || '';
     if (s.type === 'featured_collection') out.category_id = f.get('category_id') || '';
     const sectionImageProfile = ['hero_banner', 'custom_banner', 'video'].includes(s.type) ? 'banner' : 'editorial';
-    const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home', sectionImageProfile);
+    const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home', sectionImageProfile); else if (f.get('image_url')) out.image_url = f.get('image_url');
     if (sliders) {
       out.images = c.images.map((im, i) => ({ ...im, link: String(f.get(`imglink${i}`) || '').trim(), product_id: String(f.get(`imgproduct${i}`) || '').trim() || null })).filter((_, i) => f.get(`imgdel${i}`) !== 'on');
       for (const file of f.getAll('images').filter((x) => x?.size)) out.images.push({ url: await upload(file, 'home', s.type === 'lookbook' ? 'editorial' : 'banner'), link: '' });
@@ -117,7 +118,8 @@ export function SectionEdit() {
           <label>Produits : disposition<select name="layout" defaultValue={c.layout ?? ''}><option value="">Grille</option><option value="large">Grandes cartes</option><option value="carousel">Carrousel</option></select></label>
         </div>
         {['hero_banner', 'custom_banner', 'text_image', 'image_with_text', 'video'].includes(s.type) ? <>
-          <label>Image {c.image_url ? '(une image est définie)' : ''}<input name="image" type="file" accept="image/*" /></label>
+          <MediaAssetField name="image_url" label="Choisir une image dans la médiathèque" defaultValue={c.image_url ?? ''} />
+          <label>Ou importer une nouvelle image<input name="image" type="file" accept="image/*" /></label>
           {c.image_url ? <Thumb u={c.image_url} c="img-frame--wide" /> : null}
         </> : null}
         {sliders ? <>
@@ -191,7 +193,7 @@ export function Popups() {
         const delay = parseInt(f.get('delay_seconds'), 10);
         const image = f.get('image');
         const payload = { title: String(f.get('title')).trim(), body: String(f.get('body')).trim() || null,
-          image_url: image?.size ? await upload(image, 'popups', 'campaign') : (editing?.image_url || null),
+          image_url: image?.size ? await upload(image, 'popups', 'campaign') : (f.get('image_url') || editing?.image_url || null),
           button_label: String(f.get('button_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null,
           delay_seconds: Number.isInteger(delay) ? Math.min(60, Math.max(0, delay)) : 3,
           frequency: f.get('frequency'), pages: f.get('pages'), starts_at: iso(f.get('starts_at')), ends_at: iso(f.get('ends_at')) };
@@ -202,7 +204,8 @@ export function Popups() {
       }}>
         <label>Titre<input name="title" required maxLength={80} defaultValue={editing?.title || ''} /></label>
         <label>Message<textarea name="body" rows={3} maxLength={300} defaultValue={editing?.body || ''} /></label>
-        <label>Image (facultatif){editing?.image_url && <Thumb u={editing.image_url} />}<input name="image" type="file" accept="image/*" /></label>
+        <MediaAssetField name="image_url" label="Image du popup — choisir dans la médiathèque" defaultValue={editing?.image_url || ''} />
+        <label>Ou importer une nouvelle image<input name="image" type="file" accept="image/*" /></label>
         <div className="two"><label>Texte du bouton<input name="button_label" placeholder="Voir les offres" defaultValue={editing?.button_label || ''} /></label><label>Lien du bouton<input name="link_url" placeholder="catalogue" defaultValue={editing?.link_url || ''} /></label></div>
         <div className="two">
           <label>S'ouvre après (secondes)<input name="delay_seconds" type="number" min="0" max="60" defaultValue={editing?.delay_seconds ?? 3} /></label>
@@ -245,14 +248,15 @@ export function Ads() {
       <h2>Créer un panneau publicitaire / une campagne</h2>
       <Form className="float-card form-col" reset onSubmit={async (f) => {
         const { error } = await sb.from('ads').insert({ business_name: String(f.get('business_name')).trim(), title: String(f.get('title')).trim(), description: String(f.get('description')).trim() || null,
-          image_url: await upload(f.get('image'), 'ads', 'campaign'), logo_url: await upload(f.get('logo'), 'ads', 'other'), cta_label: String(f.get('cta_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null,
+          image_url: (f.get('image')?.size ? await upload(f.get('image'), 'ads', 'campaign') : f.get('image_url')) || null, logo_url: (f.get('logo')?.size ? await upload(f.get('logo'), 'ads', 'other') : f.get('logo_url')) || null, cta_label: String(f.get('cta_label')).trim() || null, link_url: String(f.get('link_url')).trim() || null,
           format: f.get('format'), sector: f.get('sector') || 'Tous secteurs', placement: String(f.get('placement')).trim() || 'accueil', starts_at: iso(f.get('starts_at')), ends_at: iso(f.get('ends_at')), is_active: true });
         if (error) throw error; note('Publicité créée.'); reload();
       }}>
         <div className="two"><label>Nom du commerce / annonceur<input name="business_name" required /></label><label>Secteur d’activité<select name="sector">{SECTORS.map((s) => <option key={s} value={s}>{s}</option>)}</select></label></div>
         <label>Titre<input name="title" required /></label>
         <label>Description<textarea name="description" rows={3} /></label>
-        <div className="two"><label>Image publicitaire<input name="image" type="file" accept="image/*" /></label><label>Logo<input name="logo" type="file" accept="image/*" /></label></div>
+        <div className="two"><MediaAssetField name="image_url" label="Image publicitaire — médiathèque" /><MediaAssetField name="logo_url" label="Logo — médiathèque" /></div>
+        <div className="two"><label>Ou importer une image<input name="image" type="file" accept="image/*" /></label><label>Ou importer un logo<input name="logo" type="file" accept="image/*" /></label></div>
         <div className="two"><label>Texte du bouton<input name="cta_label" placeholder="Réserver" /></label><label>Lien de destination<input name="link_url" type="url" placeholder="https://" /></label></div>
         <div className="two">
           <label>Format<select name="format">{Object.entries(FL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -275,14 +279,15 @@ export function Settings() {
       <h1>Paramètres</h1>
       <Form key={version} className="float-card form-col" onSubmit={async (f) => {
         const phone = String(f.get('whatsapp_number')).replace(/\D/g, '');
-        const logo = await upload(f.get('logo'), 'logo', 'other');
+        const logo = f.get('logo')?.size ? await upload(f.get('logo'), 'logo', 'other') : f.get('logo_url');
         const { error } = await sb.from('settings').update({ shop_name: String(f.get('shop_name')).trim(), whatsapp_number: phone || null, low_stock_threshold: parseInt(f.get('low_stock_threshold'), 10) || 0, ...(logo ? { logo_url: logo } : {}) }).eq('id', 1);
         if (error) throw error; note('Paramètres enregistrés.'); reload();
       }}>
         <label>Nom de la boutique<input name="shop_name" defaultValue={s.shop_name || 'Sweety Business'} required /></label>
         <label>Numéro WhatsApp (format international, sans +)<input name="whatsapp_number" inputMode="numeric" defaultValue={s.whatsapp_number ?? ''} placeholder="2250700000000" /></label>
         <label>Seuil global « Bientôt épuisé »<input name="low_stock_threshold" type="number" min="0" defaultValue={s.low_stock_threshold ?? 5} /></label>
-        <label>Logo<input name="logo" type="file" accept="image/*" /></label>{s.logo_url ? <Thumb u={s.logo_url} /> : null}
+        <MediaAssetField name="logo_url" label="Logo — choisir dans la médiathèque" defaultValue={s.logo_url || ''} />
+        <label>Ou importer un nouveau logo<input name="logo" type="file" accept="image/*" /></label>{s.logo_url ? <Thumb u={s.logo_url} /> : null}
         <button className="btn" type="submit">Enregistrer</button>
       </Form>
     </>
