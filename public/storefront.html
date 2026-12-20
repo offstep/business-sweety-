@@ -97,68 +97,28 @@ header nav{gap:4px;margin:0 0 0 24px}header nav a{padding:9px 14px;border-radius
 @media(max-width:760px){header{padding-inline:8px}header .wrap{padding:0 8px 0 10px;gap:6px}.logo{font-size:18px}.mk{width:32px;height:32px}.icons{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.marquee{overflow-x:auto}}
 
-/* Cartes catalogue : visuels horizontaux bord à bord, cadrage homogène */
-.rail>.card{flex:0 0 min(280px,78vw);width:min(280px,78vw);height:auto;align-self:flex-start}
-.rail>.card>.card{padding:14px;overflow:hidden}
-.rail>.card .thumb{display:block;position:relative;width:calc(100% + 28px);height:auto;aspect-ratio:1.18;margin:-14px -14px 10px;overflow:hidden;background:#f1eee8;border-radius:0}
-.rail>.card .thumb img{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;object-position:center;transform:none;filter:none}
-.rail>.card .thumb svg{display:block;width:100%;height:100%;object-fit:contain;transform:none;filter:none}
+/* Cartes catalogue — image plein cadre, produit entier et proportions constantes */
+.rail{align-items:stretch}
+.rail>.card{flex:0 0 min(280px,78vw);width:min(280px,78vw);height:auto;align-self:stretch;min-width:0}
+.rail>.card>.card{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:auto;padding:14px;gap:0;overflow:hidden}
+.rail>.card .thumb{position:relative;display:grid;place-items:center;width:calc(100% + 28px);height:auto;min-height:0;aspect-ratio:1.08;margin:-14px -14px 12px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#fff 0%,#f7f5f1 58%,#efede8 100%);border-radius:0}
+.rail>.card .thumb img{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;padding:12px;box-sizing:border-box;object-fit:contain!important;object-position:center;transform:none;filter:drop-shadow(0 9px 8px #00000012)}
+.rail>.card .thumb svg{display:block;width:88%;height:88%;object-fit:contain;transform:none;filter:drop-shadow(0 9px 8px #00000012)}
+.rail>.card>.card>.name{display:block;margin:0 0 5px;padding:0 1px;font-size:15px;line-height:1.35;font-weight:800}
+.rail>.card>.card>.type{display:block;margin:0 0 12px;padding:0 1px;font-size:12px;line-height:1.4}
+.rail>.card .buy{display:flex;align-items:center;gap:10px;margin-top:auto;flex:0 0 auto;padding:0 14px 14px}
+.rail>.card .heart{width:42px;height:42px;min-width:42px;min-height:42px;display:grid;place-items:center;border-radius:50%;background:var(--card);box-shadow:0 3px 12px #00000012}
+.rail>.card .cartico{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:14px}
+.rail>.card>.card:focus-visible,.rail>.card .heart:focus-visible,.rail>.card .cartico:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(max-width:600px){
  .rail>.card{flex-basis:min(300px,82vw);width:min(300px,82vw)}
- .rail>.card .thumb{aspect-ratio:1.12}
+ .rail>.card .thumb{aspect-ratio:1.04}
+ .rail>.card .thumb img{padding:10px}
 }
-
-/* Options produit sous la galerie, juste au-dessus du swipe */
-.variant-picker{display:grid;gap:14px;margin:2px 0 0}
-.variant-group{display:grid;gap:8px}
-.variant-heading{display:flex;align-items:baseline;gap:10px}
-.variant-heading b{font-size:14px}
-.variant-heading span{margin-left:auto;color:var(--dim);font-size:12px}
-.variant-picker .vs{position:static;display:flex;flex-wrap:wrap;gap:8px}
-.variant-picker .vs .chip{width:auto;min-width:44px;min-height:42px;padding:0 13px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:700}
-.variant-picker .vs .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.variant-picker .dots{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.variant-picker .dot{position:relative;width:30px;height:30px;flex:none;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}
-.variant-picker .dot.on{box-shadow:0 0 0 2px var(--ink)}
-.variant-picker .variant-caption{margin:0}
-.variant-picker .variant-caption span{margin:0}
-
-/* Correctif cartes produits : dimensions stables sur mobile, indépendantes des photos */
-.rail{align-items:flex-start}
-.rail>.card{align-self:flex-start;height:auto;min-height:0;flex:0 0 min(250px,72vw)}
-.rail>.card>.card{flex:0 0 auto;min-height:0;height:auto}
-.rail>.card .thumb{width:100%;aspect-ratio:1.2;height:auto;min-height:0;overflow:hidden}
-.rail>.card .thumb img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1.2}
-.rail>.card .buy{margin-top:8px;flex:0 0 auto}
-
-
-/* Fiche produit mobile : galerie pleine largeur */
-@media(max-width:600px){
-  #pd{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
-  #pd .pad{width:100%;min-height:100%;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px}
-  #pd .stagep{flex:none;width:calc(100% + 32px);margin:0 -16px;height:min(64dvh,620px);min-height:320px;border-radius:0;background:#f1eee8}
-  #pd .pslides>div{padding:0;width:100%;height:100%}
-  #pd .pslides img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center}
-  #pd .stagep .vs{left:10px;top:12px}
-  #pd .stagep .sd{right:10px;top:12px;bottom:12px}
+@media(prefers-reduced-motion:no-preference){
+ .rail>.card .thumb img{transition:filter .2s ease}
+ .rail>.card:hover .thumb img{filter:drop-shadow(0 13px 11px #00000018)}
 }
-
-
-/* Pastilles de couleur : teintes réelles et sélection lisible */
-#pd .dots{display:flex;flex-direction:column;gap:12px;align-items:center}
-#pd .dot{appearance:none;display:block;width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;background-color:var(--swatch,#c9c4ba);border:3px solid var(--card);box-shadow:0 0 0 1px #8b867d;position:relative}
-#pd .dot.on{box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--card)}
-#pd .variant-swatch{background-color:var(--swatch,#c9c4ba)}
-
-/* Espace membre */
-#ud{margin:0 0 0 auto;height:100%;max-height:100%;width:min(94vw,440px);border-radius:32px 0 0 32px}
-.account-head{display:flex;align-items:center;gap:12px}.account-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-size:22px;font-weight:800}.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:var(--panel);border-radius:16px}.account-tabs button{padding:11px;border-radius:12px;font-weight:700;color:var(--dim)}.account-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px #00000010}.account-form{display:grid;gap:12px}.account-field{display:grid;gap:6px;font-size:13px;font-weight:700}.account-field input{width:100%;min-height:50px;padding:0 15px;border:1px solid var(--line);border-radius:14px;background:var(--card);outline:none}.account-field input:focus{border-color:var(--ink)}.account-submit{width:100%;justify-content:center;min-height:52px}.google-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--line);border-radius:28px;background:var(--card);font-weight:700}.google-btn svg{width:20px;height:20px}.account-divider{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12px}.account-divider:before,.account-divider:after{content:'';height:1px;background:var(--line);flex:1}.account-message{min-height:18px;color:#b45309;font-size:13px}.account-note{font-size:12px;color:var(--dim);text-align:center}
-
-.banner-kicker{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;margin-bottom:4px}.banner-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;padding:10px 17px;border-radius:24px;background:#fff;color:#151515;font-size:12px;font-weight:800;cursor:pointer;pointer-events:auto}.mi .cap{z-index:2;pointer-events:none}.mi .banner-cta{pointer-events:auto}
-
-/* Cartes produits : montrer le produit entier sans recadrage excessif */
-.rail>.card .thumb{display:grid;place-items:center;background:#f4f1eb;overflow:hidden}
-.rail>.card .thumb img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;transform:none;filter:none}
 </style></head><body>
 <div class="banner" role="region" aria-label="Bannière principale"><div class="bt" id="mqt" tabindex="0"></div><div class="dots2" id="bd" aria-hidden="true"></div></div>
 <header id="hd"><div class="wrap"><a class="logo" href="#" data-a="top" aria-label="Sweety, accueil"><span class="mk">∞</span>SWEETY</a><nav><a href="#galerie">Galerie</a><a href="#catalogue">Catalogue</a><a href="#marques">Collections</a><a href="#outfit">Outfit</a><a href="#partenaires">Partenaires</a></nav><div class="icons"><button class="iconbtn" data-a="find" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="iconbtn" data-a="favs" aria-label="Favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="iconbtn" data-a="user" aria-label="Mon profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 4-6 7.5-6s6.700 2 7.500 6"/></svg></button><button class="iconbtn" data-a="cart" aria-label="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><span class="badge" aria-hidden="true"><span id="cn">0</span></span></button></div></div></header>
