@@ -539,3 +539,9 @@
 .admin .float-card.block.head:has(.sup2) .sup2>div>strong{font-size:15px}
 .admin .float-card.block.head:has(.sup2) .sup2>div>.muted:last-child{font-weight:700;color:var(--blue)}
 @media(max-width:600px){.admin .float-card.block.head:has(.sup2){align-items:stretch;flex-direction:column}.admin .float-card.block.head:has(.sup2) .mini--lg{width:100%;height:150px}}
+
+/* Navigation tactile dans l’éditeur de médias */
+.admin .media-detail-main{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.admin .media-detail-main:active{cursor:grabbing}
+.admin .media-detail-main:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.admin .media-detail-main img,.admin .media-detail-main video{-webkit-user-drag:none;user-select:none}
