@@ -30,12 +30,15 @@ function containsMediaReference(value, candidates) {
   return false;
 }
 
-export function findMediaReferences({ path, url, config, products = [], productImages = [] }) {
+export function findMediaReferences({ path, url, config, products = [], productImages = [], additionalSources = [] }) {
   const candidates = [...new Set([normalizeReference(path), normalizeReference(url)].filter(Boolean))];
   if (!candidates.length) return [];
   const references = [];
   if (containsMediaReference(config, candidates)) references.push('Contenus de la vitrine');
   if (products.some((row) => containsMediaReference(row, candidates))) references.push('Images des produits');
   if (productImages.some((row) => containsMediaReference(row, candidates))) references.push('Galeries des produits');
+  for (const source of additionalSources) {
+    if ((source.rows || []).some((row) => containsMediaReference(row, candidates))) references.push(source.label);
+  }
   return references;
 }
