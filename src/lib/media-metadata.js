@@ -11,7 +11,7 @@ export function normalizeMediaMetadata(value) {
 }
 
 function normalizeReference(value) {
-  return String(value || '').trim().replace(/\\/g, '/').replace(/^\\/+/, '').split(/[?#]/, 1)[0];
+  return String(value || '').trim().replace(/\\/g, '/').replace(/^\/+/, '').split(/[?#]/, 1)[0];
 }
 
 function containsMediaReference(value, candidates) {
