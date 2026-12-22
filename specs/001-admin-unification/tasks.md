@@ -34,13 +34,13 @@
 
 ## Phase 6 — Security and release convergence
 - [ ] T019 Complete inventory of all live RLS policies and grants — Supabase project — policy-by-policy evidence for all 30 tables.
-- [ ] T020 Remove unnecessary DDL-level grants and harden security-definer functions — `supabase/migrations/**` — privilege tests, advisor review and rollback.
+- [ ] T020 Complete remaining security hardening, including Supabase-owned default ACLs and function-grant review — `supabase/migrations/**` — privilege tests, advisor review and rollback.
 - [x] T023 [US2] Add admin-only Storage SELECT and DELETE policies for the `media` bucket — `supabase/migrations/20261222095040_add_admin_media_read_delete_policies.sql` — verified both live policies in `pg_policies`.
 - [x] T024 Version all currently deployed Edge Function source and config — `supabase/functions/**`, `supabase/config.toml` — compared `orders-create` byte-for-byte and retrieved other deployed sources.
 - [ ] T025 Reconcile 16 historical migrations missing from GitHub — `supabase/migrations/**` — compare with remote history; no reset or baseline without approval.
 - [ ] T026 Enable leaked-password protection in Supabase Auth — project Auth settings — confirm setting and retest sign-up/password update.
 - [ ] T027 Add abuse controls / idempotency for guest checkout and public ad-event tracking — Edge Functions / SQL — load/rate-limit tests.
-- [ ] T028 Add order-status transition matrix and auditable status history — orders RPC / schema / admin UI — regression and concurrency tests.
+- [ ] T028 Add order-status transition matrix and auditable status history — orders RPC / schema / admin UI — regression and concurrency tests.\n- [x] T029 Pin SECURITY DEFINER search paths to trusted schemas — migration `20261222095220_pin_security_definer_function_search_paths.sql` — verified all four functions use `pg_catalog, public`.\n- [x] T030 Revoke excess DDL-level grants on existing public tables and postgres-owned defaults — migration `20261222095245_revoke_excess_public_table_privileges.sql` — verified zero affected public tables for sampled role privileges.\n- [ ] T031 Resolve excess default privileges owned by `supabase_admin` — owner-level grant review — no permissions changed because current role lacks authority.
 - [ ] T021 Run full Spec Kit analyze/converge and release checklist — `specs/001-admin-unification/**` — evidence report.
 - [ ] T022 Production deployment and live smoke tests — owner approval required — workflow success + manual checks.
 
