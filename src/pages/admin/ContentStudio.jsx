@@ -27,7 +27,7 @@ function SectionPreview({ section }) {
 }
 
 export default function ContentStudio() {
-  const { note, fail } = useAdmin();
+  const { note } = useAdmin();
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -38,10 +38,10 @@ export default function ContentStudio() {
   const load = useCallback(async () => {
     setLoading(true); setError('');
     const { data, error: queryError } = await sb.from('home_sections').select('*').order('position', { ascending: true });
-    if (queryError) { setError(queryError.message || 'Impossible de charger les sections.'); fail(queryError); }
+    if (queryError) setError(queryError.message || 'Impossible de charger les sections.');
     else setSections(data || []);
     setLoading(false);
-  }, [fail]);
+  }, []);
 
   useEffect(() => { load(); }, [load]);
 
@@ -96,7 +96,7 @@ export default function ContentStudio() {
       const { error: insertError } = await sb.from('home_sections').insert({
         type: section.type,
         title: section.title ? `${section.title} — copie` : null,
-        config: structuredClone(section.config || {}),
+        config: JSON.parse(JSON.stringify(section.config || {})),
         position,
         is_visible: false,
       });
