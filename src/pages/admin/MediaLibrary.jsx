@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sb } from '../../lib/supabase.js';
+import { findMediaReferences, normalizeMediaMetadata } from '../../lib/media-metadata.js';
 import { imageProfileForCategory, inspectImageFile, imageFitWarning } from '../../lib/image-guidelines.js';
 
 const BUCKET = 'media';
@@ -60,6 +61,8 @@ export default function MediaLibrary() {
   const [editorTitle, setEditorTitle] = useState('');
   const [editorDescription, setEditorDescription] = useState('');
   const [editorIndex, setEditorIndex] = useState(0);
+  const [editorOriginal, setEditorOriginal] = useState({ title: '', description: '' });
+  const gestureStart = useRef(null);
 
   const loadMedia = useCallback(async () => {
     setLoading(true);
@@ -186,6 +189,31 @@ export default function MediaLibrary() {
     }
   }
 
+  async function openEditor(item, index = items.findIndex((entry) => entry.path === item.path)) {
+    setError(''); setNotice('');
+    try {
+      const { data, error: readError } = await sb.from('storefront_visuals').select('config').eq('id', 'home').maybeSingle();
+      if (readError) throw readError;
+      const metadata = normalizeMediaMetadata(data?.config?.media_metadata?.[item.path]);
+      setEditorItem(item);
+      setEditorIndex(Math.max(0, index));
+      setEditorTitle(metadata.title);
+      setEditorDescription(metadata.description);
+      setEditorOriginal(metadata);
+    } catch (e) {
+      setError(safeError(e, 'Impossible de charger les informations de ce média. Réessaie avant toute modification.'));
+    }
+  }
+
+  function moveEditor(delta) {
+    if (!editorItem) return;
+    const dirty = editorTitle !== editorOriginal.title || editorDescription !== editorOriginal.description;
+    if (dirty && !window.confirm('Tes modifications ne sont pas enregistrées. Les abandonner pour passer au média suivant ?')) return;
+    const nextIndex = Math.max(0, Math.min(items.length - 1, editorIndex + delta));
+    const next = items[nextIndex];
+    if (next && next.path !== editorItem.path) openEditor(next, nextIndex);
+  }
+
   async function saveMediaDetails() {
     if (!editorItem) return;
     setBusy(true); setError('');
@@ -196,7 +224,9 @@ export default function MediaLibrary() {
       const media_metadata = { ...(config.media_metadata || {}), [editorItem.path]: { title: editorTitle, description: editorDescription } };
       const { error: saveError } = await sb.from('storefront_visuals').upsert({ id: 'home', config: { ...config, media_metadata }, updated_at: new Date().toISOString() }, { onConflict: 'id' });
       if (saveError) throw saveError;
-      setNotice('Titre et description enregistrés.'); setEditorItem(null);
+      const saved = { title: editorTitle, description: editorDescription };
+      setEditorOriginal(saved);
+      setNotice('Titre et description enregistrés.');
     } catch (e) { setError(safeError(e, 'Impossible d’enregistrer les informations.')); }
     finally { setBusy(false); }
   }
@@ -223,12 +253,35 @@ export default function MediaLibrary() {
   }
 
   async function deleteMedia(item) {
-    if (!window.confirm(`Supprimer définitivement « ${item.name} » ? Cette action ne peut pas être annulée.`)) return;
-    setError(''); setNotice('');
-    const { error: removeError } = await sb.storage.from(BUCKET).remove([item.path]);
-    if (removeError) return setError(safeError(removeError, 'Suppression impossible.'));
-    setItems((current) => current.filter((x) => x.path !== item.path));
-    setNotice('Fichier supprimé de la médiathèque.');
+    if (!window.confirm(`Vérifier les références puis supprimer « ${item.name} » ?`)) return;
+    setError(''); setNotice(''); setBusy(true);
+    try {
+      const [visuals, products, productImages] = await Promise.all([
+        sb.from('storefront_visuals').select('config').eq('id', 'home').maybeSingle(),
+        sb.from('products').select('cover_image_url'),
+        sb.from('product_images').select('url'),
+      ]);
+      const failed = [visuals, products, productImages].find((result) => result.error);
+      if (failed) throw failed.error;
+      const references = findMediaReferences({
+        path: item.path,
+        url: item.url,
+        config: visuals.data?.config || {},
+        products: products.data || [],
+        productImages: productImages.data || [],
+      });
+      if (references.length) {
+        setError(`Suppression bloquée : ce média est encore utilisé dans ${references.join(', ')}. Remplace d’abord ces visuels.`);
+        return;
+      }
+      const { error: removeError } = await sb.storage.from(BUCKET).remove([item.path]);
+      if (removeError) throw removeError;
+      setItems((current) => current.filter((x) => x.path !== item.path));
+      if (editorItem?.path === item.path) setEditorItem(null);
+      setNotice('Fichier supprimé de la médiathèque.');
+    } catch (e) {
+      setError(safeError(e, 'Vérification des références impossible : suppression refusée par sécurité.'));
+    } finally { setBusy(false); }
   }
 
   return (
@@ -271,8 +324,10 @@ export default function MediaLibrary() {
 
       {editorItem && <section className="media-detail-editor">
         <div className="media-detail-backdrop">{items.filter((x) => x.path !== editorItem.path && x.type === 'image').slice(0, 5).map((x) => <img key={x.path} src={x.url} alt="" />)}</div>
-        <div className="media-detail-head"><span>ÉDITION DU MÉDIA · {editorIndex + 1} / {items.length}</span><div className="inline-actions"><button className="btn btn--ghost sm" type="button" disabled={editorIndex <= 0} onClick={() => { const next = items[editorIndex - 1]; setEditorIndex(editorIndex - 1); setEditorItem(next); setEditorTitle(''); setEditorDescription(''); }}>←</button><button className="btn btn--ghost sm" type="button" disabled={editorIndex >= items.length - 1} onClick={() => { const next = items[editorIndex + 1]; setEditorIndex(editorIndex + 1); setEditorItem(next); setEditorTitle(''); setEditorDescription(''); }}>→</button><button className="btn btn--ghost sm" type="button" onClick={() => setEditorItem(null)}>Fermer ×</button></div></div>
-        <div className="media-detail-main">{editorItem.type === 'video' ? <video src={editorItem.url} controls /> : <img src={editorItem.url} alt={editorItem.name} />}</div>
+        <div className="media-detail-head"><span>ÉDITION DU MÉDIA · {editorIndex + 1} / {items.length}</span><div className="inline-actions"><button className="btn btn--ghost sm" type="button" disabled={editorIndex <= 0 || busy} onClick={() => moveEditor(-1)} aria-label="Média précédent">←</button><button className="btn btn--ghost sm" type="button" disabled={editorIndex >= items.length - 1 || busy} onClick={() => moveEditor(1)} aria-label="Média suivant">→</button><button className="btn btn--ghost sm" type="button" onClick={() => { const dirty = editorTitle !== editorOriginal.title || editorDescription !== editorOriginal.description; if (!dirty || window.confirm('Abandonner les modifications non enregistrées ?')) setEditorItem(null); }}>Fermer ×</button></div></div>
+        <div className="media-detail-main" tabIndex={0} role="group" aria-label="Aperçu du média. Glisse à gauche ou à droite pour naviguer." onPointerDown={(e) => { gestureStart.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={(e) => { if (!gestureStart.current) return; const dx = e.clientX - gestureStart.current.x; const dy = e.clientY - gestureStart.current.y; gestureStart.current = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) moveEditor(dx < 0 ? 1 : -1); }} onPointerCancel={() => { gestureStart.current = null; }} onKeyDown={(e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); moveEditor(e.key === 'ArrowRight' ? 1 : -1); } }}>
+          {editorItem.type === 'video' ? <video src={editorItem.url} controls /> : <img src={editorItem.url} alt={editorItem.name} />}
+        </div>
         <div className="media-detail-form"><strong>{editorItem.name}</strong><label>Titre<input value={editorTitle} onChange={(e) => setEditorTitle(e.target.value)} placeholder="Titre de l’image" /></label><label>Description<textarea rows="3" value={editorDescription} onChange={(e) => setEditorDescription(e.target.value)} placeholder="Description du visuel" /></label><button className="btn" type="button" disabled={busy} onClick={saveMediaDetails}>Enregistrer</button></div>
       </section>}
 
@@ -298,7 +353,7 @@ export default function MediaLibrary() {
                 <strong title={item.name}>{item.name}</strong>
                 <small>{item.category} · {humanSize(item.size)}</small>
                 <div className="media-card-actions">
-                  <button className="btn btn--ghost sm" type="button" onClick={() => copyUrl(item.url)}>Copier l’adresse</button><button className="btn btn--ghost sm" type="button" title="Modifier le titre et la description" onClick={() => { setEditorIndex(items.findIndex((x) => x.path === item.path)); setEditorItem(item); setEditorTitle(''); setEditorDescription(''); }}>⚙️</button>
+                  <button className="btn btn--ghost sm" type="button" onClick={() => copyUrl(item.url)}>Copier l’adresse</button><button className="btn btn--ghost sm" type="button" title="Modifier le titre et la description" onClick={() => openEditor(item)}>⚙️</button>
                   <button className="link-danger" type="button" onClick={() => deleteMedia(item)}>Supprimer</button>
                 </div>
               </div>
