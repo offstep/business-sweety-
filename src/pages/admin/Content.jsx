@@ -56,9 +56,12 @@ export function SectionEdit() {
   const { id } = useParams();
   const { note } = useAdmin();
   const { data, version, reload } = useLoad(async () => {
-    const { data: s } = await sb.from('home_sections').select('*').eq('id', id).maybeSingle();
-    const { data: prods } = ['spotlight','image_slider','carousel'].includes(s?.type) ? await sb.from('products').select('id, name').eq('is_active', true).order('name') : { data: [] };
-    const { data: cats } = s?.type === 'featured_collection' ? await sb.from('categories').select('id, name').eq('is_active', true).order('position') : { data: [] };
+    const { data: s, error: sectionError } = await sb.from('home_sections').select('*').eq('id', id).maybeSingle();
+    if (sectionError) throw sectionError;
+    const { data: prods, error: productsError } = ['spotlight','image_slider','carousel'].includes(s?.type) ? await sb.from('products').select('id, name').eq('is_active', true).order('name') : { data: [], error: null };
+    if (productsError) throw productsError;
+    const { data: cats, error: categoriesError } = s?.type === 'featured_collection' ? await sb.from('categories').select('id, name').eq('is_active', true).order('position') : { data: [], error: null };
+    if (categoriesError) throw categoriesError;
     return { s, prods, cats };
   }, [id]);
   if (!data) return <Loading />;
