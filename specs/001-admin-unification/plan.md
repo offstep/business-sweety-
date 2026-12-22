@@ -89,7 +89,14 @@ Appliquer le Spec Kit dans le dépôt puis livrer par tranches vérifiables. La 
 - Manual checks still required for Supabase RLS/Storage, touch swipe, auth, checkout and public storefront.
 - A green build is not proof of production RLS or payment behavior.
 
-## Live Supabase audit findings\n- 30/30 public tables have RLS enabled.\n- Excess `TRUNCATE`, `REFERENCES`, `TRIGGER`, `MAINTAIN` grants were removed from existing public tables for anon/authenticated and postgres-owned defaults. Supabase-admin-owned defaults remain unresolved.\n- Security Advisor: 2 anon-executable and 3 authenticated-executable SECURITY DEFINER warnings, leaked-password protection disabled, 83 multiple-permissive-policy findings, 18 unindexed foreign keys, 2 RLS init-plan warnings, 1 unused index.\n- Live migration history contains 27 entries; only 11 migration SQL files are currently present in the repo. Recover 16 missing files before any reset/baseline operation.\n- Live Edge Functions: `orders-create`, `mtn-payment-proof`, `sebpay-checkout`, `sebpay-webhook`. Missing deployed source was synced to GitHub.\n\n## Rollout, migration and rollback
+## Live Supabase audit findings
+- 30/30 public tables have RLS enabled.
+- Excess `TRUNCATE`, `REFERENCES`, `TRIGGER`, `MAINTAIN` grants were removed from existing public tables for anon/authenticated and postgres-owned defaults. Supabase-admin-owned defaults remain unresolved.
+- Security Advisor: 2 anon-executable and 3 authenticated-executable SECURITY DEFINER warnings, leaked-password protection disabled, 83 multiple-permissive-policy findings, 18 unindexed foreign keys, 2 RLS init-plan warnings, 1 unused index.
+- Live migration history contains 27 entries; only 11 migration SQL files are currently present in the repo. Recover 16 missing files before any reset/baseline operation.
+- Live Edge Functions: `orders-create`, `mtn-payment-proof`, `sebpay-checkout`, `sebpay-webhook`. Missing deployed source was synced to GitHub.
+
+## Rollout, migration and rollback
 
 - Tranche 1 avoids database schema changes; it uses existing JSON configuration.
 - Roll back the source commit if media editor regression appears; uploaded files are not altered by code rollback.
