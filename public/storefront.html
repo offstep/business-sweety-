@@ -255,12 +255,12 @@ async function loadCatalog(){
 
 const shoe=(c1,c2,n)=>`<svg viewBox="0 0 220 110" role="img" aria-label="${n}"><path d="M8 80c0-7 4-10 11-10h160c14 0 26 7 28 17 0 7-5 10-12 10H22c-9 0-14-7-14-17z" fill="${c2}"/><path d="M20 72c3-26 9-48 16-52 9-4 24 7 37 11 9 3 20 2 28 0 12 2 25 16 43 24 16 4 28 9 28 17z" fill="${c1}" stroke="#0002" stroke-width="2"/><path d="M82 32l14 14M94 28l14 14M106 28l12 12" stroke="#0004" stroke-width="3" stroke-linecap="round"/></svg>`;
 const cap=(c1,c2,n)=>`<svg viewBox="0 0 220 110" role="img" aria-label="${n}"><rect x="50" y="26" width="120" height="58" rx="26" fill="${c1}"/><path d="M40 78c40 10 120 10 150-2 6 18-30 24-80 24s-76-8-70-22z" fill="${c2}"/></svg>`;
-const art=(p,v=0)=>p?.images?.length?`<img src="${p.images[Math.min(v,p.images.length-1)]}" alt="${p.name}" loading="lazy" style="width:100%;height:100%;object-fit:contain">`:p?(p.noSize?cap:shoe)(...p.v[v],p.name):'';
+const art=(p,v=0)=>p?.images?.length?`<img src="${safeText(p.images[Math.min(v,p.images.length-1)])}" alt="${safeText(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:contain">`:p?(p.noSize?cap:shoe)(...p.v[v],safeText(p.name)):'';
 const S={use:'Tout',q:'',fav:[],cart:[],look:{shoe:'p1',cap:'a1',bag:'a3'},v:0,sel:null};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};S.cart=load('sw-cart');S.fav=load('sw-fav');
 const save=()=>{try{localStorage.setItem('sw-cart',JSON.stringify(S.cart));localStorage.setItem('sw-fav',JSON.stringify(S.fav))}catch(e){}};
 const total=()=>S.cart.reduce((n,l)=>n+(P(l.id)?.price||0)*l.q,0),count=()=>S.cart.reduce((n,l)=>n+l.q,0);
-const card=p=>`<div class="card tilt" style="padding:0"><button class="card" style="border:0" data-a="open:${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:'<span class="tag" style="visibility:hidden">.</span>'}<div class="thumb">${art(p)}</div><span class="name">${p.name}</span><span class="type">${CONFIG.typeLabel[p.use]||p.use}</span></button><button class="heart" data-a="fav:${p.id}" aria-label="Favori" aria-pressed="${S.fav.includes(p.id)}">${S.fav.includes(p.id)?'\u2665':'\u2661'}</button><div class="buy" style="padding:0 14px 14px"><span class="price">${money(p.price)}</span><button class="cartico" data-a="open:${p.id}" aria-label="Choisir ${p.name}">+</button></div></div>`;
+const card=p=>`<div class="card tilt" style="padding:0"><button class="card" style="border:0" data-a="open:${safeText(p.id)}">${p.tag?`<span class="tag">${safeText(p.tag)}</span>`:'<span class="tag" style="visibility:hidden">.</span>'}<div class="thumb">${art(p)}</div><span class="name">${safeText(p.name)}</span><span class="type">${safeText(CONFIG.typeLabel[p.use]||p.use)}</span></button><button class="heart" data-a="fav:${safeText(p.id)}" aria-label="Favori" aria-pressed="${S.fav.includes(p.id)}">${S.fav.includes(p.id)?'\u2665':'\u2661'}</button><div class="buy" style="padding:0 14px 14px"><span class="price">${money(p.price)}</span><button class="cartico" data-a="open:${safeText(p.id)}" aria-label="Choisir ${safeText(p.name)}">+</button></div></div>`;
 function drawShop(){const list=CONFIG.products.filter(p=>(S.use=='Tout'||(S.use=='Favoris'?S.fav.includes(p.id):p.use==S.use))&&(!S.q||`${p.name} ${p.brand} ${p.use}`.toLowerCase().includes(S.q)));
  $('grid').innerHTML=[...CONFIG.uses,'Accessoires'].map(u=>{const l=list.filter(p=>p.use==u);return l.length?`<div class="rowt"><span>${u}</span><small>${l.length} article${l.length>1?'s':''}</small></div><div class="rail">${l.map(card).join('')}</div>`:''}).join('')||'<p class="type">Aucun article pour cette recherche.</p>';
  const chips=(a,k)=>a.map(u=>`<button class="chip${S.use==u?' on':''}" data-a="${k}:${u}">${u}</button>`).join('');
@@ -279,6 +279,85 @@ function drawOutfit(){
  const L=S.look,opt=(k,ids)=>`<div class="chips">${ids.map(id=>`<button class="chip${L[k]==id?' on':''}" data-a="look:${k}:${id}">${P(id).name}</button>`).join('')}</div>`;
  const chosen=[L.shoe,L.cap].filter(Boolean).map(P).filter(Boolean),sum=chosen.reduce((n,p)=>n+p.price,0);
  $('ob').innerHTML=`<div class="row" style="justify-content:center;flex-wrap:wrap">${chosen.map(p=>`<div style="width:130px">${art(p)}</div>`).join('')}</div><b>Chaussures</b>${opt('shoe',shoes.slice(0,6).map(p=>p.id))}<b>Accessoire</b>${opt('cap',accessories.slice(0,6).map(p=>p.id))}<div class="row"><b class="grow">Total : ${money(sum)}</b><button class="pill" data-a="addlook">Ajouter l’outfit</button></div>`;
+}
+const sectionHref=value=>{
+ const raw=String(value||'').trim();
+ if(!raw||raw==='catalogue'||raw==='/catalogue')return '#catalogue';
+ if(raw.startsWith('#'))return raw;
+ try{const url=new URL(raw,location.href);return ['http:','https:'].includes(url.protocol)?url.href:'#catalogue'}catch{return '#catalogue'}
+};
+const sectionLines=value=>String(value||'').split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+const sectionHeading=(title,subtitle,eyebrow='')=>`<div class="dynamic-heading">${eyebrow?`<small>${safeText(eyebrow)}</small>`:''}<h2>${safeText(title)}</h2>${subtitle?`<p>${safeText(subtitle)}</p>`:''}</div>`;
+function renderHomeSection(section){
+ const c=section.config||{},type=section.type;
+ const title=section.title||c.title||({hero_banner:'À la une',custom_banner:'À découvrir',marquee:'',countdown:'Offre limitée',categories:'Explorer par catégorie',collection_list:'Nos collections',popular:'Les modèles populaires',new_arrivals:'Les nouveautés',recommendations:'Nos recommandations',spotlight:'Produit à la une',partner_ads:'Nos partenaires',features:'Pourquoi Sweety Business ?',ad_invite:'Votre marque chez Sweety'}[type]||'');
+ const subtitle=c.subtitle||'',text=c.text||'',href=sectionHref(c.link_url);
+ const button=c.button_label?`<a class="dynamic-button" href="${safeText(href)}">${safeText(c.button_label)}</a>`:'';
+ const heading=sectionHeading(title,subtitle,c.eyebrow||'');
+ const image=c.image_url?'<img class="dynamic-main-image" src="'+safeText(c.image_url)+'" alt="'+safeText(title)+'" loading="lazy">':'';
+ const imageCards=(Array.isArray(c.images)?c.images:[]).filter(item=>item?.url).map(item=>{
+  const url=safeText(item.url),alt=safeText(item.alt||title||'Visuel');
+  return item.product_id?`<button class="dynamic-image-card" data-a="open:${safeText(item.product_id)}"><img src="${url}" alt="${alt}" loading="lazy"></button>`:`<a class="dynamic-image-card" href="${safeText(sectionHref(item.link||c.link_url))}"><img src="${url}" alt="${alt}" loading="lazy"></a>`;
+ }).join('');
+ const products=type==='spotlight'?(CONFIG.products.filter(p=>p.id===c.product_id).slice(0,1)):
+  type==='featured_collection'?CONFIG.products.filter(p=>p.categoryId===c.category_id):
+  type==='popular'?CONFIG.products.filter(p=>p.tag==='Populaire').slice(0,8):
+  type==='new_arrivals'?CONFIG.products.filter(p=>p.tag==='Nouveau').slice(0,8):
+  type==='recommendations'?CONFIG.products.slice(0,8):[];
+ const productMarkup=products.length?`<div class="rail dynamic-product-rail">${products.map(card).join('')}</div>`:'<p class="type">Les produits correspondants seront affichés dès qu’ils seront disponibles.</p>';
+ const categoryMarkup=(CONFIG.categories||[]).map(category=>`<button class="dynamic-category" data-a="use:${safeText(category.name)}"><span>${safeText(category.name.slice(0,1))}</span><b>${safeText(category.name)}</b><small>Découvrir ↗</small></button>`).join('');
+ const rows=sectionLines(text).map(line=>{
+  const [label,...rest]=line.split('|');
+  return `<article class="dynamic-info-card"><b>${safeText(label)}</b>${rest.length?`<p>${safeText(rest.join('|').trim())}</p>`:''}</article>`;
+ }).join('');
+ let body='';
+ if(['hero_banner','custom_banner','text_image','image_with_text'].includes(type)){
+  body=`<div class="dynamic-feature">${image}<div class="dynamic-feature-copy">${heading}<p>${safeText(text)}</p>${button}</div></div>`;
+ }else if(['image_slider','carousel','collage'].includes(type)){
+  body=heading+`<div class="dynamic-image-grid ${type}">${imageCards||image}</div>${button}`;
+ }else if(type==='categories'||type==='collection_list'){
+  body=heading+`<div class="dynamic-category-grid">${categoryMarkup}</div>`;
+ }else if(['popular','new_arrivals','recommendations','spotlight','featured_collection'].includes(type)){
+  body=heading+productMarkup+button;
+ }else if(type==='partner_ads'){
+  const ads=(CONFIG.partnerAds||[]).filter(ad=>!ad.placement||ad.placement==='accueil'||ad.placement==='hero');
+  body=heading+`<div class="dynamic-ad-grid">${ads.map(ad=>`<a class="dynamic-ad-card" href="${safeText(sectionHref(ad.link_url))}" target="${/^https?:/.test(ad.link_url||'')?'_blank':'_self'}" rel="noopener"><img src="${safeText(ad.image_url||ad.logo_url||'')}" alt="${safeText(ad.business_name||ad.title)}" loading="lazy"><b>${safeText(ad.business_name||ad.title)}</b><span>${safeText(ad.description||'')}</span></a>`).join('')}</div>`;
+ }else if(type==='marquee'){
+  body=`<div class="dynamic-marquee">${sectionLines(text).map(line=>`<span>${safeText(line)}</span>`).join('')}</div>`;
+ }else if(type==='countdown'){
+  if(c.ends_at&&new Date(c.ends_at).getTime()<=Date.now())return '';
+  body=`<div class="dynamic-countdown">${heading}<p>${safeText(text)}</p><time datetime="${safeText(c.ends_at||'')}">${c.ends_at?new Date(c.ends_at).toLocaleString('fr-FR'):'Offre en cours'}</time>${button}</div>`;
+ }else if(['features','multicolumn','testimonials'].includes(type)){
+  body=heading+`<div class="dynamic-info-grid">${rows}</div>`;
+ }else if(type==='rich_text'){
+  body=heading+`<div class="dynamic-rich-text">${sectionLines(text).map(line=>`<p>${safeText(line)}</p>`).join('')}</div>${button}`;
+ }else if(type==='video'){
+  body=heading+(c.video_url?`<video class="dynamic-video" src="${safeText(c.video_url)}" ${image?'poster="'+safeText(c.image_url)+'"':''} controls playsinline preload="metadata"></video>`:image)+`<p>${safeText(text)}</p>${button}`;
+ }else if(type==='ad_invite'){
+  const contact=CONFIG.whatsapp?'https://wa.me/'+safeText(CONFIG.whatsapp)+'?text='+encodeURIComponent('Bonjour Sweety Business, je souhaite promouvoir mon activité.') : href;
+  body=`<div class="dynamic-invite">${heading}<p>${safeText(text)}</p><a class="dynamic-button" href="${contact}" target="_blank" rel="noopener">${safeText(c.button_label||'Devenir partenaire')}</a></div>`;
+ }else if(type==='promotions'){
+  body=`<div class="dynamic-promo">${heading}<p>${safeText(text)}</p>${button||'<a class="dynamic-button" href="#catalogue">Découvrir le catalogue</a>'}</div>`;
+ }else{
+  body=heading+`<p>${safeText(text)}</p>${image}${button}`;
+ }
+ return `<section class="dynamic-section dynamic-${safeText(type)}" data-section-id="${safeText(section.id)}">${body}</section>`;
+}
+function drawHomeSections(){
+ const root=$('dynamicHomeSections');
+ const sections=CONFIG.homeSections||[];
+ if(!root)return;
+ root.innerHTML=sections.map(renderHomeSection).filter(Boolean).join('');
+ const types=new Set(sections.map(section=>section.type));
+ const hide=(selector,yes)=>{const el=document.querySelector(selector);if(el)el.hidden=!!yes};
+ hide('#galerie',types.has('image_slider')||types.has('carousel')||types.has('collage'));
+ hide('#gal',types.has('image_slider')||types.has('carousel')||types.has('collage'));
+ hide('#marques',types.has('categories')||types.has('collection_list'));
+ hide('#coll',types.has('categories')||types.has('collection_list'));
+ hide('#featuredStatic',['popular','new_arrivals','recommendations','spotlight','featured_collection'].some(type=>types.has(type)));
+ hide('#partenaires',types.has('partner_ads'));
+ hide('#ads',types.has('partner_ads'));
+ hide('#perks',types.has('features'));
 }
 const acc=(k,t,b)=>`<details data-k="${k}" ${S.acc[k]?'open':''}><summary>${t}</summary><div class="ab">${b}</div></details>`;
 const sizeTable=()=>`<table><tr><th>Pointure (EU)</th><th>Pied (cm)</th></tr>${CONFIG.sizes.map(s=>`<tr><td>${s}</td><td>${(s/1.5-1.5).toFixed(1)}</td></tr>`).join('')}</table><p><small>Valeurs indicatives. En cas de doute, prenez la pointure au-dessus.</small></p>`;
@@ -338,7 +417,7 @@ document.addEventListener('scroll',e=>{if(e.target.id!='ps')return;const p=P(S.p
 S.acc={};document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)S.acc[k]=e.target.open},true);
 async function boot(){
  const root=document.querySelector('main')||document.body;
- try{await loadCatalog();G=[...CONFIG.gallery];B=[...CONFIG.banner];drawStatic();drawShop();drawOutfit();drawMedia();drawBanner();refresh();}
+ try{await loadCatalog();G=[...CONFIG.gallery];B=[...CONFIG.banner];drawStatic();drawShop();drawOutfit();drawMedia();drawBanner();drawHomeSections();refresh();}
  catch(error){console.error('Sweety Supabase:',error);const message=document.createElement('section');message.style.cssText='max-width:680px;margin:70px auto;padding:28px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px';message.innerHTML='<h2>La boutique est momentanément indisponible</h2><p>Impossible de charger les produits depuis notre catalogue sécurisé. Vérifiez votre connexion puis réessayez.</p><button class="pill" id="retry-catalog">Réessayer</button>';document.body.appendChild(message);message.querySelector('#retry-catalog').addEventListener('click',()=>location.reload());}
 }
 await boot();
