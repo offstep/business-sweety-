@@ -29,7 +29,7 @@ Connect the existing `home_sections` model to the public storefront and fix the 
 
 1. Add a lazy `SectionEdit` route at `/admin/section/:id`.
 2. Correct `SectionEdit` back link to `/admin/contenu`.
-3. Replace the Studio hub with a section manager using the existing `home_sections` table. Add block, duplicate, visibility and drag/drop reorder.
+3. Replace the Studio hub with a section manager using the existing `home_sections` table. Add block, duplicate, visibility and accessible arrow-based reorder.
 4. Extend `loadCatalog()` with `home_sections` SELECT. If the query fails, preserve the existing static page.
 5. Render safe dynamic blocks in a dedicated `#dynamicHomeSections` region. Reuse existing products/categories/ads data and existing `config` keys.
 6. When dynamic types replace existing static zones, hide those zones to prevent duplicate product/category/gallery/partner content.
