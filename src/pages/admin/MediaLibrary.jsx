@@ -256,11 +256,11 @@ export default function MediaLibrary() {
     if (!window.confirm(`Vérifier les références puis supprimer « ${item.name} » ?`)) return;
     setError(''); setNotice(''); setBusy(true);
     try {
-      const tables = ['ads', 'categories', 'home_sections', 'notifications', 'popups', 'settings'];
+      const tables = ['ads', 'categories', 'home_sections', 'notifications', 'option_values', 'popups', 'settings', 'store_themes', 'supplement_option_types', 'supplement_template_option_types', 'supplement_templates', 'supplements'];
       const [visuals, products, productImages, ...additional] = await Promise.all([
         sb.from('storefront_visuals').select('config').eq('id', 'home').maybeSingle(),
-        sb.from('products').select('cover_image_url'),
-        sb.from('product_images').select('url'),
+        sb.from('products').select('*'),
+        sb.from('product_images').select('*'),
         ...tables.map((table) => sb.from(table).select('*')),
       ]);
       const failed = [visuals, products, productImages, ...additional].find((result) => result.error);
@@ -272,7 +272,7 @@ export default function MediaLibrary() {
         products: products.data || [],
         productImages: productImages.data || [],
         additionalSources: tables.map((table, index) => ({
-          label: ({ ads: 'Publicités', categories: 'Catégories', home_sections: 'Sections de la page', notifications: 'Notifications', popups: 'Popups', settings: 'Réglages de la boutique' })[table],
+          label: ({ ads: 'Publicités', categories: 'Catégories', home_sections: 'Sections de la page', notifications: 'Notifications', option_values: 'Options produits', popups: 'Popups', settings: 'Réglages de la boutique', store_themes: 'Thèmes de la boutique', supplement_option_types: 'Options de suppléments', supplement_template_option_types: 'Options de modèles de suppléments', supplement_templates: 'Modèles de suppléments', supplements: 'Suppléments' })[table],
           rows: additional[index].data || [],
         })),
       });
