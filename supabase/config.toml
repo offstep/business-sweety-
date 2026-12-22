@@ -1,0 +1,13 @@
+project_id = "prwxezelazbaiifpntne"
+
+[functions.orders-create]
+verify_jwt = false
+
+[functions.mtn-payment-proof]
+verify_jwt = false
+
+[functions.sebpay-checkout]
+verify_jwt = false
+
+[functions.sebpay-webhook]
+verify_jwt = false
