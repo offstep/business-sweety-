@@ -32,6 +32,6 @@
 - [x] `npm test` exécuté via `npm run build` sur GitHub Actions.
 - [x] `npm run verify` exécuté via `npm run build` sur GitHub Actions.
 - [x] Compilation Vite réussie sur GitHub Actions.
-- [ ] Déploiement GitHub Pages confirmé pour le dernier SHA.
+- [x] Déploiement GitHub Pages confirmé pour le code applicatif `5492b1ad905f3b9657d971f891050ab44877b388`.
 - [ ] Smoke test manuel du site publié.
 - [ ] Revue finale Spec Kit Analyze / Converge.
