@@ -1,23 +1,93 @@
-# Sweety Business : site boutique
+# Sweety Business
 
-Un seul fichier : `index.html`. Ouvrez-le dans un navigateur, ou déposez-le tel quel chez n'importe quel hébergeur statique.
+Boutique e-commerce React + Vite, avec storefront public, administration et backend Supabase.
 
-## Où modifier
-Tout se règle dans l'objet `CONFIG`, en haut du script :
-- `whatsapp` : numéro au format international sans « + » (active le bouton Commander).
-- `freeShipping`, `currency`, `sizes`.
-- `products` : nom, marque, catégorie (`use`), prix, étiquette, couleurs (`v`).
-- `banner` : diapositives de la bannière. `bannerDelay` : durée d'une diapositive (ms).
-- `gallery`, `ads`, `perks`.
-- `info` : texte de description, livraison et retours (à remplacer par vos vraies conditions).
+## Architecture
 
-## Bannière : images et vidéos
-- Image : `{ title, sub, src: 'chemin-ou-url.jpg' }`. Elle remplit tout l'écran (recadrage centré), prévoir 1920×1080 ou plus.
-- Vidéo : `{ title, sub, video: 'fichier.mp4', poster: 'image.jpg', duration: 8000 }`. Lecture automatique, sans son, en boucle ; `duration` règle le temps avant la diapositive suivante.
-- Le défilement est automatique (pause au survol ou au toucher, arrêt si l'onglet est caché ou si le téléphone demande moins d'animations) et se fait aussi à la main.
-- Hébergé sur votre propre domaine, `src` et `video` peuvent pointer vers des fichiers. Dans l'aperçu Claude, les fichiers externes sont bloqués : il faut les intégrer dans la page.
+- **Application admin** : React 18, Vite et React Router en `HashRouter`.
+- **Boutique publique** : `public/storefront.html`, application autonome intégrée dans React via `src/components/StorefrontFrame.jsx`.
+- **Backend** : Supabase Auth, PostgreSQL avec RLS, Storage et Edge Functions.
+- **Médias** : bucket Supabase Storage `media`; les outils admin utilisent la médiathèque centrale.
+- **Déploiement** : GitHub Actions vers GitHub Pages, domaine personnalisé `sweetybusiness.com`.
+- **PWA** : manifestes, icônes, service worker et page hors ligne dans `public/`.
 
-## Limites
-- Produits, prix et visuels de chaussures : données de démonstration.
-- Aucune base de données : le panier et les favoris sont gardés dans le navigateur du visiteur. La commande part par WhatsApp.
-- Produits, images et vidéos de la bannière, photos de la galerie : à renseigner dans `CONFIG` (`products`, `banner`, `gallery`).
+> Important : le storefront est un document HTML séparé. Toute modification de `public/storefront.html` doit être accompagnée d'une mise à jour du paramètre de cache dans `StorefrontFrame.jsx`.
+
+## Administration
+
+Après connexion avec un compte autorisé par les politiques Supabase :
+
+| Espace | Route |
+|---|---|
+| Tableau de bord | `/#/admin/dashboard` |
+| Catalogue | `/#/admin` |
+| Commandes | `/#/admin/ventes` |
+| Contenu | `/#/admin/contenu` |
+| Médiathèque | `/#/admin/medias` |
+| Vitrine et bannières | `/#/admin/vitrine` |
+| Studio de création | `/#/admin/studio` |
+| Publicités | `/#/admin/publicites` |
+| Popups | `/#/admin/popups` |
+| Notifications | `/#/admin/notifications` |
+| Catégories | `/#/admin/categories` |
+| Réglages | `/#/admin/reglages` |
+| Administrateurs | `/#/admin/administrateurs` |
+
+## Développement local
+
+Prérequis : Node.js 20 ou plus récent et npm.
+
+```bash
+npm install
+npm run dev
+```
+
+La configuration Supabase du storefront public est dans `public/storefront-config.js` et utilise uniquement une clé publishable. L'administration utilise les variables Vite `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`. Pour un environnement local, configure-les dans un fichier `.env.local` non versionné.
+
+Ne place jamais de clé `service_role`, de clé secrète Supabase ou de secret de paiement dans le frontend ou dans Git.
+
+## Vérifications
+
+```bash
+npm test
+npm run verify
+npm run build
+```
+
+- `npm test` : tests Node.js intégrés.
+- `npm run verify` : cohérence des imports/exports, sécurité frontend, structure et syntaxe du storefront.
+- `npm run build` : exécute les tests, les vérifications puis compile Vite.
+
+Le succès du build ne remplace pas les tests manuels des flux Supabase, RLS, Storage, authentification, paiement et commande.
+
+## Supabase
+
+Les migrations versionnées sont dans `supabase/migrations/`. Les Edge Functions sont dans `supabase/functions/`.
+
+Avant toute modification de schéma ou de politiques en production :
+1. vérifier le schéma et les politiques RLS réellement déployés ;
+2. documenter les droits nécessaires par rôle ;
+3. préparer une migration idempotente et un plan de retour arrière ;
+4. tester dans un environnement isolé ;
+5. obtenir l'autorisation avant l'application en production.
+
+## Spec Kit
+
+Le workflow Spec Kit est versionné dans `.agents/skills/speckit-*/SKILL.md`. Les règles d'ingénierie sont dans `.specify/memory/constitution.md`; les modèles sont dans `.specify/templates/`.
+
+Chaque chantier doit suivre :
+1. `spec.md` — problème, portée et critères d'acceptation ;
+2. clarification des points métier ou sécurité non définis ;
+3. `plan.md` — architecture, fichiers, données, risques et vérification ;
+4. `tasks.md` — tâches ordonnées et vérifiables ;
+5. implémentation et tests ;
+6. analyse/convergence avec preuves et risques résiduels.
+
+Le chantier initial est documenté dans `specs/001-admin-unification/`.
+
+## Sécurité et données
+
+- Les autorisations doivent être appliquées par RLS ou fonctions serveur de confiance, pas uniquement par l'interface.
+- Les informations client, adresses et preuves de paiement ne doivent pas être exposées aux statistiques publiques.
+- Une suppression de média doit être précédée d'une vérification de ses références.
+- Les paiements, remboursements, dépenses publicitaires et mutations de stock doivent être traçables et idempotents.
