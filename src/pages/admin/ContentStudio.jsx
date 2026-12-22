@@ -37,10 +37,15 @@ export default function ContentStudio() {
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
-    const { data, error: queryError } = await sb.from('home_sections').select('*').order('position', { ascending: true });
-    if (queryError) setError(queryError.message || 'Impossible de charger les sections.');
-    else setSections(data || []);
-    setLoading(false);
+    try {
+      const { data, error: queryError } = await sb.from('home_sections').select('*').order('position', { ascending: true });
+      if (queryError) throw queryError;
+      setSections(data || []);
+    } catch (e) {
+      setError(e.message || 'Impossible de charger les sections.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);
