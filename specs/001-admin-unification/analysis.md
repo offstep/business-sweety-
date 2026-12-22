@@ -15,12 +15,12 @@ The feature scope, plan and tasks are aligned on an incremental delivery strateg
 | FR-001 persistent metadata | Partial | `MediaLibrary.jsx` loads existing metadata on open and saves merged config; UI reopen test still required. |
 | FR-002 swipe / keyboard navigation | Partial | Pointer swipe and arrow-key handlers added; physical-device acceptance test still required. |
 | FR-003 visible mutation errors | Partial | Editor and delete operations catch Supabase errors; upload partial-success path exists; test failure states manually. |
-| FR-004 safe media deletion | Partial | Storage deletion now checks storefront config, products, product images, ads, categories, sections, notifications, popups and settings; any query error blocks deletion. This is not a formal exhaustive schema-wide reference inventory. |
+| FR-004 safe media deletion | Partial | Storage deletion checks storefront config, products, product images, ads, categories, sections, notifications, popups, settings, supplements, themes and option data; any query error blocks deletion. It is not yet a formally exhaustive schema-wide dependency graph. |
 | FR-005 shared media references | Partial | Existing Storage paths/public URLs remain reusable; no canonical asset registry or full metadata propagation to every placement yet. |
 | FR-006 draft/published content | Missing | No versioned publish contract or rollback implementation. |
 | FR-007 audited order/stock/payment transitions | Missing | Requires a dedicated commerce spec, schema/RLS inventory and clarification of payment/refund/delivery rules. |
 | FR-008 reliable campaign and profit metrics | Missing | Requires metric definitions and authoritative spend, cost, fee and conversion sources. |
-| FR-009 RLS and least privilege | Unverified | Existing migrations show some hardening, but live policies/grants/storage rules were not inspected end-to-end. |
+| FR-009 RLS and least privilege | Partial | Live inspection confirms RLS on all 30 public tables and admin-only Storage list/delete policies now exist for `media`; however excess table grants, function warnings, 83 policy overlaps, auth password protection and full policy coverage remain. See [security-audit.md](./security-audit.md). |
 | FR-010 docs and automated checks | Partial | README corrected; Node tests added and run by build; browser/integration tests and operational docs remain. |
 
 ## Verified evidence
@@ -28,13 +28,13 @@ The feature scope, plan and tasks are aligned on an incremental delivery strateg
 - Added project-local Spec Kit skills under `.agents/skills/speckit-*/SKILL.md`.
 - Added engineering constitution and templates under `.specify/`.
 - Added feature spec, plan, tasks and this analysis under `specs/001-admin-unification/`.
-- Added pure metadata/reference helper and Node tests.
+- Added pure metadata/reference helper and Node tests.\n- Added admin-only Storage SELECT/DELETE policies for the `media` bucket; verified both live policies.\n- Retrieved deployed Edge Function source and versioned `mtn-payment-proof`, `sebpay-checkout`, `sebpay-webhook` plus Supabase CLI config. `orders-create` was byte-for-byte identical to the repository source.
 - `npm run build` completed successfully in GitHub Actions at commit `c970be37aaa5f237706786c7f36311847ab6b043`. The build command now executes `npm test`, repository verification and Vite compilation.
 - GitHub Pages deploy stage was queued at the time this analysis was recorded; build success alone is not proof of publication or runtime behavior.
 
 ## Findings and risks
 
-### High — incomplete reference inventory
+### High — Supabase source-of-truth drift\nLive Supabase has 25 migration-history entries while the repository contains 9 SQL migration files. Sixteen historical migrations are missing from source control. Do not reset or rebuild a database from this repository until the missing history is reconciled.\n\n### High — excess database privileges\nLive ACL checks show `anon` and `authenticated` retain `TRUNCATE`, `REFERENCES` and `TRIGGER` privileges on application tables. RLS does not apply to TRUNCATE. These grants are not directly exposed as ordinary PostgREST operations, but they violate least privilege and should be removed after a full grant inventory.\n\n### High — media Storage policy gap fixed\nThe `media` bucket was public but had no admin SELECT policy for listing and no DELETE policy. The admin-only policies were added and verified in production; actual Storage API list/delete still needs an admin-session smoke test.\n\n### High — incomplete reference inventory
 The delete guard checks known admin/public content tables and fails closed on query errors. It cannot guarantee that no uninspected table, external page, cached content or manually embedded URL references the asset. Do not describe this as a globally complete asset dependency graph.
 
 ### High — production authorization not fully verified
@@ -43,7 +43,7 @@ The repository includes RLS policies for selected features and security-hardenin
 ### Medium — concurrent JSON config updates
 Media metadata remains stored inside `storefront_visuals.config`. Concurrent admin updates can overwrite one another because the read/merge/upsert sequence is not an atomic database operation. A dedicated table or guarded RPC may be warranted after a live schema review.
 
-### Medium — no browser-level test suite
+### Medium — deployed Edge Function source drift\nThe live `mtn-payment-proof`, `sebpay-checkout` and `sebpay-webhook` functions were deployed but absent from GitHub. Their source and `supabase/config.toml` are now versioned. Only `orders-create` matched byte-for-byte before sync.\n\n### Medium — no browser-level test suite
 Current tests cover deterministic metadata/reference helpers. They do not simulate React interactions, touch gestures, Supabase authorization, storage operations, OAuth, checkout or payments.
 
 ### Medium — public metadata propagation
