@@ -4,8 +4,10 @@ on:
     branches: [main]
   push:
     branches:
+      - main
       - redesign/launch-ready
-      - phase-2/storefront-core\n      - phase-2/sweety-biz-html
+      - phase-2/storefront-core
+      - phase-2/sweety-biz-html
       - fix/3d-icons-product-images
 permissions:
   contents: read
@@ -17,6 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
       - run: npm install --no-audit --no-fund
       - run: npm run build
         env:
