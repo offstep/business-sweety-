@@ -62,9 +62,9 @@ Le succès du build ne remplace pas les tests manuels des flux Supabase, RLS, St
 
 ## Supabase
 
-Les migrations versionnées sont dans `supabase/migrations/`. Les Edge Functions sont dans `supabase/functions/`.
+Les migrations versionnées sont dans `supabase/migrations/`. Les Edge Functions sont dans `supabase/functions/` et leur configuration de déploiement est dans `supabase/config.toml`. Le rapport de sécurité Supabase et l'état de convergence sont dans `specs/001-admin-unification/security-audit.md`.
 
-Avant toute modification de schéma ou de politiques en production :
+Le dépôt contient encore un écart de 16 migrations historiques par rapport à la base en production. Ne réinitialise pas une base à partir de ce dépôt tant que cet historique n'est pas réconcilié.\n\nAvant toute modification de schéma ou de politiques en production :
 1. vérifier le schéma et les politiques RLS réellement déployés ;
 2. documenter les droits nécessaires par rôle ;
 3. préparer une migration idempotente et un plan de retour arrière ;
