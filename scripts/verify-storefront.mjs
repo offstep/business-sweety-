@@ -26,5 +26,10 @@ if (/service_role|sb_secret_|SUPABASE_SERVICE_ROLE/i.test(config)) throw new Err
 if (/APERÇU DE DÉMONSTRATION|Air Lune|Opale Mule/.test(html)) throw new Error('Des données de démonstration sont encore présentes dans le storefront.');
 if (!html.includes('mediaMetadata=') || !html.includes('metadataForMedia')) throw new Error('Le storefront ne consomme pas les métadonnées partagées de la médiathèque.');
 if (!html.includes('safeText(it.title)')) throw new Error('Les titres de médias ne sont pas échappés avant rendu HTML.');
+if (!html.includes("from('home_sections')") || !html.includes('drawHomeSections') || !html.includes('id="dynamicHomeSections"')) throw new Error('Les sections administrables ne sont pas connectées au storefront.');
+if (!html.includes('homeSectionsResult.error?[]')) throw new Error('Le storefront doit conserver son fallback statique si les sections dynamiques échouent.');
+if (/Données de démonstration|data de démonstration/i.test(html)) throw new Error('Une mention obsolète de données de démonstration subsiste.');
+const app = fs.readFileSync('src/App.jsx', 'utf8');
+if (!app.includes('path="section/:id"') || !app.includes('SectionEdit')) throw new Error('La route de modification des sections est absente.');
 
 console.log('✔ Boutique Supabase : module JS valide, configuration publique présente, aucune clé secrète ni donnée de démonstration.');
