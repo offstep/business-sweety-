@@ -164,7 +164,7 @@ header nav{gap:4px;margin:0 0 0 24px}header nav a{padding:9px 14px;border-radius
 <div class="sec" id="catalogue"><div class="grow"><h2>Catalogue</h2></div></div><div class="chips" id="cats" style="margin-bottom:14px"></div><div id="grid"></div>
 <div class="sec" id="outfit"><div class="grow"><h2>Compose ton outfit</h2></div></div><div class="outfit" id="ob"></div>
 <div class="sec" id="partenaires"><div class="grow"><h2>Chez nos partenaires</h2></div></div><div class="ads" id="ads"></div>
-<footer><div><div class="logo">∞ SWEETY BUSINESS</div><small>Boutique de sneakers et d'accessoires. Données de démonstration, prix en FCFA.</small></div><div><b>Clients</b><a href="#catalogue">Catalogue</a><a href="#marques">Collections</a><a href="#outfit">Outfit</a></div><div><b>Boutique</b><a href="#partenaires">Partenaires</a></div><div><b>Aide</b><a href="#" data-a="cart">Mon panier</a></div></footer>
+<footer><div><div class="logo">∞ SWEETY BUSINESS</div><small>Boutique de sneakers et d'accessoires. Catalogue et disponibilités actualisés, prix en FCFA.</small></div><div><b>Clients</b><a href="#catalogue">Catalogue</a><a href="#marques">Collections</a><a href="#outfit">Outfit</a></div><div><b>Boutique</b><a href="#partenaires">Partenaires</a></div><div><b>Aide</b><a href="#" data-a="cart">Mon panier</a></div></footer>
 </main>
 <nav id="bar" aria-label="Navigation mobile"><button data-a="top">Accueil</button><button class="mid" data-a="find" aria-label="Rechercher">⌕</button><button data-a="favs">Favoris</button></nav>
 <dialog id="ud"></dialog><dialog id="pd"></dialog><dialog id="cd"></dialog><dialog id="ld"></dialog>
@@ -318,7 +318,7 @@ const sectionHref=value=>{
  if(raw.startsWith('#'))return raw;
  try{const url=new URL(raw,location.href);return ['http:','https:'].includes(url.protocol)?url.href:'#catalogue'}catch{return '#catalogue'}
 };
-const sectionLines=value=>String(value||'').split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+const sectionLines=value=>String(value||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
 const sectionHeading=(title,subtitle,eyebrow='')=>`<div class="dynamic-heading">${eyebrow?`<small>${safeText(eyebrow)}</small>`:''}<h2>${safeText(title)}</h2>${subtitle?`<p>${safeText(subtitle)}</p>`:''}</div>`;
 function renderHomeSection(section){
  const c=section.config||{},type=section.type;
