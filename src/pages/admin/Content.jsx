@@ -5,7 +5,7 @@ import { fcfa } from '../../lib/utils';
 import { Badge, DateFields, Del, Form, Loading, Thumb, Toggle, iso, period, upload, useAdmin, useLoad } from './common';
 import MediaAssetField from './MediaAssetField.jsx';
 
-const SECTIONS = { hero_banner: 'Bannière principale', image_slider: "Slider d'images", carousel: 'Carrousel tactile', categories: 'Catégories', popular: 'Produits populaires', new_arrivals: 'Nouveautés', promotions: 'Promotions', recommendations: 'Recommandations', partner_ads: 'Publicités partenaires', text_image: 'Texte et image', custom_banner: 'Bannière personnalisée', marquee: 'Bandeau défilant', countdown: 'Vente flash (compte à rebours)', features: 'Atouts de la boutique', collage: "Collage d'images flottantes", spotlight: 'Produit à la une', ad_invite: 'Invitation à faire sa publicité', rich_text: 'Texte éditorial', multicolumn: 'Colonnes / avantages', testimonials: 'Témoignages clients', video: 'Vidéo', collection_list: 'Liste de collections', image_with_text: 'Image et texte', featured_collection: 'Collection mise en avant', lookbook: 'Éditorial / Lookbook de marque' };
+const SECTIONS = { hero_banner: 'Bannière principale', image_slider: "Slider d'images", carousel: 'Carrousel tactile', categories: 'Catégories', popular: 'Produits populaires', new_arrivals: 'Nouveautés', promotions: 'Promotions', recommendations: 'Recommandations', partner_ads: 'Publicités partenaires', text_image: 'Texte et image', custom_banner: 'Bannière personnalisée', marquee: 'Bandeau défilant', countdown: 'Vente flash (compte à rebours)', features: 'Atouts de la boutique', collage: "Collage d'images flottantes", spotlight: 'Produit à la une', ad_invite: 'Invitation à faire sa publicité', rich_text: 'Texte éditorial', multicolumn: 'Colonnes / avantages', testimonials: 'Témoignages clients', video: 'Vidéo', collection_list: 'Liste de collections', image_with_text: 'Image et texte', featured_collection: 'Collection mise en avant' };
 
 // ---------- Accueil (sections) ----------
 export function Home() {
@@ -57,7 +57,7 @@ export function SectionEdit() {
   const { note } = useAdmin();
   const { data, version, reload } = useLoad(async () => {
     const { data: s } = await sb.from('home_sections').select('*').eq('id', id).maybeSingle();
-    const { data: prods } = ['spotlight','image_slider','carousel','lookbook'].includes(s?.type) ? await sb.from('products').select('id, name').eq('is_active', true).order('name') : { data: [] };
+    const { data: prods } = ['spotlight','image_slider','carousel'].includes(s?.type) ? await sb.from('products').select('id, name').eq('is_active', true).order('name') : { data: [] };
     const { data: cats } = s?.type === 'featured_collection' ? await sb.from('categories').select('id, name').eq('is_active', true).order('position') : { data: [] };
     return { s, prods, cats };
   }, [id]);
@@ -65,7 +65,7 @@ export function SectionEdit() {
   const { s, prods, cats } = data;
   if (!s) return <p className="empty">Section introuvable.</p>;
   const c = { ...(s.config ?? {}) }; c.images = c.images ?? [];
-  const sliders = ['image_slider', 'carousel', 'collage', 'lookbook'].includes(s.type);
+  const sliders = ['image_slider', 'carousel', 'collage'].includes(s.type);
 
   const save = async (f) => {
     const out = { ...c, title: String(f.get('title')).trim(), subtitle: String(f.get('subtitle')).trim(), text: String(f.get('text')).trim(), button_label: String(f.get('button_label')).trim(), link_url: String(f.get('link_url')).trim(), style: f.get('style'), layout: f.get('layout') };
@@ -79,7 +79,7 @@ export function SectionEdit() {
     const main = f.get('image'); if (main?.size) out.image_url = await upload(main, 'home', sectionImageProfile); else if (f.get('image_url')) out.image_url = f.get('image_url');
     if (sliders) {
       out.images = c.images.map((im, i) => ({ ...im, link: String(f.get(`imglink${i}`) || '').trim(), product_id: String(f.get(`imgproduct${i}`) || '').trim() || null })).filter((_, i) => f.get(`imgdel${i}`) !== 'on');
-      for (const file of f.getAll('images').filter((x) => x?.size)) out.images.push({ url: await upload(file, 'home', s.type === 'lookbook' ? 'editorial' : 'banner'), link: '' });
+      for (const file of f.getAll('images').filter((x) => x?.size)) out.images.push({ url: await upload(file, 'home', 'banner'), link: '' });
     }
     const { error } = await sb.from('home_sections').update({ title: String(f.get('stitle')).trim() || null, config: out }).eq('id', id);
     if (error) throw error; note('Section enregistrée.'); reload();
@@ -87,7 +87,7 @@ export function SectionEdit() {
 
   return (
     <>
-      <p><Link className="link" to="/admin/home">← Retour</Link></p><h1>{SECTIONS[s.type] || s.type}</h1>
+      <p><Link className="link" to="/admin/contenu">← Retour</Link></p><h1>{SECTIONS[s.type] || s.type}</h1>
       <Form key={version} className="float-card form-col" onSubmit={save}>
         <label>Titre de la section<input name="stitle" defaultValue={s.title ?? ''} /></label>
         <label>Titre affiché (bannière, bloc)<input name="title" defaultValue={c.title ?? ''} /></label>
