@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-22  
 **Project:** `prwxezelazbaiifpntne` — région `eu-west-1`  
-**Status:** Read-only inspection + one additive Storage policy migration verified.
+**Status:** Live inspection + three additive hardening migrations applied and verified.
 
 ## Executive summary
 
@@ -20,11 +20,11 @@ RLS being enabled is positive, but it does not by itself prove correct access. T
 
 ### Excess table privileges
 
-Live ACL inspection confirmed that `anon` and `authenticated` have unnecessary `TRUNCATE`, `REFERENCES` and `TRIGGER` privileges on many public tables. For example, `has_table_privilege('anon','public.orders','TRUNCATE')` and `has_table_privilege('authenticated','public.payments','TRUNCATE')` returned true.
+Live ACL inspection initially confirmed that `anon` and `authenticated` had unnecessary `TRUNCATE`, `REFERENCES`, `TRIGGER` and `MAINTAIN` privileges on public tables. For example, `has_table_privilege('anon','public.orders','TRUNCATE')` and `has_table_privilege('authenticated','public.payments','TRUNCATE')` initially returned true.
 
 RLS does not filter TRUNCATE. PostgREST does not expose arbitrary TRUNCATE operations as ordinary table endpoints, and the roles do not have CREATE on schema public, so this is not evidence that an unauthenticated visitor can currently empty the tables through the storefront. It is nevertheless an excessive privilege grant and should be removed as defense in depth after checking all intended runtime grants.
 
-**Recommended next task:** revoke only unused DDL-level privileges from `anon` and `authenticated` (TRUNCATE, REFERENCES, TRIGGER) across exposed application tables, preserving the SELECT/INSERT/UPDATE/DELETE privileges actually required by the Data API. Verify every table and function afterward.
+**Applied:** migration `20261222095245_revoke_excess_public_table_privileges` revoked `TRUNCATE`, `REFERENCES`, `TRIGGER` and `MAINTAIN` from `anon` and `authenticated` on all existing public tables, preserving CRUD grants. It also updates default privileges for tables created by `postgres`. **Verification:** aggregate `has_table_privilege` checks now report zero public tables with anon TRUNCATE, authenticated TRUNCATE, anon REFERENCES or authenticated TRIGGER.\n\n**Residual:** the tool could not alter default privileges owned by `supabase_admin` (Postgres returned permission denied). Those defaults still include DDL-level grants for anon/authenticated on future tables created under that owner. A role-owner-level remediation remains open.
 
 ## 2. Storage buckets
 
@@ -54,7 +54,7 @@ Applied additive migration `20261222095040_add_admin_media_read_delete_policies`
 | `admin_set_order_status(uuid,text)` | authenticated | Body checks `is_admin()` and status allowlist; it locks the order and restores/deducts stock on cancellation transitions. No status-transition matrix or status audit history was found. Search path is only `public`, not `pg_catalog, public`. |
 | `create_order(jsonb)` | service_role only | Correctly unavailable to anon/authenticated; validates customer, zone, items, product availability, options, promotions and pricing in the database. Security-definer search path should be pinned. |
 
-The Supabase advisor reports two public-executable and three authenticated-executable security-definer findings. These are warnings, not proof of exploitable access: each function body and its purpose must be considered before changing grants.
+The Supabase advisor reports two public-executable and three authenticated-executable security-definer findings. These are warnings, not proof of exploitable access: each function body and its purpose must be considered before changing grants. The search paths for `admin_set_order_status`, `create_order` and `record_ad_event` have now been pinned to `pg_catalog, public`; `is_admin` already had this setting. Execution grants remain unchanged because the public RLS helper and ad tracking endpoint are currently used by the application.
 
 ## 4. Auth
 
@@ -84,7 +84,7 @@ The 18 unindexed foreign keys are on: `option_types`, `option_values` (2), `orde
 
 ## 7. Migration source-of-truth drift
 
-Before this pass, live Supabase had 24 migration-history entries while GitHub contained only 8 SQL migration files. After applying and versioning the media policy migration, live history has 25 entries and the repository has 9 SQL migration files. **16 historical migration files are missing from the repository.**
+Before this pass, live Supabase had 24 migration-history entries while GitHub contained only 8 SQL migration files. After applying and versioning the three hardening migrations, live history has 27 entries and the repository has 11 SQL migration files. **16 historical migration files are missing from the repository.**
 
 This is a release/governance risk: a fresh environment cannot reliably reconstruct production from the repository alone. Do not run `db reset`, rebuild production from repo migrations, or merge speculative SQL until the missing history is recovered or a baseline strategy is approved.
 
