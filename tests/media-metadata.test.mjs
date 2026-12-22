@@ -24,6 +24,10 @@ test('détecte une référence dans les contenus publiés et les produits', () =
     path: 'library/products/detail.webp',
     productImages: [{ url: 'https://cdn.example.test/media/library/products/detail.webp' }],
   }), ['Galeries des produits']);
+  assert.deepEqual(findMediaReferences({
+    path: 'ads/banner.webp',
+    additionalSources: [{ label: 'Publicités', rows: [{ image_url: 'ads/banner.webp' }] }],
+  }), ['Publicités']);
 });
 
 test('ignore les métadonnées descriptives et ne signale pas une référence absente', () => {
