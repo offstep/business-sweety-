@@ -24,7 +24,9 @@ Live ACL inspection initially confirmed that `anon` and `authenticated` had unne
 
 RLS does not filter TRUNCATE. PostgREST does not expose arbitrary TRUNCATE operations as ordinary table endpoints, and the roles do not have CREATE on schema public, so this is not evidence that an unauthenticated visitor can currently empty the tables through the storefront. It is nevertheless an excessive privilege grant and should be removed as defense in depth after checking all intended runtime grants.
 
-**Applied:** migration `20261222095245_revoke_excess_public_table_privileges` revoked `TRUNCATE`, `REFERENCES`, `TRIGGER` and `MAINTAIN` from `anon` and `authenticated` on all existing public tables, preserving CRUD grants. It also updates default privileges for tables created by `postgres`. **Verification:** aggregate `has_table_privilege` checks now report zero public tables with anon TRUNCATE, authenticated TRUNCATE, anon REFERENCES or authenticated TRIGGER.\n\n**Residual:** the tool could not alter default privileges owned by `supabase_admin` (Postgres returned permission denied). Those defaults still include DDL-level grants for anon/authenticated on future tables created under that owner. A role-owner-level remediation remains open.
+**Applied:** migration `20261222095245_revoke_excess_public_table_privileges` revoked `TRUNCATE`, `REFERENCES`, `TRIGGER` and `MAINTAIN` from `anon` and `authenticated` on all existing public tables, preserving CRUD grants. It also updates default privileges for tables created by `postgres`. **Verification:** aggregate `has_table_privilege` checks now report zero public tables with anon TRUNCATE, authenticated TRUNCATE, anon REFERENCES or authenticated TRIGGER.
+
+**Residual:** the tool could not alter default privileges owned by `supabase_admin` (Postgres returned permission denied). Those defaults still include DDL-level grants for anon/authenticated on future tables created under that owner. A role-owner-level remediation remains open.
 
 ## 2. Storage buckets
 
