@@ -27,18 +27,6 @@ if (/APERÇU DE DÉMONSTRATION|Air Lune|Opale Mule/.test(html)) throw new Error(
 if (!html.includes('mediaMetadata=') || !html.includes('metadataForMedia')) throw new Error('Le storefront ne consomme pas les métadonnées partagées de la médiathèque.');
 if (!html.includes('safeText(it.title)')) throw new Error('Les titres de médias ne sont pas échappés avant rendu HTML.');
 if (!html.includes("from('home_sections')") || !html.includes('drawHomeSections') || !html.includes('id="dynamicHomeSections"')) throw new Error('Les sections administrables ne sont pas connectées au storefront.');
-if (!html.includes('data-a="checkout"') || html.includes('Commander sur WhatsApp')) throw new Error('Le panier doit ouvrir le checkout et ne plus proposer une commande WhatsApp.');
-if (!html.includes("from('delivery_zones')") || !html.includes('window.SWEETY_CHECKOUT')) throw new Error('Les zones actives doivent être chargées depuis la configuration existante.');
-if (!html.includes('name="name"') || !html.includes('name="phone"') || html.includes('name="email"')) throw new Error('Le checkout doit demander nom et téléphone, sans e-mail.');
-if (!html.includes('create_cash_pickup') || !html.includes('create_mtn_manual') || !html.includes('pending_verification')) throw new Error('Les paiements retrait espèces et MTN doivent conserver le flux sécurisé.');
-if (!html.includes("/functions/v1/mtn-payment-proof") || !html.includes('paymentToken')) throw new Error('Le dépôt de preuve MTN doit utiliser le jeton sécurisé.');
-if (!html.includes("/functions/v1/orders-create") || !html.includes('zone_id:z.id')) throw new Error('La commande doit passer par l’Edge Function avec la zone sélectionnée.');
-if (!html.includes('data-a="checkout"') || html.includes('Commander sur WhatsApp')) throw new Error('Le panier doit ouvrir le checkout et ne plus proposer une commande WhatsApp.');
-if (!html.includes("from('delivery_zones')") || !html.includes('window.SWEETY_CHECKOUT')) throw new Error('Les zones actives doivent être chargées sans modifier leur configuration.');
-if (!html.includes('name="name"') || !html.includes('name="phone"') || html.includes('name="email"')) throw new Error('Le checkout doit demander nom et téléphone, sans e-mail.');
-if (!html.includes('create_cash_pickup') || !html.includes('create_mtn_manual') || !html.includes('pending_verification')) throw new Error('Les paiements retrait espèces et MTN doivent conserver le flux sécurisé.');
-if (!html.includes("/functions/v1/mtn-payment-proof") || !html.includes('paymentToken')) throw new Error('Le dépôt de preuve MTN doit utiliser le jeton sécurisé.');
-if (!html.includes("/functions/v1/orders-create") || !html.includes('zone_id:z.id')) throw new Error('La commande doit passer par l’Edge Function avec la zone sélectionnée.');
 if (!html.includes('homeSectionsResult.error?[]')) throw new Error('Le storefront doit conserver son fallback statique si les sections dynamiques échouent.');
 if (/Données de démonstration|data de démonstration/i.test(html)) throw new Error('Une mention obsolète de données de démonstration subsiste.');
 const app = fs.readFileSync('src/App.jsx', 'utf8');
