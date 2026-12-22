@@ -123,9 +123,10 @@ header nav{gap:4px;margin:0 0 0 24px}header nav a{padding:9px 14px;border-radius
 <div class="banner" role="region" aria-label="Bannière principale"><div class="bt" id="mqt" tabindex="0"></div><div class="dots2" id="bd" aria-hidden="true"></div></div>
 <header id="hd"><div class="wrap"><a class="logo" href="#" data-a="top" aria-label="Sweety, accueil"><span class="mk">∞</span>SWEETY</a><nav><a href="#galerie">Galerie</a><a href="#catalogue">Catalogue</a><a href="#marques">Collections</a><a href="#outfit">Outfit</a><a href="#partenaires">Partenaires</a></nav><div class="icons"><button class="iconbtn" data-a="find" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="iconbtn" data-a="favs" aria-label="Favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="iconbtn" data-a="user" aria-label="Mon profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 4-6 7.5-6s6.700 2 7.500 6"/></svg></button><button class="iconbtn" data-a="cart" aria-label="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><span class="badge" aria-hidden="true"><span id="cn">0</span></span></button></div></div></header>
 <main class="wrap">
+<div id="dynamicHomeSections"></div>
 <div class="sec" id="galerie"><div class="grow"><h2>Galerie</h2><p>Nos looks et nos paires en images.</p></div></div><div class="hgal" id="gal"></div>
 <section class="intro"><div><h1 class="t2">Trouvez votre paire</h1><p class="lead">Des modèles pour chaque objectif, des accessoires pour finir le look.</p></div><form class="search" id="sf"><input id="q" placeholder="Modèle, marque, catégorie…" aria-label="Rechercher"><button aria-label="Lancer la recherche">⌕</button></form><div class="chips" id="hc"></div><div class="perks" id="perks"></div></section>
-<div class="sec"><div class="grow"><h2>Les 4 produits en vitrine</h2><p>Notre sélection du moment, à découvrir.</p></div></div><div class="rail" id="rail"></div>
+<div id="featuredStatic"><div class="sec"><div class="grow"><h2>Les 4 produits en vitrine</h2><p>Notre sélection du moment, à découvrir.</p></div></div><div class="rail" id="rail"></div></div>
 <div class="sec" id="marques"><div class="grow"><h2>Collections</h2><p>Plus qu'une boutique : un style de vie actif.</p></div></div><div class="collrow" id="coll"></div>
 
 <div class="sec" id="catalogue"><div class="grow"><h2>Catalogue</h2></div></div><div class="chips" id="cats" style="margin-bottom:14px"></div><div id="grid"></div>
@@ -168,12 +169,18 @@ async function loadCatalog(){
   sb.from('option_values').select('id,option_type_id,label,color_hex,image_id,image_ids,is_available,position').order('position'),
   sb.from('product_variant_size_availability').select('product_id,color_value_id,size_value_id,is_available'),
   sb.from('settings').select('whatsapp_number').eq('id',1).maybeSingle(),
-  sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle()
+  sb.from('storefront_visuals').select('config').eq('id','home').maybeSingle(),
+  sb.from('home_sections').select('id,type,title,config,position,is_visible').eq('is_visible',true).order('position'),
+  sb.from('ads').select('id,business_name,title,description,image_url,logo_url,cta_label,link_url,format,sector,placement,starts_at,ends_at,is_active').eq('is_active',true)
  ]);
- const [pr,cr,ir,tr,vr,ar,sr,visualsResult]=queries;
+ const [pr,cr,ir,tr,vr,ar,sr,visualsResult,homeSectionsResult,adsResult]=queries;
  if(pr.error)throw pr.error;
  const categories=cr.error?[]:(cr.data||[]), images=ir.error?[]:(ir.data||[]), types=tr.error?[]:(tr.data||[]), values=vr.error?[]:(vr.data||[]), availability=ar.error?[]:(ar.data||[]);
  const catById=new Map(categories.map(c=>[c.id,c.name]));
+ CONFIG.categories=categories;
+ CONFIG.categoryById=Object.fromEntries(categories.map(category=>[category.id,category.name]));
+ CONFIG.homeSections=homeSectionsResult.error?[]:(homeSectionsResult.data||[]);
+ CONFIG.partnerAds=adsResult.error?[]:(adsResult.data||[]);
  const byProduct=new Map(),byType=new Map(),byOption=new Map(),byImage=new Map();
  images.forEach(im=>{if(!byProduct.has(im.product_id))byProduct.set(im.product_id,[]);byProduct.get(im.product_id).push(im);byImage.set(im.id,im)});
  types.forEach(t=>{if(!byProduct.has('types:'+t.product_id))byProduct.set('types:'+t.product_id,[]);byProduct.get('types:'+t.product_id).push(t)});
@@ -201,7 +208,7 @@ async function loadCatalog(){
   const colorNames=colors.map(c=>c.label);
   const colorImageLists=Object.fromEntries(colors.map(c=>[c.label,[...new Set((c.image_ids?.length?c.image_ids:(c.image_id?[c.image_id]:[])).map(id=>byImage.get(id)?.url).filter(Boolean))]]).filter(x=>x[1].length));
   const colorImages=Object.fromEntries(Object.entries(colorImageLists).map(([name,urls])=>[name,urls[0]]));
-  return {id:raw.id,name:raw.name,brand:'Sweety',use:cat,price:Number(raw.price)||0,tag:raw.is_popular?'Populaire':(raw.created_at&&Date.now()-new Date(raw.created_at).getTime()<45*86400000?'Nouveau':''),noSize:!sizeOpt||!sizes.length,v:variants.length?variants:[['#d8d3ca','#f3efe6']],images:productImages,desc:raw.description||'',sizes,colorNames,sizesByColor,colorImages,colorImageLists,stock:raw.stock};
+  return {id:raw.id,categoryId:raw.category_id,name:raw.name,brand:'Sweety',use:cat,price:Number(raw.price)||0,tag:raw.is_popular?'Populaire':(raw.created_at&&Date.now()-new Date(raw.created_at).getTime()<45*86400000?'Nouveau':''),noSize:!sizeOpt||!sizes.length,v:variants.length?variants:[['#d8d3ca','#f3efe6']],images:productImages,desc:raw.description||'',sizes,colorNames,sizesByColor,colorImages,colorImageLists,stock:raw.stock};
  }).filter(p=>p.price>0);
  CONFIG.products=products;
  CONFIG.uses=[...new Set(products.map(p=>p.use))];
