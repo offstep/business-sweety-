@@ -256,12 +256,14 @@ export default function MediaLibrary() {
     if (!window.confirm(`Vérifier les références puis supprimer « ${item.name} » ?`)) return;
     setError(''); setNotice(''); setBusy(true);
     try {
-      const [visuals, products, productImages] = await Promise.all([
+      const tables = ['ads', 'categories', 'home_sections', 'notifications', 'popups', 'settings'];
+      const [visuals, products, productImages, ...additional] = await Promise.all([
         sb.from('storefront_visuals').select('config').eq('id', 'home').maybeSingle(),
         sb.from('products').select('cover_image_url'),
         sb.from('product_images').select('url'),
+        ...tables.map((table) => sb.from(table).select('*')),
       ]);
-      const failed = [visuals, products, productImages].find((result) => result.error);
+      const failed = [visuals, products, productImages, ...additional].find((result) => result.error);
       if (failed) throw failed.error;
       const references = findMediaReferences({
         path: item.path,
@@ -269,6 +271,10 @@ export default function MediaLibrary() {
         config: visuals.data?.config || {},
         products: products.data || [],
         productImages: productImages.data || [],
+        additionalSources: tables.map((table, index) => ({
+          label: ({ ads: 'Publicités', categories: 'Catégories', home_sections: 'Sections de la page', notifications: 'Notifications', popups: 'Popups', settings: 'Réglages de la boutique' })[table],
+          rows: additional[index].data || [],
+        })),
       });
       if (references.length) {
         setError(`Suppression bloquée : ce média est encore utilisé dans ${references.join(', ')}. Remplace d’abord ces visuels.`);
