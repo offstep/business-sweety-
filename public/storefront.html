@@ -119,6 +119,38 @@ header nav{gap:4px;margin:0 0 0 24px}header nav a{padding:9px 14px;border-radius
  .rail>.card .thumb img{transition:filter .2s ease}
  .rail>.card:hover .thumb img{filter:drop-shadow(0 13px 11px #00000018)}
 }
+
+/* Sections administrables — blocs du constructeur de page */
+.dynamic-section{margin:34px 0;padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:28px;background:var(--card);overflow:hidden}
+.dynamic-heading{display:grid;gap:7px;margin-bottom:18px}
+.dynamic-heading>small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--dim)}
+.dynamic-heading h2{font-size:clamp(23px,4vw,36px);line-height:1.05;letter-spacing:-.035em;text-transform:uppercase;margin:0;font-weight:900}
+.dynamic-heading p{margin:0;color:var(--dim);max-width:48em}
+.dynamic-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;margin-top:16px;border-radius:24px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;text-decoration:none}
+.dynamic-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.dynamic-main-image{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:20px;background:var(--panel)}
+.dynamic-feature-copy>p{color:var(--dim);line-height:1.7}
+.dynamic-image-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.dynamic-image-card{display:block;min-width:0;overflow:hidden;border:0;padding:0;background:var(--panel);border-radius:18px;aspect-ratio:1.15}
+.dynamic-image-card img{display:block;width:100%;height:100%;object-fit:cover}
+.dynamic-image-grid.collage .dynamic-image-card:nth-child(3n+1){grid-row:span 2;aspect-ratio:auto;min-height:280px}
+.dynamic-category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dynamic-category{display:grid;justify-items:start;gap:8px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.dynamic-category>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:900}
+.dynamic-category b{font-size:14px}.dynamic-category small{font-size:11px}
+.dynamic-product-rail{margin:0 -4px}
+.dynamic-ad-grid,.dynamic-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.dynamic-ad-card,.dynamic-info-card{display:grid;align-content:start;gap:8px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);text-decoration:none;color:var(--ink)}
+.dynamic-ad-card img{width:100%;height:130px;object-fit:contain;border-radius:12px;background:var(--card)}
+.dynamic-ad-card span,.dynamic-info-card p{margin:0;color:var(--dim);font-size:13px;line-height:1.55}
+.dynamic-marquee{display:flex;gap:32px;overflow:hidden;white-space:nowrap;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+.dynamic-marquee span:after{content:"✳";margin-left:32px;color:var(--dim)}
+.dynamic-countdown,.dynamic-promo,.dynamic-invite{padding:clamp(18px,4vw,34px);border-radius:20px;background:var(--panel)}
+.dynamic-countdown time{display:block;font-size:clamp(22px,4vw,34px);font-weight:900;margin-top:12px}
+.dynamic-rich-text{max-width:760px;color:var(--dim);line-height:1.8}
+.dynamic-video{width:100%;max-height:480px;border-radius:18px;background:#111}
+@media(max-width:650px){.dynamic-feature{grid-template-columns:1fr}.dynamic-section{margin:22px 0;padding:17px;border-radius:22px}.dynamic-image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dynamic-image-grid.collage .dynamic-image-card:nth-child(3n+1){min-height:180px}}
+
 </style></head><body>
 <div class="banner" role="region" aria-label="Bannière principale"><div class="bt" id="mqt" tabindex="0"></div><div class="dots2" id="bd" aria-hidden="true"></div></div>
 <header id="hd"><div class="wrap"><a class="logo" href="#" data-a="top" aria-label="Sweety, accueil"><span class="mk">∞</span>SWEETY</a><nav><a href="#galerie">Galerie</a><a href="#catalogue">Catalogue</a><a href="#marques">Collections</a><a href="#outfit">Outfit</a><a href="#partenaires">Partenaires</a></nav><div class="icons"><button class="iconbtn" data-a="find" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="iconbtn" data-a="favs" aria-label="Favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="iconbtn" data-a="user" aria-label="Mon profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 4-6 7.5-6s6.700 2 7.500 6"/></svg></button><button class="iconbtn" data-a="cart" aria-label="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><span class="badge" aria-hidden="true"><span id="cn">0</span></span></button></div></div></header>
