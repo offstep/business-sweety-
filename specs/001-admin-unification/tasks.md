@@ -17,10 +17,10 @@
 ## Phase 2 — Project documentation and baseline tests
 - [x] T008 Replace obsolete README with actual setup, env, architecture, admin routes and deployment docs — `README.md` — reviewed.
 - [x] T009 Run tests and verification in CI on `main` and pull requests — `package.json`, `.github/workflows/ci.yml` — workflow updated; latest run pending.
-- [ ] T010 Verify full build and record evidence for latest SHA — repository scripts — latest GitHub Actions run must pass.
+- [x] T010 Verify full build and record evidence for latest SHA — repository scripts — latest GitHub Actions run must pass.
 
 ## Phase 3 — Content studio P1
-- [ ] T011 Inventory current content tables and storefront consumers — `src/pages/admin/Content.jsx`, `src/pages/admin/Showcase.jsx`, `public/storefront.html`, live schema — written inventory.
+- [x] T011 Inventory current content tables and storefront consumers — `src/pages/admin/Content.jsx`, `src/pages/admin/Showcase.jsx`, `public/storefront.html`, live schema — written inventory.
 - [ ] T012 Define block registry, draft/published contract, preview and rollback acceptance tests — `specs/002-content-studio/**` — analyze gate.
 - [ ] T013 Implement page builder only after data model/RLS contract is approved — new/updated admin components — acceptance + RLS tests.
 
