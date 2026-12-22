@@ -463,7 +463,7 @@ async function coProof(form){
  try{const r=await fetch(supabaseConfig.url.replace(/\/$/,'')+'/functions/v1/mtn-payment-proof',{method:'POST',headers:{apikey:supabaseConfig.publishableKey},body:d});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Échec de l’envoi.');msg.textContent='Preuve envoyée. Votre paiement reste en attente de vérification par Sweety.';form.querySelector('button').disabled=true;}catch(err){msg.textContent=err.message;}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b)return;if(b.dataset.co==='close'){if(!co.order)$('checkoutDialog').close();}else if(b.dataset.co==='back'){coRead();co.step=Math.max(0,co.step-1);coRender();}else if(b.dataset.co==='done'){$('checkoutDialog').close();drawCart();}});
-document.addEventListener('change',e=>{if(e.target.name==='zoneId'){co.zoneId=e.target.value;coRender();}if(e.target.name==='method'){co.method=e.target.value;coRender();}});
+document.addEventListener('change',e=>{if(e.target.name==='zoneId'){coRead();co.zoneId=e.target.value;coRender();}if(e.target.name==='method'){coRead();co.method=e.target.value;coRender();}});
 document.addEventListener('submit',async e=>{if(e.target.id==='coForm'){e.preventDefault();await coSubmit();}if(e.target.id==='coProof'){e.preventDefault();await coProof(e.target);}});
 
 function drawCart(){const t=total(),left=Math.max(0,CONFIG.freeShipping-t),up=CONFIG.products.find(p=>p.noSize&&!S.cart.some(l=>l.id==p.id));
