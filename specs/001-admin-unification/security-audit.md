@@ -8,7 +8,7 @@
 
 The live database contains 30 public tables. All 30 currently have RLS enabled. The Storage bucket and policy inventory, live Edge Functions, function grants, table grants, migration history and Supabase security/performance issues were inspected.
 
-RLS being enabled is positive, but it does not by itself prove correct access. The audit found excess table privileges, function exposure requiring context-aware review, missing Storage policies for the admin media library, password protection disabled, policy overlap warnings and migration-source drift.
+RLS being enabled is positive, but it does not by itself prove correct access. The audit found excess table privileges (now removed from existing public tables), function exposure requiring context-aware review, missing Storage policies for the admin media library (now added), password protection disabled, policy overlap warnings and migration-source drift.
 
 ## 1. Database and RLS
 
@@ -22,7 +22,7 @@ RLS being enabled is positive, but it does not by itself prove correct access. T
 
 Live ACL inspection initially confirmed that `anon` and `authenticated` had unnecessary `TRUNCATE`, `REFERENCES`, `TRIGGER` and `MAINTAIN` privileges on public tables. For example, `has_table_privilege('anon','public.orders','TRUNCATE')` and `has_table_privilege('authenticated','public.payments','TRUNCATE')` initially returned true.
 
-RLS does not filter TRUNCATE. PostgREST does not expose arbitrary TRUNCATE operations as ordinary table endpoints, and the roles do not have CREATE on schema public, so this is not evidence that an unauthenticated visitor can currently empty the tables through the storefront. It is nevertheless an excessive privilege grant and should be removed as defense in depth after checking all intended runtime grants.
+RLS does not filter TRUNCATE. PostgREST does not expose arbitrary TRUNCATE operations as ordinary table endpoints, and the roles do not have CREATE on schema public, so this is not evidence that an unauthenticated visitor can currently empty the tables through the storefront. It was an excessive privilege grant; the following migration removes it from the existing public tables while preserving CRUD privileges.
 
 **Applied:** migration `20261222095245_revoke_excess_public_table_privileges` revoked `TRUNCATE`, `REFERENCES`, `TRIGGER` and `MAINTAIN` from `anon` and `authenticated` on all existing public tables, preserving CRUD grants. It also updates default privileges for tables created by `postgres`. **Verification:** aggregate `has_table_privilege` checks now report zero public tables with anon TRUNCATE, authenticated TRUNCATE, anon REFERENCES or authenticated TRIGGER.
 
@@ -53,8 +53,8 @@ Applied additive migration `20261222095040_add_admin_media_read_delete_policies`
 |---|---|---|
 | `is_admin()` | anon + authenticated | Returns only whether `auth.uid()` maps to an admin profile; used by RLS policies. Do not revoke blindly or public reads may fail. Search path is pinned to `pg_catalog, public`. |
 | `record_ad_event(uuid,text)` | anon + authenticated | Intentionally callable by storefront to record impressions/clicks; accepts only those two event types and active ads. No rate limit/session proof was found, so metrics can be spammed. |
-| `admin_set_order_status(uuid,text)` | authenticated | Body checks `is_admin()` and status allowlist; it locks the order and restores/deducts stock on cancellation transitions. No status-transition matrix or status audit history was found. Search path is only `public`, not `pg_catalog, public`. |
-| `create_order(jsonb)` | service_role only | Correctly unavailable to anon/authenticated; validates customer, zone, items, product availability, options, promotions and pricing in the database. Security-definer search path should be pinned. |
+| `admin_set_order_status(uuid,text)` | authenticated | Body checks `is_admin()` and status allowlist; it locks the order and restores/deducts stock on cancellation transitions. No status-transition matrix or status audit history was found. Search path is now pinned to `pg_catalog, public`. |
+| `create_order(jsonb)` | service_role only | Correctly unavailable to anon/authenticated; validates customer, zone, items, product availability, options, promotions and pricing in the database. Search path is now pinned to `pg_catalog, public`. |
 
 The Supabase advisor reports two public-executable and three authenticated-executable security-definer findings. These are warnings, not proof of exploitable access: each function body and its purpose must be considered before changing grants. The search paths for `admin_set_order_status`, `create_order` and `record_ad_event` have now been pinned to `pg_catalog, public`; `is_admin` already had this setting. Execution grants remain unchanged because the public RLS helper and ad tracking endpoint are currently used by the application.
 
@@ -94,7 +94,7 @@ This is a release/governance risk: a fresh environment cannot reliably reconstru
 
 1. Reconcile the 16 missing migration files and establish one migration source of truth.
 2. Revoke unused DDL-level table privileges from `anon` / `authenticated` while preserving required Data API grants.
-3. Review and harden security-definer search paths and execution grants with regression tests; retain functions required by RLS and storefront.
+3. Review function execution grants with regression tests; retain functions required by RLS and storefront. Search paths for all inspected SECURITY DEFINER functions are now pinned.
 4. Add rate limiting / abuse controls for public checkout and ad-event tracking.
 5. Enable leaked-password protection.
 6. Add missing foreign-key indexes based on query workload; avoid blindly adding all indexes without checking existing indexes and write costs.
