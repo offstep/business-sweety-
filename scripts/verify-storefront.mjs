@@ -32,4 +32,7 @@ if (/Données de démonstration|data de démonstration/i.test(html)) throw new E
 const app = fs.readFileSync('src/App.jsx', 'utf8');
 if (!app.includes('path="section/:id"') || !app.includes('SectionEdit')) throw new Error('La route de modification des sections est absente.');
 
+if (!html.includes('id="catalogue"') || !html.includes('class="sec catalogue-title"')) throw new Error('Le catalogue premium principal est absent.');
+if (!html.includes('Le style commence ici.') || !html.includes('Explore les sneakers et toutes nos autres catégories.')) throw new Error('Le contenu principal du storefront Sweety est absent.');
+if (!html.includes('#grid .rail') || !html.includes('grid-template-columns:repeat(2,minmax(0,1fr))')) throw new Error('La grille catalogue responsive est absente.');
 console.log('✔ Boutique Supabase : module JS valide, configuration publique présente, aucune clé secrète ni donnée de démonstration.');
