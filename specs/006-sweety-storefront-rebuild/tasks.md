@@ -23,9 +23,9 @@
 - [x] T014 Extend `verify-storefront.mjs` with regression assertions.
 
 ## Verify / Handoff
-- [ ] T015 Run `npm test`.
-- [ ] T016 Run `npm run verify`.
-- [ ] T017 Run `npm run build`.
+- [x] T015 Run `npm test`.
+- [x] T016 Run `npm run verify`.
+- [x] T017 Run `npm run build`.
 - [ ] T018 Inspect rendered responsive preview and interaction flows; record limitations honestly.
 - [ ] T019 Open PR with summary, test results and preview details. Do not merge/deploy without owner approval.
 
