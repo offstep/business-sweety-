@@ -28,15 +28,15 @@
 
 - [ ] T016 [P] Review the complete storefront HTML, config and iframe/cache-bust coupling — partial: cart/checkout path inspected; full 457-line review and data-loading trace remain.
 - [ ] T017 [P] Trace guest delivery, pickup cash, pickup MTN and signed-in saved-address paths against spec 003 — storefront paths currently absent; backend supports three order actions.
-- [ ] T018 Trace orders-create → create_order RPC → order/order_items/stock persistence.
-- [ ] T019 Trace MTN proof submission → payment record → admin review → order status.
-- [ ] T020 Trace order status changes, cancellations, stock restoration and auditability.
+- [x] T018 Trace orders-create → create_order RPC → order/order_items/stock persistence — Edge Function and versioned SQL body inspected; live deployed RPC remains unverified.
+- [x] T019 Trace MTN proof submission → payment record → admin review → order status — source path inspected; concurrency/atomicity gaps remain.
+- [x] T020 Trace order status changes, cancellations, stock restoration and auditability — SQL status RPC restores/re-deducts stock on cancellation transitions; no status-history table found in reviewed source.
 - [x] T021 Verify whether SebPay stubs are unreachable/retired or still referenced by the app — both Edge Functions are explicit HTTP 410 stubs; full-repo reference scan remains.
 
 ## Phase 4 — Supabase security and schema
 
-- [ ] T022 [P] Inventory all SQL migrations and reconstruct their chronological intent.
-- [ ] T023 [P] Inventory every Edge Function, auth mode, origin behavior and privileged database/storage action.
+- [ ] T022 [P] Inventory all SQL migrations and reconstruct their chronological intent — 11 Supabase migrations plus 13 root SQL scripts inventoried; bootstrap-vs-hardening grant conflict recorded as F-006; full dependency chronology remains.
+- [x] T023 [P] Inventory every Edge Function, auth mode, origin behavior and privileged database/storage action — 4/4 functions reviewed; orders-create and MTN proof are public token/CORS-gated surfaces; SebPay endpoints return 410.
 - [ ] T024 Map public tables, views, RPCs, RLS policies, grants and Storage buckets/policies from repository evidence.
 - [ ] T025 Reconcile previously reported 16 missing migrations against current live migration history, if authorized read-only access is available.
 - [ ] T026 Test or mark unverified every critical authorization boundary; do not infer safety from RLS enabled alone.
