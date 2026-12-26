@@ -151,19 +151,54 @@ header nav{gap:4px;margin:0 0 0 24px}header nav a{padding:9px 14px;border-radius
 .dynamic-video{width:100%;max-height:480px;border-radius:18px;background:#111}
 @media(max-width:650px){.dynamic-feature{grid-template-columns:1fr}.dynamic-section{margin:22px 0;padding:17px;border-radius:22px}.dynamic-image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dynamic-image-grid.collage .dynamic-image-card:nth-child(3n+1){min-height:180px}}
 
+/* Sweety Business — identité premium espresso / crème */
+:root{--bg:#17120f;--panel:#241b16;--card:#2b211b;--ink:#f5eee4;--dim:#c0b2a2;--line:#49392e;--tag:#3a2c23;--cream:#f1e6d7;color-scheme:dark}
+body{background:radial-gradient(ellipse at 12% 0%,#3b281d 0,transparent 42%),radial-gradient(ellipse at 92% 35%,#2a1c15 0,transparent 40%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#17120fc9!important;border-bottom:1px solid #ffffff12}header .wrap{height:76px}.logo{letter-spacing:.12em;font-size:15px}.mk{background:var(--cream);color:#120e0b;border-radius:50%;box-shadow:none}header nav a{color:#e8d9c8}
+header.solid{background:#17120fee!important}header.solid .wrap{background:#211812f2;border-color:#ffffff18;box-shadow:0 16px 42px #0006}
+.iconbtn{background:#ffffff0d;border:1px solid #ffffff24;box-shadow:none;transform:none;border-radius:50%;width:44px;height:44px}.iconbtn:hover{transform:translateY(-2px);background:#ffffff18}.iconbtn svg{filter:none}header.solid .iconbtn{background:#ffffff0b;border-color:#ffffff20;box-shadow:none}
+.banner{height:min(82svh,760px);min-height:480px;background:#100c09}.banner::after{height:100%;background:linear-gradient(90deg,#100c09d9 0%,#100c0980 42%,transparent 100%),linear-gradient(0deg,#100c09a8,transparent 65%)}
+.mi::after{background:linear-gradient(0deg,#100c09bd,transparent 68%)}.mi .cap{bottom:clamp(80px,12vh,150px);max-width:680px}
+.cap b{font-family:Georgia,"Times New Roman",serif;font-weight:500;text-transform:none;letter-spacing:-.045em;font-size:clamp(42px,8vw,94px);line-height:.96}.cap small{display:block;margin-top:12px;color:#f4e8d8;font-size:15px;letter-spacing:.03em}
+.banner-cta{margin-top:22px;padding:14px 22px;border-radius:28px;background:var(--cream);color:#21160f;font-weight:800}.dots2 i.on{background:var(--cream)}
+.intro{margin:26px 0 0;padding:clamp(24px,5vw,54px);border-radius:34px;background:linear-gradient(135deg,#35251b,#211812 65%,#1b1511);border:1px solid #ffffff19;box-shadow:0 28px 65px -38px #000}
+.intro h1.t2{font-family:Georgia,"Times New Roman",serif;font-weight:500;text-transform:none;letter-spacing:-.045em;line-height:.98;font-size:clamp(38px,7vw,76px);max-width:11em}
+.eyebrow{display:block;margin-bottom:12px;color:#c4a98c;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.intro .lead{color:#d0c0af;max-width:34em;font-size:16px}.search{background:#f2e9de;color:#241911;box-shadow:none;border:1px solid #ffffff25}.search input{color:#241911}.search input::placeholder{color:#827466}.search button{background:#17120f;color:#f4eadf}
+.intro .perks{color:#e8d9c8}.intro .perks small{color:#b9a998}.chips{gap:9px}.chip{background:#2b211b;border-color:#584638;color:#e9ddcf;border-radius:30px;min-height:42px;padding:0 18px;font-size:13px}.chip.on{background:var(--cream);border-color:var(--cream);color:#20160f}
+.category-label{align-self:center;color:#c5b29f;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
+.sec{margin:48px 0 18px;align-items:end}.sec h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,5vw,52px);font-weight:500;text-transform:none;letter-spacing:-.04em}.sec p{color:#b9a998}.catalogue-title{margin-top:58px}
+#grid .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible;scroll-snap-type:none;padding:4px 0 18px}
+#grid .rail>.card{width:100%;min-width:0;flex:initial;border:1px solid #ffffff18;border-radius:24px;background:linear-gradient(155deg,#34271f,#211812);box-shadow:0 18px 42px -30px #000;overflow:hidden}
+#grid .rail>.card>.card{background:transparent;color:var(--ink)}#grid .rail .thumb{aspect-ratio:1.08;background:linear-gradient(145deg,#eee5d9,#cdbba6);border-radius:18px;margin:0 0 12px;overflow:hidden}
+#grid .rail .thumb img{padding:12px;object-fit:contain!important}#grid .rail .tag{margin:12px 12px 0;background:#4b382a;color:#f1e4d5}
+#grid .rail .name{font-size:15px;line-height:1.35;color:#f5eee4}#grid .rail .type{color:#b9a998}#grid .rail .buy{padding:8px 14px 14px}
+#grid .rail .price{color:#f1e6d7;font-size:17px}#grid .rail .heart{color:#f5eee4;background:#17120fbb;border-radius:50%}
+#grid .rail .cartico{background:#f1e6d7;color:#21160f;border:0;border-radius:50%;font-size:22px}
+.rail>.card{background:#2b211b;border-color:#ffffff18}.rail>.card>.card{color:var(--ink)}.rail>.card .thumb{background:linear-gradient(145deg,#eee5d9,#cdbba6)}.rail>.card .heart{background:#17120f;color:#f5eee4}.rail>.card .cartico{background:#f1e6d7;color:#21160f;border:0;border-radius:50%}
+.col,.outfit,.dynamic-section,.dynamic-countdown,.dynamic-promo,.dynamic-invite{background:#241b16;border-color:#ffffff18;color:var(--ink);box-shadow:0 18px 45px -32px #000}.dynamic-heading h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;text-transform:none}
+.dynamic-category,.dynamic-ad-card,.dynamic-info-card{background:#2b211b;border-color:#ffffff1c;color:var(--ink)}.dynamic-category small,.dynamic-ad-card span,.dynamic-info-card p{color:#b9a998}.dynamic-category>span{background:#f1e6d7;color:#21160f}.dynamic-button{background:#f1e6d7;color:#21160f;border-radius:28px}
+.product-thumbs .product-thumb{background:#2b211b;border-color:#5a4738}#pd,#cd,#ud,#ld{background:#211812;color:#f5eee4}#pd .ico,#cd .ico,#ud .ico,#ld .ico{border-color:#594738;background:#2d221a;color:#f5eee4}
+#pd .stagep{background:radial-gradient(ellipse,#eee5d9,#cdbba6);border-radius:24px}#pd .wm{color:#21160f;opacity:.12}#pd .pdesc,#pd .type,#pd small{color:#c2b3a3}
+#pd .swipe{background:#f1e6d7;color:#21160f}#pd .swipe input::-webkit-slider-thumb{background:#21160f;box-shadow:0 0 0 5px #f1e6d7}#pd .swipe input::-moz-range-thumb{background:#21160f}
+#pd .accs details{background:#2b211b;border-color:#594738}#pd .ab{color:#d2c3b3}#cd .cta,#ud .cta{background:#f1e6d7;color:#21160f}
+footer{color:#e9ddcf;border-top:1px solid #ffffff18;padding-top:28px}footer a{color:#b9a998}
+#bar{background:#211812;border-color:#ffffff20;box-shadow:0 18px 36px #0009;color:#f5eee4}#bar .mid{background:#f1e6d7;color:#21160f}
+@media(max-width:900px){#grid .rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:600px){.banner{height:78svh;min-height:470px}.mi .cap{left:22px;right:22px;bottom:145px}.intro{padding:24px 18px;border-radius:26px}.intro h1.t2{font-size:clamp(40px,12vw,58px)}#grid .rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#grid .rail>.card{border-radius:18px}#grid .rail .thumb{aspect-ratio:.92;border-radius:13px}#grid .rail .name{font-size:13px}#grid .rail .type{font-size:11px}#grid .rail .buy{padding:6px 10px 12px}#grid .rail .price{font-size:14px}#grid .rail .cartico{width:38px;height:38px;min-width:38px;min-height:38px}.sec{margin-top:38px}}
+@media(prefers-reduced-motion:reduce){.banner *,#grid *{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="banner" role="region" aria-label="Bannière principale"><div class="bt" id="mqt" tabindex="0"></div><div class="dots2" id="bd" aria-hidden="true"></div></div>
 <header id="hd"><div class="wrap"><a class="logo" href="#" data-a="top" aria-label="Sweety, accueil"><span class="mk">∞</span>SWEETY</a><nav><a href="#galerie">Galerie</a><a href="#catalogue">Catalogue</a><a href="#marques">Collections</a><a href="#outfit">Outfit</a><a href="#partenaires">Partenaires</a></nav><div class="icons"><button class="iconbtn" data-a="find" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="iconbtn" data-a="favs" aria-label="Favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="iconbtn" data-a="user" aria-label="Mon profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 4-6 7.5-6s6.700 2 7.500 6"/></svg></button><button class="iconbtn" data-a="cart" aria-label="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><span class="badge" aria-hidden="true"><span id="cn">0</span></span></button></div></div></header>
 <main class="wrap">
 <div id="dynamicHomeSections"></div>
-<div class="sec" id="galerie"><div class="grow"><h2>Galerie</h2><p>Nos looks et nos paires en images.</p></div></div><div class="hgal" id="gal"></div>
-<section class="intro"><div><h1 class="t2">Trouvez votre paire</h1><p class="lead">Des modèles pour chaque objectif, des accessoires pour finir le look.</p></div><form class="search" id="sf"><input id="q" placeholder="Modèle, marque, catégorie…" aria-label="Rechercher"><button aria-label="Lancer la recherche">⌕</button></form><div class="chips" id="hc"></div><div class="perks" id="perks"></div></section>
-<div id="featuredStatic"><div class="sec"><div class="grow"><h2>Les 4 produits en vitrine</h2><p>Notre sélection du moment, à découvrir.</p></div></div><div class="rail" id="rail"></div></div>
-<div class="sec" id="marques"><div class="grow"><h2>Collections</h2><p>Plus qu'une boutique : un style de vie actif.</p></div></div><div class="collrow" id="coll"></div>
-
-<div class="sec" id="catalogue"><div class="grow"><h2>Catalogue</h2></div></div><div class="chips" id="cats" style="margin-bottom:14px"></div><div id="grid"></div>
+<section class="intro"><div class="intro-copy"><span class="eyebrow">SWEETY BUSINESS · SÉLECTION</span><h1 class="t2">Le style commence ici.</h1><p class="lead">Sneakers, pièces fortes et essentiels du quotidien. Trouve les produits qui te ressemblent.</p></div><form class="search" id="sf"><input id="q" placeholder="Rechercher un modèle, une marque…" aria-label="Rechercher"><button aria-label="Lancer la recherche">⌕</button></form><div class="chips" id="hc"></div><div class="perks" id="perks"></div></section>
+<div class="sec catalogue-title" id="catalogue"><div class="grow"><span class="eyebrow">LA SÉLECTION SWEETY</span><h2>Le catalogue</h2><p>Explore les sneakers et toutes nos autres catégories.</p></div></div><div class="chips catalogue-filters" id="cats" style="margin-bottom:18px"></div><div id="grid"></div>
+<div id="featuredStatic"><div class="sec"><div class="grow"><h2>Les incontournables</h2><p>Une sélection à découvrir.</p></div></div><div class="rail" id="rail"></div></div>
+<div class="sec" id="galerie"><div class="grow"><h2>En images</h2><p>Les univers et les nouveautés Sweety.</p></div></div><div class="hgal" id="gal"></div>
+<div class="sec" id="marques"><div class="grow"><h2>Collections</h2><p>Découvre nos univers.</p></div></div><div class="collrow" id="coll"></div>
 <div class="sec" id="outfit"><div class="grow"><h2>Compose ton outfit</h2></div></div><div class="outfit" id="ob"></div>
-<div class="sec" id="partenaires"><div class="grow"><h2>Chez nos partenaires</h2></div></div><div class="ads" id="ads"></div>
+<div class="sec" id="partenaires"><div class="grow"><h2>Nos partenaires</h2></div></div><div class="ads" id="ads"></div>
 <footer><div><div class="logo">∞ SWEETY BUSINESS</div><small>Boutique de sneakers et d'accessoires. Catalogue et disponibilités actualisés, prix en FCFA.</small></div><div><b>Clients</b><a href="#catalogue">Catalogue</a><a href="#marques">Collections</a><a href="#outfit">Outfit</a></div><div><b>Boutique</b><a href="#partenaires">Partenaires</a></div><div><b>Aide</b><a href="#" data-a="cart">Mon panier</a></div></footer>
 </main>
 <nav id="bar" aria-label="Navigation mobile"><button data-a="top">Accueil</button><button class="mid" data-a="find" aria-label="Rechercher">⌕</button><button data-a="favs">Favoris</button></nav>
