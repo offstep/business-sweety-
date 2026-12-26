@@ -29,7 +29,7 @@ From `offstep/open-assistant-skills`:
 
 ## Automated verification
 
-<badge>Réussi</badge> GitHub Actions — PR #29, commit `1e5cd497628cb46e3817c2b5c2cfd8fbf0ce59bf`:
+**Réussi** GitHub Actions — PR #29, commit `1e5cd497628cb46e3817c2b5c2cfd8fbf0ce59bf`:
 - `npm install --no-audit --no-fund` — passed.
 - `npm run build` — passed (this script runs `npm test`, `npm run verify` and `vite build`).
 - PR preview artifact `sweety-pr-29` was generated successfully; it is not a production deployment.
@@ -41,3 +41,13 @@ Pending manual rendered review on narrow phone, tablet and desktop. The GitHub A
 ## Known limitations
 
 A successful source/build check is not evidence that live Supabase queries, admin media, account OAuth, order processing or payment workflows have been exercised in a browser. No checkout/payment changes are included.
+
+
+## Spec-Kit Analyze
+
+- **PASS** — Scope is visual-only; no Supabase migrations, RLS, payment or checkout changes.
+- **PASS** — Existing storefront iframe architecture, publishable-key configuration and delegated commerce hooks remain in place.
+- **PASS** — Spec requirements map to implementation tasks and automated checks.
+- **WARN** — Rendered visual QA is still outstanding; CI success does not validate actual appearance or live data.
+- **WARN** — Existing WhatsApp order action remains unavailable while its configured number is empty; this is pre-existing and intentionally out of scope.
+- **Release gate** — PR #29 remains a draft. No merge or production deployment has been performed.
