@@ -12,15 +12,15 @@
 - [x] T005 Record files, regression risks and verification strategy in `plan.md`.
 
 ## Implement
-- [ ] T006 Consolidate design tokens and responsive foundation in `public/storefront.html`.
-- [ ] T007 Redesign header, hero, category/search controls and catalogue hierarchy.
-- [ ] T008 Redesign product cards and responsive catalogue grid.
-- [ ] T009 Redesign product detail, gallery, size/color selectors and add-to-cart presentation.
-- [ ] T010 Redesign cart drawer, account dialog, lightbox, footer and mobile navigation.
-- [ ] T011 Verify dynamic admin-managed sections still inherit the design and render correctly.
-- [ ] T012 Preserve all Supabase, search, favorites, cart and order hooks without changing backend contracts.
-- [ ] T013 Update `StorefrontFrame.jsx` cache-busting token.
-- [ ] T014 Extend `verify-storefront.mjs` with regression assertions.
+- [x] T006 Consolidate design tokens and responsive foundation in `public/storefront.html`.
+- [x] T007 Redesign header, hero, category/search controls and catalogue hierarchy.
+- [x] T008 Redesign product cards and responsive catalogue grid.
+- [x] T009 Redesign product detail, gallery, size/color selectors and add-to-cart presentation.
+- [x] T010 Redesign cart drawer, account dialog, lightbox, footer and mobile navigation.
+- [x] T011 Verify dynamic admin-managed sections still inherit the design and render correctly.
+- [x] T012 Preserve all Supabase, search, favorites, cart and order hooks without changing backend contracts.
+- [x] T013 Update `StorefrontFrame.jsx` cache-busting token.
+- [x] T014 Extend `verify-storefront.mjs` with regression assertions.
 
 ## Verify / Handoff
 - [ ] T015 Run `npm test`.
