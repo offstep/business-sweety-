@@ -29,14 +29,14 @@ From `offstep/open-assistant-skills`:
 
 ## Automated verification
 
-Pending GitHub Actions for the pull request:
-- `npm test`
-- `npm run verify`
-- `npm run build`
+<badge>Réussi</badge> GitHub Actions — PR #29, commit `1e5cd497628cb46e3817c2b5c2cfd8fbf0ce59bf`:
+- `npm install --no-audit --no-fund` — passed.
+- `npm run build` — passed (this script runs `npm test`, `npm run verify` and `vite build`).
+- PR preview artifact `sweety-pr-29` was generated successfully; it is not a production deployment.
 
 ## Manual / rendered verification
 
-Pending actual rendered preview. Must check narrow phone, tablet and desktop; catalogue; product detail/gallery/variants; favorites/cart; account dialog; admin-managed content; keyboard focus and reduced motion.
+Pending manual rendered review on narrow phone, tablet and desktop. The GitHub Actions artifact was downloaded for local inspection, but a reliable browser screenshot could not be produced in this environment; do not mark visual QA as passed. Still check catalogue; product detail/gallery/variants; favorites/cart; account dialog; admin-managed content; keyboard focus and reduced motion.
 
 ## Known limitations
 
