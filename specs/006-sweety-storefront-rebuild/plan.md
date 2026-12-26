@@ -11,6 +11,12 @@
 - Dynamic content: Supabase `home_sections`, media metadata and existing admin-managed content.
 - Verification: `npm test`, `npm run verify`, `npm run build`.
 
+## Governance
+
+- Constitution reviewed: `.specify/memory/constitution.md` v1.0.0.
+- Spec-Kit workflow skills reviewed: `speckit-constitution`, `speckit-specify`, `speckit-clarify`, `speckit-plan`, `speckit-tasks`, `speckit-analyze`, `speckit-implement`.
+- The approved prior espresso / near-black / warm-cream direction is retained; this feature does not change production or commerce rules.
+
 ## Selected Open Agent Skill library guidance
 
 Loaded from `offstep/open-assistant-skills`:
