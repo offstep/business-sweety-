@@ -35,4 +35,12 @@ if (!app.includes('path="section/:id"') || !app.includes('SectionEdit')) throw n
 if (!html.includes('id="catalogue"') || !html.includes('class="sec catalogue-title"')) throw new Error('Le catalogue premium principal est absent.');
 if (!html.includes('Le style commence ici.') || !html.includes('Explore les sneakers et toutes nos autres catégories.')) throw new Error('Le contenu principal du storefront Sweety est absent.');
 if (!html.includes('#grid .rail') || !html.includes('grid-template-columns:repeat(2,minmax(0,1fr))')) throw new Error('La grille catalogue responsive est absente.');
+if (!html.includes('--bg:#130e0b') || !html.includes('--cream:#f4e9dc')) throw new Error('Le design system Sweety 006 est absent.');
+if (!html.includes('class="intro-cta"') || !html.includes('Explorer le catalogue')) throw new Error('Le CTA principal vers le catalogue est absent.');
+if (!html.includes('#grid .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))')) throw new Error('La grille catalogue desktop du design 006 est absente.');
+if (!html.includes('@media(max-width:760px)') || !html.includes('#grid .rail{grid-template-columns:repeat(2,minmax(0,1fr))')) throw new Error('La grille catalogue mobile du design 006 est absente.');
+if (!html.includes('.variant-picker') || !html.includes('.product-thumbs') || !html.includes('#cd .pad')) throw new Error('Les surfaces produit ou panier du design 006 sont absentes.');
+if (!html.includes('data-a="cart"') || !html.includes('data-a="favs"') || !html.includes('id="pd"') || !html.includes('id="cd"')) throw new Error('Les points d’entrée du commerce sont absents.');
+if (!html.includes('prefers-reduced-motion:reduce')) throw new Error('Le respect de prefers-reduced-motion est absent.');
+if (html.includes('/* Sweety Business — identité premium espresso / crème */')) throw new Error('L’ancien bloc de thème contradictoire n’a pas été remplacé.');
 console.log('✔ Boutique Supabase : module JS valide, configuration publique présente, aucune clé secrète ni donnée de démonstration.');
