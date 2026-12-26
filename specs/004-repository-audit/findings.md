@@ -78,6 +78,21 @@ The endpoints remain deployed/configured surfaces but do not implement payment p
 **Recommended follow-up**  
 Keep them documented as retired until a full-repository reference scan and live deployment inventory confirm whether they can safely be removed. Do not remove during this audit.
 
+
+## F-006 — Legacy all-in-one SQL script can restore public order RPC grants (P1, high confidence)
+
+**Evidence**
+- `sql/00_TOUT_EN_UN.sql:194-196` revokes grants from `public`, then explicitly grants `create_order(jsonb)` and `get_order(text,text)` to `anon, authenticated`.
+- The later tracked hardening migration `supabase/migrations/20261209140000_security_hardening_views_and_internal_functions.sql` revokes those grants from `public, anon, authenticated` and grants execution only to `service_role` for both functions.
+- The same root SQL script describes itself as safe to rerun, although rerunning it after the hardening migration would reintroduce the earlier grants.
+- The current Edge Function `orders-create` uses a service-role client to call `create_order`.
+
+**Impact**  
+An operator following the all-in-one script's rerun instructions could undo the later least-privilege hardening and expose direct execution of privileged order functions to API roles. This is a source-level migration/runbook conflict; live grants were not inspected in this pass.
+
+**Recommended follow-up**  
+Mark the all-in-one SQL file as historical/non-rerunnable or update it through a reviewed migration strategy. Reconcile it with the canonical ordered migration history before any fresh install or production SQL operation.
+
 ## Verification boundaries
 
 - This report is based on source files and versioned specifications on GitHub.
