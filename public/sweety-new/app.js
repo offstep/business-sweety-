@@ -115,38 +115,6 @@ S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.total||totals().total
 // GOOGLE_ICON : chemin du fichier officiel fourni par Google.
 const GOOGLE_ICON="";
 function login(){return `<div class="screen"><div class="wrap login"><h1>Commande sans compte</h1><p class="mut">Tu peux commander directement. L’administration est séparée du storefront.</p><button class="btn" onclick="go('home')">Voir le catalogue</button></div></div>`}
-const ex=(num,pay,ref,st,items,total)=>({num,nom:"Client exemple",tel:"01 00 00 00 00",adr:"Adresse exemple",items,total,pay,ref,proof:"",st});
-S.orders=[ex("SW-1002","MTN Mobile Money","REF-EXEMPLE","Nouvelle","1 × Onyx High (Onyx, 42)",46500),ex("SW-1001","Espèces à la réception","","Livrée","1 × Heure Nuit (Noir, Bracelet Cuir)",36500)];
-S.team=[["Toi","Gérant"],["Employé exemple","Employé"]];S.tab="Commandes";S.role="";
-const boss=()=>S.role=="Gérant",CUSTOM=new Set();
-const step=(i,st)=>{S.orders[i].st=st;draw()};
-function cancel(i){S.orders[i].st="Refusée";draw()}
-function price2(id,v){if(boss()&&+v>0)get(id).p=+v;draw()}
-function newCode(){if(!boss())return;const c=$("#nc").value.trim().toUpperCase(),n=+$("#np").value;if(!/^[A-Z0-9]{3,12}$/.test(c)||!(n>0&&n<=90)||CODES[c])return set({msg:"Code (3 à 12 lettres ou chiffres, inédit) et remise de 1 à 90 %.",ok:false});CODES[c]={t:"-"+n+" %",min:0,f:x=>x*n/100};CUSTOM.add(c);set({msg:""})}
-function delCode(c){delete CODES[c];CUSTOM.delete(c);if(S.code==c)S.code="";draw()}
-function member(){if(!boss())return;const n=$("#nm").value.trim();if(!n)return set({msg:"Indique le nom de l'employé.",ok:false});S.team.push([n,"Employé"]);set({msg:""})}
-function orderCard(o,i){const c=o.st=="Livrée"?"g":o.st=="Refusée"?"r":"",momo=o.pay==PAY[0];
-return`<div class="ad glass"><b>${o.num}</b> <span class="st ${c}">${o.st}</span><br>${esc(o.nom)} · ${esc(o.tel)}<br>${esc(o.adr)}<br>${o.items}<br><b>${f(o.total)}</b> · ${o.pay}${momo?`<br>Référence : ${o.ref?esc(o.ref):"non fournie"}${o.proof?`<img src="${o.proof}" alt="Preuve de paiement">`:"<br>Capture : non fournie"}`:""}
-<div class="acts">${o.st=="Nouvelle"?`<button onclick="step(${i},'Confirmée')">${momo?"Valider le paiement":"Confirmer"}</button><button class="no" onclick="cancel(${i})">Refuser</button>`:o.st=="Confirmée"?`<button onclick="step(${i},'Livrée')">Marquer livrée</button>`:""}</div></div>`}
-function admin(){if(!S.role)return login();const tabs=boss()?["Commandes","Produits","Inspirations","Promos","Équipe"]:["Commandes","Produits"],t=tabs.includes(S.tab)?S.tab:"Commandes";let h="";
-if(t=="Commandes"){const sales=S.orders.filter(o=>o.st=="Confirmée"||o.st=="Livrée").reduce((a,o)=>a+o.total,0);
-h=`<div class="kpi"><div class="glass">À traiter<b>${S.orders.filter(o=>o.st=="Nouvelle").length}</b></div><div class="glass">Commandes<b>${S.orders.length}</b></div>${boss()?`<div class="glass">Ventes validées<b>${Math.round(sales).toLocaleString("fr-FR")}</b></div>`:""}</div>`+S.orders.map(orderCard).join("")}
-if(t=="Produits")h=P.map(p=>`<div class="ad glass"><b>${p.n}</b><br>${boss()?`Prix <input class="mini" type="number" min="1" value="${p.p}" onchange="price2(${p.id},this.value)">`:`Prix ${f(p.p)}`}</div>`).join("");
-if(t=="Inspirations")h=lookAdmin();
-if(t=="Promos")h=Object.entries(CODES).map(([c,x])=>`<div class="ad glass"><b>${c}</b> · ${x.t}${CUSTOM.has(c)?`<div class="acts"><button class="no" onclick="delCode('${c}')">Supprimer</button></div>`:""}</div>`).join("")+`<input class="field" id="nc" placeholder="Nouveau code"><input class="field" id="np" type="number" placeholder="Remise en %"><button class="btn" onclick="newCode()">Créer le code</button>`;
-if(t=="Équipe")h=S.team.map(([n,role],i)=>`<div class="ad glass"><b>${esc(n)}</b> · ${role}${role=="Employé"?`<div class="acts"><button class="no" onclick="S.team.splice(${i},1);draw()">Retirer</button></div>`:""}</div>`).join("")+`<input class="field" id="nm" placeholder="Nom de l'employé"><button class="btn" onclick="member()">Ajouter un employé</button>`;
-return`<div class="screen"><div class="wrap"><h1>Administration</h1><p class="mut">${S.role} · démonstration</p><div class="seg tabs glass">${tabs.map(x=>`<button class="${x==t?"on":""}" onclick="set({tab:'${x}',msg:''})">${x}</button>`).join("")}</div><div class="err" role="alert">${S.msg}</div>${h}<button class="btn" style="background:none;color:var(--ink)" onclick="S.role='';go('accueil')">Quitter l'administration</button></div></div>`}
-S.looks=[["Chill","Pour tous les jours",SN[3],WA[2]],["Sortie","Pour le soir",SN[1],WA[1]],["Sport","Toujours en mouvement",SN[5],WA[0]]].map(([t,d,x,y])=>({t,d,pid:x.id,wid:y.id}));
-S.newImg="";S.newT="";S.newPid=1;
-function lookCard(l){const x=get(l.pid),y=l.wid&&get(l.wid),name=x.n+(y?" + "+y.n:"");
-return`<article class="lk" style="${bg(x)}">${l.img?`<button class="full" aria-label="${x.n}" onclick="go('item',${x.id})">${shoe({img:l.img,n:l.t})}</button>`:""}<h3>${esc(l.t)}<small>${esc(l.d||"")}</small></h3>${l.img?"":`<button class="a" aria-label="${x.n}" onclick="go('item',${x.id})">${shoe(x)}</button>`}${y&&!l.img?`<button class="b glass" aria-label="${y.n}" onclick="go('item',${y.id})">${shoe(y)}</button>`:""}<div class="foot glass"><div><b>${name}</b><br>${f(x.p+(y?y.p:0))}</div><button class="pill" onclick="go('item',${x.id})">Voir</button></div></article>`}
-function lookImg(i){const file=i.files[0];if(!file||!file.type.startsWith("image/"))return set({msg:"Choisis un fichier image."});const rd=new FileReader();rd.onload=()=>set({newImg:rd.result,msg:""});rd.readAsDataURL(file)}
-function addLook(){if(!boss())return;if(!S.newImg)return set({msg:"Ajoute d'abord une image."});S.looks.unshift({t:S.newT.trim()||"Nouveau look",img:S.newImg,pid:+S.newPid});set({newImg:"",newT:"",msg:""})}
-function delLook(i){if(boss()){S.looks.splice(i,1);draw()}}
-function lookAdmin(){return`<label class="up">${S.newImg?`<img src="${S.newImg}" alt="Image choisie">Changer l'image`:"📷 Ajouter une image"}<input type="file" id="li" accept="image/*" hidden onchange="lookImg(this)"></label>
-<input class="field" id="lt" placeholder="Titre (facultatif)" maxlength="24" value="${esc(S.newT)}" oninput="S.newT=this.value">
-<div class="h3">Produit attaché</div><select class="field" id="lp" aria-label="Produit attaché" onchange="S.newPid=this.value">${P.map(p=>`<option value="${p.id}" ${S.newPid==p.id?"selected":""}>${p.n}</option>`).join("")}</select>
-<button class="btn" onclick="addLook()">Publier dans Inspirations</button><div class="h3">En ligne (${S.looks.length})</div>${S.looks.map((l,i)=>`<div class="ex glass">${l.img?`<span style="flex:none;width:64px">${shoe({img:l.img,n:l.t})}</span>`:""}<span>${esc(l.t)}<small>${get(l.pid).n}</small></span><div class="acts" style="margin:0"><button class="no" onclick="delLook(${i})">Retirer</button></div></div>`).join("")}`}
 function popup(){if(!S.pop)return"";let h="";
 if(S.pop=="welcome")h=`<h2>Bienvenue chez Sweety 🎉</h2><p>Découvre les articles actuellement disponibles.</p><button class="btn" onclick="S.pop=null;go('home')">J'en profite</button>`;
 if(S.pop=="guide")h=`<h2>Guide des pointures</h2><p>Longueur du pied, à titre indicatif.</p><table>${[[39,"24,5"],[40,"25"],[41,"26"],[42,"26,5"],[43,"27,5"],[44,"28"],[45,"29"]].map(([a,b])=>`<tr><td>${a}</td><td>${b} cm</td></tr>`).join("")}</table>`;
