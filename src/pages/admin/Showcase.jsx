@@ -46,13 +46,30 @@ function AssetPreview({ image, video, label }) {
   return <div className="showcase-empty">Aucun média ajouté</div>;
 }
 
+function ProductPicker({ title, help, max, value, onChange, options }) {
+  const toggle = (id) => onChange(value.includes(id) ? value.filter((x) => x !== id) : value.length < max ? [...value, id] : value);
+  return (
+    <section className="showcase-section">
+      <div className="showcase-section-title"><div><h2>{title}</h2><p className="muted">{help} {value.length}/{max} choisis. L’ordre de sélection est l’ordre d’affichage.</p></div></div>
+      {options.map((p) => (
+        <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0' }}>
+          <input type="checkbox" style={{ width: 20, height: 20, flex: 'none' }} checked={value.includes(p.id)} disabled={!value.includes(p.id) && value.length >= max} onChange={() => toggle(p.id)} />
+          {p.cover_image_url && <img src={p.cover_image_url} alt="" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 8 }} />}
+          <span>{value.includes(p.id) ? (value.indexOf(p.id) + 1) + '. ' : ''}{p.label}</span>
+        </label>
+      ))}
+    </section>
+  );
+}
+
 export default function Showcase() {
   const [products, setProducts] = useState([]);
   const [assets, setAssets] = useState([]);
   const [baseConfig, setBaseConfig] = useState({});
   const [slides, setSlides] = useState([]);
   const [gallery, setGallery] = useState([]);
-  const [featured, setFeatured] = useState(['', '', '', '']);
+  const [ring, setRing] = useState([]);
+  const [homeProducts, setHomeProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -74,8 +91,9 @@ export default function Showcase() {
         setProducts(catalog.data || []);
         setSlides(Array.isArray(config.hero_slides) ? config.hero_slides.map((s) => ({ ...blankSlide(), ...s, id: s.id || crypto.randomUUID() })) : []);
         setGallery(Array.isArray(config.gallery) ? config.gallery.map((g) => ({ ...blankGallery(), ...g, id: g.id || crypto.randomUUID() })) : []);
-        const selected = Array.isArray(config.featured_products) ? config.featured_products.slice(0, 4) : [];
-        setFeatured([0, 1, 2, 3].map((i) => selected[i] || ''));
+        const activeIds = new Set((catalog.data || []).map((p) => p.id));
+        setRing((config.ring_products || []).filter((id) => activeIds.has(id)));
+        setHomeProducts((config.home_products || []).filter((id) => activeIds.has(id)));
       } catch (e) {
         if (alive) setError(e.message || 'Impossible de charger les données de la vitrine.');
       } finally {
@@ -107,16 +125,14 @@ export default function Showcase() {
   }
 
   async function save() {
-    const chosen = featured.filter(Boolean);
-    if (chosen.length !== 4) return setError('Sélectionne exactement quatre produits pour la vitrine.');
-    if (new Set(chosen).size !== 4) return setError('Chaque emplacement doit contenir un produit différent.');
     setBusy(true); setError(''); setNotice('');
     try {
       const payload = {
         ...baseConfig,
         hero_slides: slides.filter((s) => s.image || s.videoUrl).map(({ id, title, kicker, subtitle, image, videoUrl, productId }) => ({ id, title, kicker, subtitle, image, videoUrl, productId: productId || '' })),
         gallery: gallery.filter((g) => g.src || g.video).map(({ id, title, src, video, productId }) => ({ id, title, src, video, productId: productId || '' })),
-        featured_products: chosen,
+        ring_products: ring,
+        home_products: homeProducts,
       };
       const { error: saveError } = await sb.from('storefront_visuals').upsert({ id: 'home', config: payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
       if (saveError) throw saveError;
@@ -134,7 +150,7 @@ export default function Showcase() {
   return (
     <div className="showcase-admin">
       <div className="showcase-head">
-        <div><span className="showcase-kicker">CONTENU DE LA BOUTIQUE</span><h1>Vitrine & bannières</h1><p className="muted">Prépare les visuels d’accueil, les vidéos et les quatre produits mis en avant.</p></div>
+        <div><span className="showcase-kicker">CONTENU DE LA BOUTIQUE</span><h1>Vitrine & bannières</h1><p className="muted">Choisis les visuels, les vidéos et les produits affichés sur l’accueil.</p></div>
         <button className="btn" type="button" onClick={save} disabled={busy}>{busy ? 'Enregistrement…' : 'Publier les changements'}</button>
       </div>
       {notice && <p className="msg msg--ok" role="status">{notice}</p>}
@@ -175,14 +191,8 @@ export default function Showcase() {
           ))}
         </div>
       </section>
-      <section className="showcase-section">
-        <div className="showcase-section-title"><div><h2>Les quatre produits en vitrine</h2><p className="muted">Choisis les quatre produits qui seront affichés dans le bloc principal de la page d’accueil. Chaque carte ouvrira sa fiche produit.</p></div></div>
-        <div className="showcase-featured-grid">
-          {featured.map((id, index) => (
-            <label className="showcase-featured" key={index}><span>Emplacement {index + 1}</span><select value={id} onChange={(e) => setFeatured((v) => v.map((x, i) => i === index ? e.target.value : x))}><option value="">Choisir un produit</option>{productOptions.filter((p) => !featured.includes(p.id) || p.id === id).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>{id && <img src={products.find((p) => p.id === id)?.cover_image_url || ''} alt="" />}</label>
-          ))}
-        </div>
-      </section>
+      <ProductPicker title="Collection 3D" help="Choisis au moins 3 produits (sinon sélection automatique)." max={8} value={ring} onChange={setRing} options={productOptions} />
+      <ProductPicker title="Catalogue de l’accueil" help="Sans choix, les 6 plus récents s’affichent." max={6} value={homeProducts} onChange={setHomeProducts} options={productOptions} />
       <div className="showcase-save-bottom"><button className="btn" type="button" onClick={save} disabled={busy}>{busy ? 'Enregistrement…' : 'Publier les changements'}</button></div>
     </div>
   );
