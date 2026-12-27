@@ -144,7 +144,8 @@ b.onpointerup=b.onpointercancel=e=>{const k=e.target.closest("[data-id]");const 
 let BACKEND=null,STORE=null;
 async function boot(){
 const root=$("#app");
-root.innerHTML='<div class="screen"><p class="mut">Chargement du catalogue Sweety…</p></div>';
+const main=$("main");
+if(main)main.innerHTML='<div class="screen"><p class="mut">Chargement du catalogue Sweety…</p></div>';
 try{
 const mod=await import("../sweety-backend.js");
 BACKEND=await mod.createSweetyBackend();
