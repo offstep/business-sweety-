@@ -1,11 +1,13 @@
 import React from 'react';
 
 export default function StorefrontFrame() {
-  const src = `${import.meta.env.BASE_URL}storefront.html?v=sweety-006-editorial-20261226`;
+  // Le nouveau storefront Supabase devient la vitrine publique ; l'administration
+  // React continue d'utiliser ses routes /#/admin existantes.
+  const src = `${import.meta.env.BASE_URL}sweety-new/index.html?v=sweety-supabase-20261227`;
   return (
     <iframe
       className="storefront-frame"
-      title="Sweety Store — boutique"
+      title="Sweety Business — boutique"
       src={src}
       loading="eager"
       fetchPriority="high"
