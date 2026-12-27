@@ -47,4 +47,4 @@ Le ZIP est un prototype statique : catalogue, prix, promotions, frais de livrais
 - Réconciliation des promotions du prototype avec les promotions réellement actives en base.
 - Paiement MTN : les coordonnées de bénéficiaire doivent être lues depuis une configuration serveur fiable, pas depuis les valeurs fictives du ZIP.
 - Authentification Google côté client : à connecter uniquement si le fournisseur Google est correctement configuré dans Supabase Auth.
-- Le CORS actuel des Edge Functions ne liste pas encore l'origine d'un éventuel nouvel hébergement/preview; aucune origine ne sera ajoutée sans connaître l'URL cible.
+- Le CORS actuel des Edge Functions est limité aux origines déjà autorisées. L'origine exacte du frontend en production devra être confirmée avant toute modification CORS. Aucun fournisseur d'hébergement n'est présumé.
