@@ -10,34 +10,20 @@ return `<svg viewBox="0 0 300 180" role="img" aria-label="${x.n}">
 <path d="M22 140 L282 140 Q286 ${r?172:164} 254 ${r?168:164} L48 ${r?170:164} Q20 164 22 140Z" fill="${w}"/>
 <path d="M30 ${r?160:157} L270 ${r?158:156}" stroke="${b}" stroke-width="${r?5:2}" opacity=".6"/></svg>`}
 
-const P=[
-{id:1,n:"Dune",k:"Low",cat:"Low",p:35000,d:"Une basse aux tons sable, facile à porter avec un jean ou un short."},
-{id:2,n:"Onyx",k:"High",cat:"High",p:45000,d:"Une montante sombre et sobre, qui tient bien la cheville."},
-{id:3,n:"Cacao",k:"Run",cat:"Running",p:40000,old:48000,d:"Une silhouette running souple, pensée pour marcher toute la journée."},
-{id:4,n:"Crème",k:"90",cat:"Low",p:30000,d:"Une basse claire qui va avec presque toutes les tenues."},
-{id:5,n:"Brique",k:"High",cat:"High",p:38000,old:45000,d:"Une montante couleur rouille pour donner du caractère à ta tenue."},
-{id:6,n:"Olive",k:"Trail",cat:"Running",p:42000,d:"Un look outdoor aux tons olive, avec une semelle épaisse."}];
-const COL=[["Sable",["#d9c3a0","#8a6a48","#f3ead9"],["#b59a7c","#5d4735"]],["Onyx",["#2a2725","#0e0d0c","#d8d0c4"],["#8d8279","#2e2825"]],["Cacao",["#7b4a30","#c99a6b","#efe2cf"],["#6d4a38","#24150e"]],["Crème",["#efe8da","#bfae93","#fffaf0"],["#a89078","#4c392b"]],["Brique",["#a8492c","#57220f","#eadcc6"],["#8a5a45","#2a120a"]],["Olive",["#6f7049","#38391f","#d9cfae"],["#77705a","#1f1c14"]]];
-// Variantes : pour mettre vos photos, ajoutez img:"photo.jpg" à une variante.
-const TONE=[["#9db5aa","#3f574d"],["#8b9794","#232b29"],["#5f8272","#14241e"],["#a7b5ad","#47554e"],["#6f9684","#1b332a"],["#77877a","#1c241e"]];COL.forEach((c,i)=>c[2]=TONE[i]);
-P.forEach((p,i)=>{p.n+=" "+p.k;p.v=[0,1,3].map(o=>{const[name,c,bg]=COL[(i+o)%6];return{name,c,bg,cat:p.cat,n:p.n+" "+name}});Object.assign(p,p.v[0],{n:p.n})});
-const STRAP=[["Cuir",0],["Acier",4000],["Silicone",0]],GRAV=2000;
-[[101,"Heure Ambre",30000,[["Ambre",["#7b4a30","#3a2014","#f3ead9"]],["Ivoire",["#f3ead9","#8a6a48","#2a2118"]],["Noir",["#171412","#0e0c0b","#e8d9bd"]]]],
-[102,"Heure Nuit",35000,[["Noir",["#171412","#0e0c0b","#e8d9bd"]],["Olive",["#5c5e3c","#2f3019","#efe8da"]],["Ambre",["#7b4a30","#3a2014","#f3ead9"]]]],
-[103,"Heure Ivoire",28000,[["Ivoire",["#f3ead9","#bfae93","#2a2118"]],["Brique",["#a8492c","#57220f","#f3ead9"]],["Noir",["#171412","#0e0c0b","#e8d9bd"]]]]].forEach(([id,n,p,v])=>{const w={id,n,p,cat:"Montre",d:"Une montre au cadran épuré, pour finir ta tenue avec élégance."};w.v=v.map(([name,c])=>({name,c,bg:["#5f7d70","#101c17"],cat:"Montre",n:n+" "+name}));Object.assign(w,w.v[0],{n});P.push(w)});
-const isW=p=>p.cat=="Montre",SN=P.filter(p=>!isW(p)),WA=P.filter(isW);
+const P=[],SN=[],WA=[];
+const isW=p=>p.cat==="Montre";
 const linePrice=l=>get(l.id).p+(l.add||0);
 const POL=[["Conditions générales de vente","[À remplacer] Qui vend, comment commander, prix et paiement."],["Conditions de livraison","[À remplacer] Zones, délais et frais de livraison."],["Retours et échanges","[À remplacer] Délai, état de l'article, remboursement ou échange."],["Politique de confidentialité","[À remplacer] Données collectées, usage, durée de conservation et contact."],["Mentions légales","[À remplacer] Nom de l'entreprise, numéro d'enregistrement, adresse."]];
 // Coordonnées de paiement à remplacer. LOGO_MTN : chemin du fichier logo officiel.
 const MOMO={num:"01 XX XX XX XX",nom:"[Nom du titulaire à remplacer]"},LOGO_MTN="";
-const EX=[{k:"sock",i:"🧦",n:"Chaussettes (x3)",p:3000},{k:"kit",i:"🧴",n:"Kit de nettoyage",p:5000},{k:"lace",i:"🎗️",n:"Lacets de rechange",p:1500},{k:"gift",i:"🎁",n:"Emballage cadeau",p:2000}];
-const CODES={SWEET10:{t:"-10 %",min:0,f:s=>s*.1},BIENVENUE:{t:"-2 000 FCFA dès 30 000",min:30000,f:()=>2000}};
-const SHIP=[["Livraison Cotonou",1500],["Livraison Abomey-Calavi",2500],["Retrait sur place",0]],PAY=["MTN Mobile Money","Espèces à la réception"];
+const EX=[];
+const CODES={};
+let SHIP=[];const PAY=["MTN Mobile Money","Espèces à la réception"];
 const f=n=>Math.round(n).toLocaleString("fr-FR")+" FCFA";
 const bg=x=>`background:linear-gradient(160deg,${x.bg[0]},${x.bg[1]})`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const get=id=>P.find(p=>p.id==id);
-const S={v:"accueil",id:1,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null};
+const S={v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null};
 function totals(){const sum=(f)=>S.cart.filter(f).reduce((t,l)=>t+linePrice(l)*l.q,0),shoes=sum(l=>!isW(get(l.id))),watches=sum(l=>isW(get(l.id))),n=S.cart.reduce((t,l)=>t+(isW(get(l.id))?0:l.q),0),ex=EX.reduce((t,e)=>t+e.p*(S.extra[e.k]||0),0),sub=shoes+watches+ex,
 bundle=n>=2?shoes*.1:0,c=CODES[S.code],code=c&&sub-bundle>=c.min?c.f(sub-bundle):0,net=sub-bundle-code,
 ship=S.ship==2||net>=60000?0:SHIP[S.ship][1];return{n,sub,bundle,code,net,ship,total:net+ship}}
@@ -52,7 +38,7 @@ const card=p=>`<div class="pc glass" onclick="go('item',${p.id})">${p.old?`<span
 function catalog(){const W=S.uni=="Montres";let l=(W?WA:SN).filter(p=>(W||S.filter=="Tout"||(S.filter=="Promos"?p.old:p.cat==S.filter))&&p.n.toLowerCase().includes(S.q.toLowerCase()));
 if(S.sort!="0")l=[...l].sort((a,b)=>S.sort=="1"?a.p-b.p:b.p-a.p);
 return`<div class="bar"><span>${l.length} modèle${l.length>1?"s":""}</span><span><button onclick="set({one:!S.one})">${S.one?"▦ Grille":"☰ Grand"}</button></span></div><div class="grid ${S.one?"one":""}">${l.map(card).join("")}</div>${l.length?"":'<p class="mut">Aucun modèle trouvé.</p>'}`}
-function home(){const x=get(5);return`<div class="screen home" style="padding-bottom:0">
+function home(){const x=P[0];if(!x)return`<div class="screen"><p class="mut">Catalogue indisponible.</p></div>`;return`<div class="screen home" style="padding-bottom:0">
 <div class="banner" onpointermove="tilt(event,this)" onpointerleave="tilt(null,this)"><div class="word">SWEETY</div><h1>Marche<br>avec style.</h1><div class="stage">${shoe(x)}<div class="floor"></div></div>
 <div class="pane glass"><div><b>${x.n}</b><br>${price(x)}</div><button class="pill" onclick="go('item',5)">Découvrir</button></div></div>
 <div class="tape"><span>${"2 PAIRES = -10 % ✦ CODE SWEET10 ✦ LIVRAISON OFFERTE DÈS 60 000 ✦ ".repeat(4)}</span></div>
@@ -187,5 +173,23 @@ const set=()=>c.forEach((k,i)=>{k.style.transform=`rotateY(${ang+i*60}deg) trans
 c.forEach(k=>{k.style.backfaceVisibility="hidden"});let x0=null,moved=0,last=0;
 b.onpointerdown=e=>{x0=last=e.clientX;moved=0};
 b.onpointermove=e=>{if(x0===null)return;ang+=(e.clientX-last)*.5;moved+=Math.abs(e.clientX-last);last=e.clientX;set()};
-b.onpointerup=b.onpointercancel=e=>{const k=e.target.closest("[data-id]");const tap=e.type=="pointerup"&&moved<8;x0=null;if(tap&&k)go("item",+k.dataset.id)}}
-draw();setTimeout(()=>{if(!S.pop&&S.v=="accueil")set({pop:"welcome"})},1800);
+b.onpointerup=b.onpointercancel=e=>{const k=e.target.closest("[data-id]");const tap=e.type=="pointerup"&&moved<8;x0=null;if(tap&&k)go("item",k.dataset.id)}}
+let BACKEND=null,STORE=null;
+async function boot(){
+const root=$("#app");
+root.innerHTML='<div class="screen"><p class="mut">Chargement du catalogue Sweety…</p></div>';
+try{
+const mod=await import("../sweety-backend.js");
+BACKEND=await mod.createSweetyBackend();
+STORE=await BACKEND.loadStoreData();
+P.push(...STORE.products.map(p=>({...p,cat:/montre/i.test(p.k||"")?"Montre":(p.cat||"Sneakers")})));
+SN.push(...P.filter(p=>!isW(p)));
+WA.push(...P.filter(isW));
+SHIP=STORE.zones.map(z=>({id:z.id,name:z.name,fee:Number(z.fee||0),is_pickup:Boolean(z.is_pickup)}));
+if(!P.length)throw new Error("Aucun produit actif n\'est disponible.");
+S.id=P[0].id;
+S.uni=isW(P[0])?"Montres":"Sneakers";
+draw();
+}catch(err){root.innerHTML='<div class="screen"><div class="wrap"><h1>Catalogue temporairement indisponible</h1><p class="mut">'+esc(err?.message||"Impossible de joindre Supabase.")+'</p><button class="btn" onclick="location.reload()">Réessayer</button></div></div>';}
+}
+boot();
