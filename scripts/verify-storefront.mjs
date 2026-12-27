@@ -43,4 +43,25 @@ if (!html.includes('.variant-picker') || !html.includes('.product-thumbs') || !h
 if (!html.includes('data-a="cart"') || !html.includes('data-a="favs"') || !html.includes('id="pd"') || !html.includes('id="cd"')) throw new Error('Les points d’entrée du commerce sont absents.');
 if (!html.includes('prefers-reduced-motion:reduce')) throw new Error('Le respect de prefers-reduced-motion est absent.');
 if (html.includes('/* Sweety Business — identité premium espresso / crème */')) throw new Error('L’ancien bloc de thème contradictoire n’a pas été remplacé.');
+// Le nouveau storefront issu du ZIP est extrait par le workflow avant le build de production.
+const newStorefrontDir = 'public/sweety-new';
+if (fs.existsSync(newStorefrontDir)) {
+  for (const name of ['index.html', 'app.js', 'styles.css']) {
+    if (!fs.existsSync(`${newStorefrontDir}/${name}`)) throw new Error(`Nouveau storefront incomplet : ${name} manquant.`);
+  }
+  const newHtml = fs.readFileSync(`${newStorefrontDir}/index.html`, 'utf8');
+  const newApp = fs.readFileSync(`${newStorefrontDir}/app.js`, 'utf8');
+  if (!newHtml.includes('../storefront-config.js') || !newHtml.includes('../sweety-backend.js')) {
+    throw new Error('Le nouveau storefront ne charge pas la configuration et l’adaptateur Supabase.');
+  }
+  const appCheck = spawnSync(process.execPath, ['--check'], { input: newApp, encoding: 'utf8' });
+  if (appCheck.status !== 0) {
+    process.stderr.write(appCheck.stderr || appCheck.stdout);
+    process.exit(appCheck.status || 1);
+  }
+  if (!newApp.includes('const PAY = ["MTN Mobile Money", "Paiement en espèces"]')) {
+    throw new Error('Les deux moyens de paiement réels ne sont pas déclarés.');
+  }
+  if (!newApp.includes('jsArg(p.id)')) throw new Error('Les identifiants UUID ne sont pas sécurisés dans les handlers produit.');
+}
 console.log('✔ Boutique Supabase : module JS valide, configuration publique présente, aucune clé secrète ni donnée de démonstration.');
