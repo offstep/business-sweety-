@@ -11,6 +11,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
     auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
 
+  let storeCache = null;
   async function loadStoreData() {
     const [products, categories, images, optionTypes, optionValues, zones, settings, supplements] = await Promise.all([
       sb.from("products").select("id,category_id,name,description,price,stock,cover_image_url,is_active,is_popular,created_at").eq("is_active", true).order("created_at", { ascending: false }),
@@ -76,16 +77,40 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
         isPopular: Boolean(product.is_popular),
       };
     });
-    return {
-      products: catalog,
-      categories: categories.data || [],
-      zones: zones.data || [],
-      settings: settings.data || {},
-    };
+    storeCache = { products: catalog, categories: categories.data || [], zones: zones.data || [], settings: settings.data || {} };
+    return storeCache;
+  }
+
+  function buildOrderItems(cartLines) {
+    if (!storeCache) throw new Error("Le catalogue n'a pas encore été chargé.");
+    if (!Array.isArray(cartLines) || !cartLines.length) throw new Error("Le panier est vide.");
+    return cartLines.map((line) => {
+      const product = storeCache.products.find((item) => item.id === line.id);
+      if (!product) throw new Error("Un produit du panier n'est plus disponible.");
+      const variant = product.v[line.vi] || product.v[0];
+      const options = {};
+      for (const option of product.optionContract) {
+        if (option.kind === "size") {
+          const selected = option.values.find((value) => String(value.label) === String(line.size));
+          if (!selected) throw new Error("Choisis une pointure disponible pour " + product.n + ".");
+          options[option.name] = selected.label;
+        } else if (option.kind === "color") {
+          const selected = option.values.find((value) => value.id === variant.valueId);
+          if (!selected) throw new Error("Choisis une couleur disponible pour " + product.n + ".");
+          options[option.name] = selected.label;
+        } else {
+          throw new Error("Le produit " + product.n + " possède une option (« " + option.name + " ») que ce frontend ne sait pas encore sélectionner. Il ne peut pas être commandé avant adaptation.");
+        }
+      }
+      if ((product.supplements || []).some((supplement) => supplement.is_required)) {
+        throw new Error("Un supplément obligatoire de " + product.n + " n'est pas encore configurable dans ce frontend.");
+      }
+      return { product_id: product.id, qty: line.q, options, supplements: [] };
+    });
   }
 
   async function createOrder({ customer, zoneId, items, paymentMethod, proofFile, transactionRef }) {
-    if (!Array.isArray(items) || !items.length) throw new Error("Le panier est vide.");
+    const orderItems = buildOrderItems(items);
     const zone = (await sb.from("delivery_zones").select("id,is_pickup,is_active").eq("id", zoneId).eq("is_active", true).maybeSingle());
     if (zone.error) throw zone.error;
     if (!zone.data) throw new Error("Cette zone n'est plus disponible.");
@@ -93,7 +118,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
       ? "create_mtn_manual"
       : zone.data.is_pickup ? "create_cash_pickup" : "create_cod";
     const { data, error } = await sb.functions.invoke("orders-create", {
-      body: { action, customer, zone_id: zoneId, items },
+      body: { action, customer, zone_id: zoneId, items: orderItems },
     });
     if (error) throw error;
     if (data?.error) throw new Error(data.error);
@@ -122,7 +147,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
     return data;
   }
 
-  return { sb, loadStoreData, createOrder, submitMtnProof };
+  return { sb, loadStoreData, buildOrderItems, createOrder, submitMtnProof };
 }
 
 function groupBy(rows, key) {
