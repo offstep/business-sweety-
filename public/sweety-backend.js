@@ -13,7 +13,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
 
   let storeCache = null;
   async function loadStoreData() {
-    const [products, categories, images, optionTypes, optionValues, zones, settings, supplements] = await Promise.all([
+    const [products, categories, images, optionTypes, optionValues, zones, settings, supplements, promotions, promotionProducts, availability] = await Promise.all([
       sb.from("products").select("id,category_id,name,description,price,stock,cover_image_url,is_active,is_popular,created_at").eq("is_active", true).order("created_at", { ascending: false }),
       sb.from("categories").select("id,name,position").eq("is_active", true).order("position"),
       sb.from("product_images").select("id,product_id,url,alt,position").order("position"),
@@ -22,8 +22,11 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
       sb.from("delivery_zones").select("id,name,fee,is_pickup,is_active").eq("is_active", true).order("name"),
       sb.from("settings").select("shop_name,currency,phone,address,pickup_address,delivery_estimate").eq("id", 1).maybeSingle(),
       sb.from("supplements").select("id,product_id,name,price,is_required,is_active").eq("is_active", true),
+      sb.from("promotions").select("id,name,type,threshold_kind,threshold,discount_percent,applies_to_all,starts_at,ends_at,is_active").eq("is_active", true),
+      sb.from("promotion_products").select("promotion_id,product_id"),
+      sb.from("product_variant_size_availability").select("product_id,color_value_id,size_value_id,is_available"),
     ]);
-    for (const result of [products,categories,images,optionTypes,optionValues,zones,settings,supplements]) {
+    for (const result of [products,categories,images,optionTypes,optionValues,zones,settings,supplements,promotions,promotionProducts,availability]) {
       if (result.error) throw result.error;
     }
     const categoryById = new Map((categories.data || []).map((c) => [c.id, c]));
@@ -77,7 +80,20 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
         isPopular: Boolean(product.is_popular),
       };
     });
-    storeCache = { products: catalog, categories: categories.data || [], zones: zones.data || [], settings: settings.data || {} };
+    const now = Date.now();
+    const activePromotions = (promotions.data || []).filter((promotion) =>
+      (!promotion.starts_at || new Date(promotion.starts_at).getTime() <= now)
+      && (!promotion.ends_at || new Date(promotion.ends_at).getTime() >= now)
+    );
+    storeCache = {
+      products: catalog,
+      categories: categories.data || [],
+      zones: zones.data || [],
+      settings: settings.data || {},
+      promotions: activePromotions,
+      promotionProducts: promotionProducts.data || [],
+      availability: availability.data || [],
+    };
     return storeCache;
   }
 
@@ -107,6 +123,33 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
       }
       return { product_id: product.id, qty: line.q, options, supplements: [] };
     });
+  }
+
+  function getShippingEligibility(cartLines) {
+    if (!storeCache) throw new Error("Le catalogue n'a pas encore été chargé.");
+    const lines = (cartLines || []).map((line) => ({
+      productId: line.id,
+      qty: Number(line.q || 0),
+      amount: Number(storeCache.products.find((product) => product.id === line.id)?.p || 0) * Number(line.q || 0),
+    }));
+    const activeFreeShipping = (storeCache.promotions || []).filter((promotion) => promotion.type === "free_shipping");
+    for (const promotion of activeFreeShipping) {
+      const eligible = lines.filter((line) => promotion.applies_to_all
+        || storeCache.promotionProducts.some((link) => link.promotion_id === promotion.id && link.product_id === line.productId));
+      const metric = promotion.threshold_kind === "quantity"
+        ? eligible.reduce((sum, line) => sum + line.qty, 0)
+        : eligible.reduce((sum, line) => sum + line.amount, 0);
+      if (metric >= Number(promotion.threshold || 0)) return { eligible: true, promotion };
+    }
+    return { eligible: false, promotion: null };
+  }
+
+  function getShippingQuote(zoneId, cartLines) {
+    if (!storeCache) throw new Error("Le catalogue n'a pas encore été chargé.");
+    const zone = storeCache.zones.find((item) => item.id === zoneId && item.is_active !== false);
+    if (!zone) throw new Error("Cette zone n'est plus disponible.");
+    const freeShipping = !zone.is_pickup && getShippingEligibility(cartLines).eligible;
+    return { zone, fee: freeShipping ? 0 : Number(zone.fee || 0), freeShipping };
   }
 
   async function createOrder({ customer, zoneId, items, paymentMethod, proofFile, transactionRef }) {
@@ -147,7 +190,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
     return data;
   }
 
-  return { sb, loadStoreData, buildOrderItems, createOrder, submitMtnProof };
+  return { sb, loadStoreData, buildOrderItems, getShippingEligibility, getShippingQuote, createOrder, submitMtnProof };
 }
 
 function groupBy(rows, key) {
