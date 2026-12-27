@@ -7,6 +7,6 @@
 - [x] T005 Charger les zones et frais actifs depuis Supabase ; calculer le devis avec les promotions de livraison actives.
 - [x] T006 Brancher le checkout invité sur `orders-create` (espèces livraison/retrait et création de paiement MTN).
 - [x] T007 Brancher `mtn-payment-proof` avec jeton éphémère, fichier image ou référence de transaction.
-- [ ] T008 Supprimer les comptes/roles/admin fictifs du storefront.
+- [x] T008 Supprimer les comptes, rôles, commandes exemples et la route admin fictifs du storefront.
 - [ ] T009 Tester les parcours et erreurs sur l'origine frontend réellement utilisée et déjà autorisée par CORS, puis finaliser la PR.
 - [ ] T010 Validation visuelle et métier par le propriétaire avant fusion/déploiement.
