@@ -65,7 +65,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
               c: [value.color_hex || "#c9c4ba", "#3f574d", "#f3ead9"],
               bg: [value.color_hex || "#c9c4ba", "#3f574d"],
               img: image?.url || product.cover_image_url || "",
-              sizes: variantSizes,
+              sizes: availableSizeIds ? variantSizes : null,
               cat: category?.name || "Sneakers",
             });
           }
@@ -119,7 +119,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
         if (option.kind === "size") {
           const selected = option.values.find((value) => String(value.label) === String(line.size));
           if (!selected) throw new Error("Choisis une pointure disponible pour " + product.n + ".");
-          if (Array.isArray(variant.sizes) && variant.sizes.length && !variant.sizes.includes(String(selected.label))) {
+          if (Array.isArray(variant.sizes) && !variant.sizes.includes(String(selected.label))) {
             throw new Error("Cette pointure n'est pas disponible dans cette couleur pour " + product.n + ".");
           }
           options[option.name] = selected.label;
