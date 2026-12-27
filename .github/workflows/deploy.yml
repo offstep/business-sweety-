@@ -15,13 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Préparer le nouveau storefront Sweety
-        run: |
-          mkdir -p public/sweety-new
-          unzip -oq assets/sweety-frontend-connected.zip -d public/sweety-new
-          test -s public/sweety-new/index.html
-          test -s public/sweety-new/app.js
-          test -s public/sweety-new/styles.css
       - uses: actions/setup-node@v4
         with:
           node-version: 20
