@@ -21,7 +21,7 @@ La branche contient la spécification Spec Kit 007 et l'adaptateur Supabase publ
 - Intégrer les fichiers du frontend raccordé dans le dépôt et vérifier la preview.
 - Tester les options des produits ; ceux avec options non prises en charge doivent rester bloqués proprement.
 - Tester commande espèces livraison, espèces retrait, MTN retrait/livraison et preuve de paiement.
-- Obtenir l'origine exacte de preview avant toute modification CORS.
+- Confirmer l'origine réellement utilisée par le frontend avant toute modification CORS. Aucun fournisseur d'hébergement n'est présumé.
 - Faire valider visuellement et fonctionnellement par le propriétaire avant fusion/déploiement.
 
 ## Garde-fous
