@@ -34,12 +34,12 @@
 - Les frais affichés sont calculés depuis les zones actives ; le serveur reste l'autorité sur le total final et les promotions.
 - Le checkout invité crée les commandes via `orders-create` ; le parcours MTN récupère le bénéficiaire serveur puis transmet la preuve via `mtn-payment-proof` avec le jeton de commande.
 - Le formulaire ne demande pas d'e-mail. Les erreurs backend ne produisent pas de faux succès.
-- L'entrée de l'espace équipe de démonstration et sa route d'affichage ont été retirées du storefront ; le nettoyage du code mort de démonstration reste à faire.
+- L'entrée, la route et le code mort de comptes/équipe/admin fictifs ont été retirés du storefront.
 
 ## Restant avant activation
 - Nettoyer intégralement les fonctions mortes de compte/équipe/admin et les éléments accessoires du prototype qui ne correspondent pas au modèle de données réel.
 - Tester les parcours réels sur l'origine frontend confirmée et autorisée par CORS (catalogue, zone, commande espèces, commande MTN, preuve, erreurs).
-- Refaire le build après les derniers commits : le contrôle GitHub Actions a réussi sur le commit `712f109`, mais les retouches UI ultérieures ne disposent pas encore d'un nouveau run.
+- Le dernier contrôle CI a détecté le placeholder MTN inutilisé resté dans le fichier ; ce placeholder et le code mort admin ont été supprimés. Un nouveau contrôle CI est requis sur le dernier commit.
 - Faire valider visuellement et commercialement le storefront par le propriétaire avant toute activation.
 - Confirmer l'origine réelle avant toute modification CORS.
 
