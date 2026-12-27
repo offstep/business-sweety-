@@ -257,3 +257,7 @@ body{min-height:100dvh;padding-bottom:calc(116px + env(safe-area-inset-bottom,0p
 .client-account .account-foot{font-size:11px;margin:16px 0 0;color:#8a8177}
 .client-account .secondary{background:#eee9df;color:#14100d}
 .client-account button:disabled{opacity:.55;cursor:wait}
+
+/* L'écran d'authentification est isolé dans son propre document pour préserver le storefront historique. */
+.login-frame{display:block;width:100%;height:780px;min-height:680px;border:0;background:transparent;overflow:hidden}
+@media(max-width:600px){.login-frame{height:760px;min-height:700px}}
