@@ -1,0 +1,136 @@
+// Sweety Business — adaptateur du nouveau storefront vers le backend Supabase existant.
+// Client public uniquement : aucune clé service_role ne doit être ajoutée à ce fichier.
+const SUPABASE_JS_VERSION = "2.45.4";
+
+export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG) {
+  if (!config?.url || !config?.publishableKey) {
+    throw new Error("Configuration publique Supabase manquante.");
+  }
+  const { createClient } = await import(`https://esm.sh/@supabase/supabase-js@${SUPABASE_JS_VERSION}`);
+  const sb = createClient(config.url, config.publishableKey, {
+    auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  });
+
+  async function loadStoreData() {
+    const [products, categories, images, optionTypes, optionValues, zones, settings, supplements] = await Promise.all([
+      sb.from("products").select("id,category_id,name,description,price,stock,cover_image_url,is_active,is_popular,created_at").eq("is_active", true).order("created_at", { ascending: false }),
+      sb.from("categories").select("id,name,position").eq("is_active", true).order("position"),
+      sb.from("product_images").select("id,product_id,url,alt,position").order("position"),
+      sb.from("option_types").select("id,product_id,name,kind,position").order("position"),
+      sb.from("option_values").select("id,option_type_id,label,color_hex,image_id,image_ids,is_available,position").eq("is_available", true).order("position"),
+      sb.from("delivery_zones").select("id,name,fee,is_pickup,is_active").eq("is_active", true).order("name"),
+      sb.from("settings").select("shop_name,currency,phone,address,pickup_address,delivery_estimate").eq("id", 1).maybeSingle(),
+      sb.from("supplements").select("id,product_id,name,price,is_required,is_active").eq("is_active", true),
+    ]);
+    for (const result of [products,categories,images,optionTypes,optionValues,zones,settings,supplements]) {
+      if (result.error) throw result.error;
+    }
+    const categoryById = new Map((categories.data || []).map((c) => [c.id, c]));
+    const imagesByProduct = groupBy(images.data || [], "product_id");
+    const typesByProduct = groupBy(optionTypes.data || [], "product_id");
+    const valuesByType = groupBy(optionValues.data || [], "option_type_id");
+    const supplementsByProduct = groupBy(supplements.data || [], "product_id");
+
+    const catalog = (products.data || []).map((product) => {
+      const category = categoryById.get(product.category_id);
+      const types = typesByProduct.get(product.id) || [];
+      const variants = [];
+      let sizes = [];
+      const optionContract = [];
+      for (const type of types) {
+        const values = valuesByType.get(type.id) || [];
+        const normalizedName = type.name.toLocaleLowerCase("fr");
+        if (/pointure|taille|size/.test(normalizedName)) {
+          sizes = values.map((value) => ({ id: value.id, label: value.label }));
+          optionContract.push({ id: type.id, name: type.name, kind: "size", values });
+        } else if (/couleur|color/.test(normalizedName) || type.kind === "color") {
+          for (const value of values) {
+            const image = (imagesByProduct.get(product.id) || []).find((item) => item.id === value.image_id)
+              || (imagesByProduct.get(product.id) || []).find((item) => (value.image_ids || []).includes(item.id));
+            variants.push({
+              id: value.id, valueId: value.id, name: value.label, n: product.name + " " + value.label,
+              c: [value.color_hex || "#c9c4ba", "#3f574d", "#f3ead9"],
+              bg: [value.color_hex || "#c9c4ba", "#3f574d"],
+              img: image?.url || product.cover_image_url || "",
+              cat: category?.name || "Sneakers",
+            });
+          }
+          optionContract.push({ id: type.id, name: type.name, kind: "color", values });
+        } else {
+          optionContract.push({ id: type.id, name: type.name, kind: "unsupported", values });
+        }
+      }
+      if (!variants.length) {
+        variants.push({
+          id: "default", valueId: null, name: "Standard", n: product.name,
+          c: ["#c9c4ba", "#3f574d", "#f3ead9"], bg: ["#c9c4ba", "#3f574d"],
+          img: product.cover_image_url || "", cat: category?.name || "Sneakers",
+        });
+      }
+      const cover = product.cover_image_url || (imagesByProduct.get(product.id) || [])[0]?.url || "";
+      return {
+        id: product.id, n: product.name, k: category?.name || "Produit",
+        cat: category?.name || "Sneakers", p: Number(product.price), d: product.description || "",
+        stock: Number(product.stock || 0), old: null, v: variants, sizes, optionContract,
+        supplements: supplementsByProduct.get(product.id) || [], img: cover,
+        isPopular: Boolean(product.is_popular),
+      };
+    });
+    return {
+      products: catalog,
+      categories: categories.data || [],
+      zones: zones.data || [],
+      settings: settings.data || {},
+    };
+  }
+
+  async function createOrder({ customer, zoneId, items, paymentMethod, proofFile, transactionRef }) {
+    if (!Array.isArray(items) || !items.length) throw new Error("Le panier est vide.");
+    const zone = (await sb.from("delivery_zones").select("id,is_pickup,is_active").eq("id", zoneId).eq("is_active", true).maybeSingle());
+    if (zone.error) throw zone.error;
+    if (!zone.data) throw new Error("Cette zone n'est plus disponible.");
+    const action = paymentMethod === "mtn"
+      ? "create_mtn_manual"
+      : zone.data.is_pickup ? "create_cash_pickup" : "create_cod";
+    const { data, error } = await sb.functions.invoke("orders-create", {
+      body: { action, customer, zone_id: zoneId, items },
+    });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    if (paymentMethod === "mtn") {
+      if (!data?.order_number || !data?.payment_token) throw new Error("Réponse de paiement MTN incomplète.");
+      if (!proofFile && !String(transactionRef || "").trim()) {
+        return { ...data, proofRequired: true };
+      }
+      await submitMtnProof({
+        orderNumber: data.order_number, paymentToken: data.payment_token,
+        proofFile, transactionRef,
+      });
+    }
+    return data;
+  }
+
+  async function submitMtnProof({ orderNumber, paymentToken, proofFile, transactionRef }) {
+    const form = new FormData();
+    form.append("order_number", orderNumber);
+    form.append("payment_token", paymentToken);
+    if (transactionRef) form.append("transaction_ref", transactionRef);
+    if (proofFile) form.append("proof", proofFile, proofFile.name || "preuve.jpg");
+    const { data, error } = await sb.functions.invoke("mtn-payment-proof", { body: form });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    return data;
+  }
+
+  return { sb, loadStoreData, createOrder, submitMtnProof };
+}
+
+function groupBy(rows, key) {
+  const map = new Map();
+  for (const row of rows) {
+    const list = map.get(row[key]) || [];
+    list.push(row);
+    map.set(row[key], list);
+  }
+  return map;
+}
