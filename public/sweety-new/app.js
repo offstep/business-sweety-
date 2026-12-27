@@ -14,8 +14,6 @@ const P=[],SN=[],WA=[];
 const isW=p=>p.cat==="Montre";
 const linePrice=l=>get(l.id).p+(l.add||0);
 const POL=[["Conditions générales de vente","[À remplacer] Qui vend, comment commander, prix et paiement."],["Conditions de livraison","[À remplacer] Zones, délais et frais de livraison."],["Retours et échanges","[À remplacer] Délai, état de l'article, remboursement ou échange."],["Politique de confidentialité","[À remplacer] Données collectées, usage, durée de conservation et contact."],["Mentions légales","[À remplacer] Nom de l'entreprise, numéro d'enregistrement, adresse."]];
-// Coordonnées de paiement à remplacer. LOGO_MTN : chemin du fichier logo officiel.
-const MOMO={num:"01 XX XX XX XX",nom:"[Nom du titulaire à remplacer]"},LOGO_MTN="";
 const EX=[];
 const CODES={};
 let SHIP=[];const PAY=["MTN Mobile Money","Espèces à la réception"];
