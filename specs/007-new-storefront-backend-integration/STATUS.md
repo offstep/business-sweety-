@@ -4,6 +4,8 @@
 - Les fichiers uploadés par le propriétaire ont été copiés dans `public/sweety-new/` sur cette branche de staging.
 - L'adaptateur Supabase existant est présent dans `public/sweety-backend.js`.
 - La configuration publique Supabase existante est conservée dans `public/storefront-config.js`.
+- Le point d'entrée racine `index.html` a été restauré en entrée Vite/React (`src/main.jsx`) ; les fichiers statiques importés sont isolés sous `public/sweety-new/`.
+- `app.js`, `styles.css` et `LISEZMOI.md` ne sont plus à la racine, ce qui corrige les deux erreurs du vérificateur de structure.
 - Le storefront actif `public/storefront.html` et le routage React restent inchangés.
 - Aucun déploiement, aucune fusion, aucune migration, aucune écriture métier et aucune modification des zones ou CORS.
 
