@@ -160,4 +160,8 @@ S.uni=isW(P[0])?"Montres":"Sneakers";
 draw();
 }catch(err){root.innerHTML='<div class="screen"><div class="wrap"><h1>Catalogue temporairement indisponible</h1><p class="mut">'+esc(err?.message||"Impossible de joindre Supabase.")+'</p><button class="btn" onclick="location.reload()">Réessayer</button></div></div>';}
 }
+
+// Les actions sont appelées depuis les attributs onclick du HTML original.
+// Les exposer explicitement évite qu'un changement de contexte de script les rende invisibles.
+Object.assign(window, { go, set, fav, add, addWatch, qty, ext, next, draw, tilt });
 boot();
