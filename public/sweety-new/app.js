@@ -21,7 +21,7 @@ const f=n=>Math.round(n).toLocaleString("fr-FR")+" FCFA";
 const bg=x=>`background:linear-gradient(160deg,${x.bg[0]},${x.bg[1]})`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const get=id=>P.find(p=>p.id==id);
-const S={v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null};
+const S={v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null,submitting:false};
 function totals(){const sub=S.cart.reduce((sum,line)=>sum+linePrice(line)*line.q,0);const zone=SHIP[S.ship];const quote=zone&&BACKEND?BACKEND.getShippingQuote(zone.id,S.cart):null;const ship=quote?quote.fee:(zone?zone.fee:0);return{n:S.cart.reduce((sum,line)=>sum+(isW(get(line.id))?0:line.q),0),sub,bundle:0,code:0,net:sub,ship,total:sub+ship}}
 const count=()=>S.cart.reduce((t,l)=>t+l.q,0)+Object.values(S.extra).reduce((a,b)=>a+b,0);
 const $=q=>document.querySelector(q);
@@ -99,19 +99,20 @@ if(!S.cart.length)return cart();
 const inp=(k,ph,type)=>`<input class="field ${S.bad==k?"bad":""}" type="${type}" placeholder="${ph}" value="${esc(S.form[k])}" oninput="S.form.${k}=this.value">`;
 const zone=SHIP[S.ship];
 return `<div class="screen"><div class="wrap"><h1>Paiement</h1><div class="steps">${["Coordonnées","Livraison","Paiement"].map((s,i)=>`<span class="${i<S.step?"on":""}">${s}</span>`).join("")}</div>
-${S.step===1?inp("nom","Nom complet","text")+inp("tel","Téléphone","tel"):S.step===2?SHIP.map((z,i)=>opt(S.ship===i,z.name,z.fee===0?"Gratuit":f(z.fee),`set({ship:${i},msg:""})`)).join("")+(zone&&!zone.is_pickup?inp("adr","Quartier et repère","text"):""):PAY.map((p,i)=>opt(S.pay===i,p,S.pay===i?"✓":"",`set({pay:${i},msg:"",pendingMtn:null,proofFile:null,proof:"",ref:""})`)).join("")+(S.pay===0?momo():"")+summary()}
-<div class="err">${S.msg}</div><button class="btn" onclick="next()">${S.step<3?"Continuer":(S.pay===0?(S.pendingMtn?"Envoyer la preuve MTN":"Créer la commande et afficher les coordonnées MTN"):"Confirmer la commande")}</button><button class="btn" style="background:none;color:var(--ink)" onclick="S.step>1?set({step:S.step-1,msg:''}):go('cart')">Retour</button></div></div>`
+${S.step===1?inp("nom","Nom complet","text")+inp("tel","Téléphone","tel"):S.step===2?SHIP.map((z,i)=>opt(S.ship===i,z.name,z.fee===0?"Gratuit":f(z.fee),`set({ship:${i},msg:""})`)).join("")+(zone&&!zone.is_pickup?inp("adr","Quartier et repère","text"):""):(S.pendingMtn?`<div class="opt glass on"><span>MTN Mobile Money</span><b>${esc(S.pendingMtn.order_number)}</b></div>`:PAY.map((p,i)=>opt(S.pay===i,p,S.pay===i?"✓":"",`set({pay:${i},msg:"",pendingMtn:null,proofFile:null,proof:"",ref:""})`)).join(""))+(S.pay===0?momo():"")+summary()}
+<div class="err">${S.msg}</div><button class="btn" onclick="next()" ${S.submitting?"disabled":""}>${S.step<3?"Continuer":(S.pay===0?(S.pendingMtn?"Envoyer la preuve MTN":"Créer la commande et afficher les coordonnées MTN"):"Confirmer la commande")}</button><button class="btn" style="background:none;color:var(--ink)" onclick="S.step>1?set({step:S.step-1,msg:''}):go('cart')">Retour</button></div></div>`
 }
 async function next(){
+if(S.submitting)return;
 const F=S.form,zone=SHIP[S.ship];
 if(S.step===1&&(!F.nom.trim()||F.tel.replace(/[^0-9]/g,"").length<8))return set({bad:F.nom.trim()?"tel":"nom",msg:"Indique ton nom et un numéro valide."});
 if(S.step===2&&(!zone||(!zone.is_pickup&&!F.adr.trim())))return set({bad:"adr",msg:"Choisis une zone et indique ton quartier."});
 if(S.step<3){set({step:S.step+1,msg:"",bad:""});return scrollTo(0,0)}
 if(!BACKEND||!zone)return set({msg:"Le service de commande n’est pas disponible."});
 const customer={name:F.nom.trim(),phone:F.tel.trim(),city:"Cotonou",district:zone.is_pickup?"Retrait sur place":F.adr.trim(),address:zone.is_pickup?"Retrait sur place":F.adr.trim()};
-try{let result;if(S.pay===0){if(!S.pendingMtn){result=await BACKEND.createOrder({customer,zoneId:zone.id,items:S.cart,paymentMethod:"mtn"});S.pendingMtn=result;S.msg="Commande "+result.order_number+" créée. Effectue le transfert puis envoie la preuve.";draw();return}if(!S.proofFile&&!S.ref.trim())return set({bad:"ref",msg:"Ajoute une capture ou une référence de transaction."});result=await BACKEND.submitMtnProof({orderNumber:S.pendingMtn.order_number,paymentToken:S.pendingMtn.payment_token,proofFile:S.proofFile,transactionRef:S.ref.trim()});result={...S.pendingMtn,...result}}else{result=await BACKEND.createOrder({customer,zoneId:zone.id,items:S.cart,paymentMethod:"cash"})}
-S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.total||totals().total),order_number:result.order_number,payment_status:result.payment_status};S.cart=[];S.extra={};S.code="";S.proof="";S.proofFile=null;S.ref="";S.pendingMtn=null;S.step=1;draw("in-r");scrollTo(0,0)
-}catch(error){S.msg=error?.message||"La commande n’a pas pu être enregistrée.";draw()}}
+S.submitting=true;try{let result;if(S.pay===0){if(!S.pendingMtn){result=await BACKEND.createOrder({customer,zoneId:zone.id,items:S.cart,paymentMethod:"mtn"});S.pendingMtn=result;S.submitting=false;S.msg="Commande "+result.order_number+" créée. Effectue le transfert puis envoie la preuve.";draw();return}if(!S.proofFile&&!S.ref.trim())return set({bad:"ref",msg:"Ajoute une capture ou une référence de transaction."});result=await BACKEND.submitMtnProof({orderNumber:S.pendingMtn.order_number,paymentToken:S.pendingMtn.payment_token,proofFile:S.proofFile,transactionRef:S.ref.trim()});result={...S.pendingMtn,...result}}else{result=await BACKEND.createOrder({customer,zoneId:zone.id,items:S.cart,paymentMethod:"cash"})}
+S.submitting=false;S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.total||totals().total),order_number:result.order_number,payment_status:result.payment_status};S.cart=[];S.extra={};S.code="";S.proof="";S.proofFile=null;S.ref="";S.pendingMtn=null;S.step=1;draw("in-r");scrollTo(0,0)
+}catch(error){S.submitting=false;S.msg=error?.message||"La commande n’a pas pu être enregistrée.";draw()}}
 // GOOGLE_ICON : chemin du fichier officiel fourni par Google.
 const GOOGLE_ICON="";
 function login(){return `<div class="screen"><div class="wrap login"><h1>Commande sans compte</h1><p class="mut">Tu peux commander directement. L’administration est séparée du storefront.</p><button class="btn" onclick="go('home')">Voir le catalogue</button></div></div>`}
