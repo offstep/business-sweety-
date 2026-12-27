@@ -1,6 +1,6 @@
 # État du raccordement du ZIP Sweety
 
-La branche contient la spécification Spec Kit 007 et l'adaptateur Supabase public. Une première version du frontend fourni a également été raccordée localement au contrat de l'adaptateur et empaquetée pour revue, mais les fichiers du frontend ne sont pas encore intégrés dans le dépôt.
+La branche contient la spécification Spec Kit 007, l'adaptateur Supabase public et le nouveau frontend fourni en ZIP. L'archive est versionnée dans `assets/sweety-frontend-connected.zip`; le workflow GitHub Pages l'extrait dans `public/sweety-new/` avant le build. `StorefrontFrame` sert désormais cette nouvelle interface.
 
 ## Vérifié dans le backend
 - Tables et colonnes nécessaires confirmées par le schéma réel.
@@ -17,15 +17,15 @@ La branche contient la spécification Spec Kit 007 et l'adaptateur Supabase publ
 - getShippingEligibility et getShippingQuote exposent l'éligibilité à la livraison gratuite sans inventer de seuil.
 - Création de commande invité et soumission de preuve MTN via les fonctions Edge existantes.
 
-## Audit local du frontend (non encore commité)
+## Audit local du frontend intégré
 - Correction locale du choix de paiement : les deux moyens affichés sont MTN Mobile Money et paiement en espèces.
 - Correction locale de la navigation produit pour les identifiants UUID Supabase.
 - Ajout d'un fallback visuel lorsqu'un produit n'a pas d'image ni de palette de couleurs.
 - Tests smoke locaux réussis : rendu initial, navigation UUID, commande espèces, création de commande MTN et soumission de preuve simulée.
-- Ces corrections restent dans la copie de travail du ZIP ; les fichiers frontend ne sont pas encore intégrés dans cette branche. Aucun test navigateur réel ni commande sur Supabase de production n'a été exécuté.
+- Les fichiers du frontend et ses correctifs sont maintenant intégrés à la branche via l'archive ZIP. Test smoke local réussi sur rendu initial, navigation UUID, ajout au panier et options de paiement. Aucun navigateur réel ni commande sur Supabase de production n'a été exécuté.
 
 ## Reste à faire
-- Intégrer les fichiers du frontend raccordé dans le dépôt et vérifier la preview.
+- Vérifier le build GitHub Actions puis le parcours réel sur le domaine de production après déploiement contrôlé.
 - Tester les options des produits ; ceux avec options non prises en charge doivent rester bloqués proprement.
 - Tester commande espèces livraison, espèces retrait, MTN retrait/livraison et preuve de paiement.
 - Confirmer l'origine réellement utilisée par le frontend avant toute modification CORS. Aucun fournisseur d'hébergement n'est présumé.
