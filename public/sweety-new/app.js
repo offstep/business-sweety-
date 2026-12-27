@@ -1,0 +1,162 @@
+function shoe(x){if(x.img){const u=esc(x.img);return `<span class="pimg"><img class="fond" src="${u}" alt="" aria-hidden="true"><img class="photo" src="${u}" alt="${esc(x.n)}"></span>`}
+if(x.cat=="Montre"){const[a,b,w]=x.c;return `<svg viewBox="0 0 300 180" role="img" aria-label="${x.n}"><rect x="124" y="4" width="52" height="172" rx="18" fill="${b}"/><path d="M135 10v30M165 10v30M135 140v30M165 140v30" stroke="${w}" stroke-width="1.5" opacity=".4"/><rect x="208" y="82" width="14" height="16" rx="4" fill="#b08d57"/><circle cx="150" cy="90" r="62" fill="#c9a46a"/><circle cx="150" cy="90" r="53" fill="${a}"/><g stroke="${w}" stroke-width="4" stroke-linecap="round"><path d="M150 43v9M150 128v9M103 90h9M188 90h9"/><path d="M150 90l-22-18M150 90l30-26"/></g><path d="M150 90l8 36" stroke="#c9a46a" stroke-width="2"/><circle cx="150" cy="90" r="5" fill="#c9a46a"/></svg>`}
+const[a,b,w]=x.c,h=x.cat=="High",r=x.cat=="Running";
+return `<svg viewBox="0 0 300 180" role="img" aria-label="${x.n}">
+<path d="M28 ${h?40:72} Q55 ${h?32:66} 92 ${h?48:76} L120 70 Q165 108 232 112 Q280 118 280 140 L26 142 Q18 105 28 ${h?40:72}Z" fill="${a}"/>
+<path d="M28 ${h?40:72} Q55 ${h?32:66} 92 ${h?48:76} L88 ${h?62:86} Q55 ${h?50:80} 30 ${h?56:86}Z" fill="${b}"/>
+<path d="M26 100 Q68 96 82 142 L26 142Z M214 142 Q222 112 262 120 Q280 127 280 142Z" fill="${b}"/>
+<path d="M70 132 Q130 128 196 ${r?84:96}" stroke="${b}" stroke-width="${r?16:11}" fill="none" stroke-linecap="round"/>
+<g stroke="${w}" stroke-width="6" stroke-linecap="round"><path d="M117 82l18-13M133 93l18-13M151 101l18-13M171 107l17-12"/></g>
+<path d="M22 140 L282 140 Q286 ${r?172:164} 254 ${r?168:164} L48 ${r?170:164} Q20 164 22 140Z" fill="${w}"/>
+<path d="M30 ${r?160:157} L270 ${r?158:156}" stroke="${b}" stroke-width="${r?5:2}" opacity=".6"/></svg>`}
+
+const P=[],SN=[],WA=[];
+const isW=p=>p.cat==="Montre";
+const linePrice=l=>get(l.id).p+(l.add||0);
+const POL=[["Conditions générales de vente","[À remplacer] Qui vend, comment commander, prix et paiement."],["Conditions de livraison","[À remplacer] Zones, délais et frais de livraison."],["Retours et échanges","[À remplacer] Délai, état de l'article, remboursement ou échange."],["Politique de confidentialité","[À remplacer] Données collectées, usage, durée de conservation et contact."],["Mentions légales","[À remplacer] Nom de l'entreprise, numéro d'enregistrement, adresse."]];
+const EX=[];
+const CODES={};
+let SHIP=[];const PAY=["MTN Mobile Money","Espèces à la réception"];
+const f=n=>Math.round(n).toLocaleString("fr-FR")+" FCFA";
+const bg=x=>`background:linear-gradient(160deg,${x.bg[0]},${x.bg[1]})`;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=id=>P.find(p=>p.id==id);
+const S={v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null,submitting:false};
+function totals(){const sub=S.cart.reduce((sum,line)=>sum+linePrice(line)*line.q,0);const zone=SHIP[S.ship];const quote=zone&&BACKEND?BACKEND.getShippingQuote(zone.id,S.cart):null;const ship=quote?quote.fee:(zone?zone.fee:0);return{n:S.cart.reduce((sum,line)=>sum+(isW(get(line.id))?0:line.q),0),sub,bundle:0,code:0,net:sub,ship,total:sub+ship}}
+const count=()=>S.cart.reduce((t,l)=>t+l.q,0)+Object.values(S.extra).reduce((a,b)=>a+b,0);
+const $=q=>document.querySelector(q);
+const ORDER={accueil:0,home:1,favs:2,item:3,cart:4,checkout:5,login:6};
+function go(v,id){const d=ORDER[v]>=ORDER[S.v]?"in-r":"in-l";if(id){S.id=id;S.uni=isW(get(id))?"Montres":"Sneakers";S.strap=0;S.grav="";S.vi=0;S.size=null;S.ex=new Set()}S.v=v;S.pop=null;S.msg="";draw(d);scrollTo(0,0)}
+function set(o){Object.assign(S,o);draw()}
+function fav(id){S.fav.has(id)?S.fav.delete(id):S.fav.add(id);draw()}
+const price=p=>`${f(p.p)}${p.old?`<s>${f(p.old)}</s>`:""}`;
+const card=p=>`<div class="pc glass" onclick="go('item','${p.id}')">${p.old?`<span class="off">-${Math.round((1-p.p/p.old)*100)} %</span>`:""}<span class="ph" style="${bg(p)}">${shoe(p)}</span><button class="heart" aria-label="Favori" onclick="event.stopPropagation();fav('${p.id}')">${S.fav.has(p.id)?"♥":"♡"}</button><span class="tx"><b>${p.n}</b>${price(p)}</span><button class="plus" aria-label="Choisir">+</button></div>`;
+function catalog(){const W=S.uni=="Montres";let l=(W?WA:SN).filter(p=>(W||S.filter=="Tout"||(S.filter=="Promos"?p.old:p.cat==S.filter))&&p.n.toLowerCase().includes(S.q.toLowerCase()));
+if(S.sort!="0")l=[...l].sort((a,b)=>S.sort=="1"?a.p-b.p:b.p-a.p);
+return`<div class="bar"><span>${l.length} modèle${l.length>1?"s":""}</span><span><button onclick="set({one:!S.one})">${S.one?"▦ Grille":"☰ Grand"}</button></span></div><div class="grid ${S.one?"one":""}">${l.map(card).join("")}</div>${l.length?"":'<p class="mut">Aucun modèle trouvé.</p>'}`}
+function home(){
+const x=P[0];if(!x)return `<div class="screen"><p class="mut">Catalogue indisponible.</p></div>`;
+const categories=[...new Set(SN.map(p=>p.cat).filter(Boolean))];
+return `<div class="screen home" style="padding-bottom:0"><div class="banner"><div class="word">SWEETY</div><h1>Marche<br>avec style.</h1><div class="stage">${shoe(x)}<div class="floor"></div></div><div class="pane glass"><div><b>${esc(x.n)}</b><br>${price(x)}</div><button class="pill" onclick="go('item','${x.id}')">Découvrir</button></div></div>
+<div class="tape"><span>${"CATALOGUE DISPONIBLE EN TEMPS RÉEL ✦ COMMANDE SANS COMPTE ✦ ".repeat(4)}</span></div>
+<section class="sec"><h2>Catégories</h2><div class="tri">${categories.map(c=>{const p=SN.find(v=>v.cat===c);return p?`<button class="glass" onclick="S.uni='Sneakers';S.filter='${esc(c)}';go('home')">${shoe(p)}${esc(c)}</button>`:""}).join("")}</div></section>
+<section class="sec"><h2>Nos collections</h2><div class="unis">${SN.length?`<button class="glass" onclick="S.uni='Sneakers';S.filter='Tout';go('home')">${shoe(SN[0])}Sneakers ›</button>`:""}${WA.length?`<button class="glass" onclick="S.uni='Montres';S.filter='Tout';go('home')">${shoe(WA[0])}Montres ›</button>`:""}</div></section>
+<section class="sec"><h2>La collection</h2><div class="ring-box"><div class="ring">${SN.slice(0,6).map(p=>`<button class="glass" data-id="${p.id}">${shoe(p)}<b>${esc(p.n)}</b><br>${f(p.p)}</button>`).join("")}</div></div></section>
+<section class="sec"><h2>Promotions actives</h2>${(STORE?.promotions||[]).length?STORE.promotions.map(p=>`<div class="step glass"><b>${esc(p.name)}</b><span>${esc(p.type)}</span></div>`).join(""):'<p class="mut">Aucune promotion active pour le moment.</p>'}</section>
+<section class="sec"><h2>Livraison et retrait</h2><div class="adv">${SHIP.map(z=>`<div class="glass"><em>${z.is_pickup?"🏬":"🚚"}</em><b>${esc(z.name)}</b>${z.fee===0?"Gratuit":f(z.fee)}</div>`).join("")}</div></section>
+<section class="sec"><h2>Comment commander</h2>${[["Choisis ton article","Consulte les produits et leurs options disponibles."],["Valide ta commande","Renseigne tes coordonnées et ta zone."],["Reçois-la","Livraison ou retrait selon les zones disponibles."]].map(([t,d],i)=>`<div class="step glass"><u>${i+1}</u><div><b>${t}</b><br><span>${d}</span></div></div>`).join("")}</section>
+<div class="end"><h2 style="font-weight:500">Trouve ton prochain modèle</h2><button class="pill" style="background:var(--cream);color:var(--ink);margin-top:14px" onclick="go('home')">Voir le catalogue</button></div>${foot()}</div>`
+}
+function shop(){const U=S.uni;return`<div class="screen" style="padding-bottom:0"><div class="wrap"><h1>La boutique</h1><div class="seg glass">${["Sneakers",...(WA.length?["Montres"]:[])].map(u=>`<button class="${U==u?"on":""}" onclick="set({uni:'${u}',q:''})">${u}</button>`).join("")}</div>
+${U=="Accessoires"?exList():`<input class="search glass" placeholder="Rechercher un modèle" value="${esc(S.q)}" oninput="S.q=this.value;$('#list').innerHTML=catalog()">
+${U=="Sneakers"?`<div class="promo"><b>Nos produits</b>Découvre les articles disponibles.<br><button onclick="set({filter:'Tout'})">Voir tous les produits</button></div><div class="chips">${["Tout",...(STORE?.categories||[]).map(c=>c.name)].map(c=>`<button class="chip ${S.filter==c?"on":""}" onclick="set({filter:'${c}'})">${c}</button>`).join("")}</div>`:""}
+<div class="bar"><span>Trier</span><select aria-label="Trier" onchange="set({sort:this.value})">${["Sélection","Prix croissant","Prix décroissant"].map((t,i)=>`<option value="${i}" ${S.sort==i?"selected":""}>${t}</option>`).join("")}</select></div><div id="list">${catalog()}</div>`}</div>${foot()}</div>`}
+const foot=()=>`<footer><b style="font-size:17px">Sweety</b><div class="fl">${["CGV","Livraison","Retours","Confidentialité","Mentions légales"].map((t,i)=>`<button onclick="set({pop:'pol${i}'})">${t}</button>`).join("")}</div><p>Téléphone ${esc(STORE?.settings?.phone||"")}<br>${esc(STORE?.settings?.address||"")}</p><p style="opacity:.5">© 2026 Sweety</p></footer>`;
+const watchUp=()=>{const w=WA.find(w=>!S.cart.some(l=>l.id==w.id));return w?`<button class="ex glass" onclick="go('item','${w.id}')"><span style="flex:none;width:76px;border-radius:16px;${bg(w)}">${shoe(w)}</span><span>${w.n}<small>${f(w.p)}</small></span><u>›</u></button>`:""};
+function watch(){const p=get(S.id),v=p.v[S.vi];return`<div class="screen"><div class="gal" style="background:radial-gradient(80% 60% at 50% 45%,#2c6b54,#0c1a15);height:400px" onpointermove="tilt(event,this)" onpointerleave="tilt(null,this)"><button class="rnd" style="left:14px" aria-label="Retour" onclick="go('home')">‹</button><button class="rnd" style="right:14px" aria-label="Favori" onclick="fav('${p.id}')">${S.fav.has(p.id)?"♥":"♡"}</button><div class="stage">${shoe(v)}</div></div>
+<div class="wrap" style="padding-bottom:60px"><h1 style="margin-top:18px">${p.n}</h1><div style="font-size:18px">${f(p.p)}</div>
+<div class="h3">Cadran : ${v.name}</div><div class="vars">${p.v.map((w,i)=>`<button class="glass ${S.vi==i?"on":""}" onclick="set({vi:${i}})"><span style="${bg(w)}">${shoe(w)}</span>${w.name}</button>`).join("")}</div>
+<div class="h3">Bracelet</div>${STRAP.map(([n,x],i)=>opt(S.strap==i,n,x?"+ "+f(x):"Inclus",`set({strap:${i}})`)).join("")}
+<div class="err" role="alert">${S.msg}</div><div class="h3">Gravure au dos (+ ${f(GRAV)})</div><input class="field" maxlength="20" placeholder="Prénom, date… (facultatif)" value="${esc(S.grav)}" oninput="S.grav=this.value;$('#tot').textContent=f(unit(get(S.id)))">
+<div class="h3">Caractéristiques</div><table><tr><td>Boîtier</td><td>[à préciser]</td></tr><tr><td>Mouvement</td><td>[à préciser]</td></tr><tr><td>Étanchéité</td><td>[à préciser]</td></tr><tr><td>Garantie</td><td>[à préciser]</td></tr></table>
+<p style="font-size:13px;line-height:1.6">${p.d}</p>
+<div class="h3">Autres montres</div><div class="grid">${WA.filter(w=>w.id!=p.id).map(card).join("")}</div>
+<div class="h3">Complète avec une paire</div><div class="grid">${SN.slice(0,2).map(card).join("")}</div></div></div>
+<div class="buy glass"><div>Total<b id="tot">${f(unit(p))}</b></div><button class="pill" onclick="addWatch()">Ajouter au panier</button></div>`}
+function addWatch(){const g=S.grav.trim(),l={id:S.id,vi:S.vi,size:"Bracelet "+STRAP[S.strap][0]+(g?" · Gravure « "+esc(g)+" »":""),add:STRAP[S.strap][1]+(g?GRAV:0),q:1},o=S.cart.find(o=>o.id==l.id&&o.vi==l.vi&&o.size==l.size);o?o.q++:S.cart.push(l);set({pop:"added"})}
+function favs(){const l=P.filter(p=>S.fav.has(p.id));return`<div class="screen"><div class="wrap"><h1>Mes favoris</h1><div class="grid" style="margin-top:14px">${l.map(card).join("")}</div>${l.length?"":`<p class="mut">Touche ♡ sur une paire pour la garder ici.</p><button class="btn" onclick="go('home')">Voir la boutique</button>`}</div></div>`}
+const exRow=(e,on,act,label)=>`<button class="ex glass ${on?"on":""}" onclick="${act}"><em>${e.i}</em><span>${e.n}<small>+ ${f(e.p)}</small></span><u>${label}</u></button>`;
+const unit=p=>isW(p)?p.p+STRAP[S.strap][1]+(S.grav.trim()?GRAV:0):p.p+EX.filter(e=>S.ex.has(e.k)).reduce((t,e)=>t+e.p,0);
+function item(){const p=get(S.id),v=p.v[S.vi];if(isW(p))return watch();return`<div class="screen"><div class="gal" style="${bg(v)}" onpointermove="tilt(event,this)" onpointerleave="tilt(null,this)"><button class="rnd" style="left:14px" aria-label="Retour" onclick="go('home')">‹</button><button class="rnd" style="right:14px" aria-label="Favori" onclick="fav('${p.id}')">${S.fav.has(p.id)?"♥":"♡"}</button><div class="stage">${shoe(v)}</div></div>
+<div class="wrap" style="padding-bottom:60px"><h1 style="margin-top:18px">${p.n}</h1><div style="font-size:18px">${price(p)}</div>
+<div class="h3">Couleur : ${v.name}</div><div class="vars">${p.v.map((w,i)=>`<button class="glass ${S.vi==i?"on":""}" onclick="set({vi:${i}})"><span style="${bg(w)}">${shoe(w)}</span>${w.name}</button>`).join("")}</div>
+<div class="h3">Pointure <button onclick="set({pop:'guide'})">Guide des pointures</button></div><div class="sizes">${(Array.isArray(v.sizes)?v.sizes:(p.sizes||[]).map(x=>String(x.label))).map(n=>`<button class="size ${String(S.size)===String(n)?"on":""}" onclick="set({size:${JSON.stringify(String(n))},msg:''})">${esc(n)}</button>`).join("")}</div><div class="err" role="alert">${S.msg}</div>
+<div class="h3">Description</div><p style="font-size:13px;line-height:1.6;margin-bottom:12px">${p.d}</p>
+<details class="glass"><summary>Entretien</summary><p>Brosse douce, chiffon humide, séchage à l'ombre. Pas de machine.</p></details>
+<details class="glass"><summary>Livraison et retrait</summary><p>Les frais et zones affichés sont ceux actuellement configurés dans le système.</p></details>
+<div class="h3">Ajoute des suppléments</div>${EX.map(e=>exRow(e,S.ex.has(e.k),`S.ex.has('${e.k}')?S.ex.delete('${e.k}'):S.ex.add('${e.k}');draw()`,S.ex.has(e.k)?"✓":"+")).join("")}
+
+<div class="h3">Ajoute une montre à ton look</div>${watchUp()}<div class="h3">Tu aimeras aussi</div><div class="grid">${SN.filter(q=>q.id!=p.id).sort((a,b)=>(b.cat==p.cat)-(a.cat==p.cat)).slice(0,2).map(card).join("")}</div></div></div>
+<div class="buy glass"><div>Total<b>${f(unit(p))}</b></div><button class="pill" id="add" onclick="add()">Ajouter au panier</button></div>`}
+function add(){const p=get(S.id),requiresSize=(p.optionContract||[]).some(option=>option.kind==="size");if(requiresSize&&!S.size){S.msg="Choisis d'abord une pointure disponible.";draw();return}const l=S.cart.find(l=>l.id===S.id&&l.vi===S.vi&&String(l.size||"")===String(S.size||""));l?l.q++:S.cart.push({id:S.id,vi:S.vi,size:S.size,q:1});S.ex.forEach(k=>S.extra[k]=(S.extra[k]||0)+1);S.ex=new Set();set({pop:"added"})}
+function qty(i,d){S.msg="";S.cart[i].q+=d;if(S.cart[i].q<1)S.cart.splice(i,1);if(!S.cart.length)S.extra={};draw()}
+function ext(k,d){S.extra[k]=Math.max(0,(S.extra[k]||0)+d);draw()}
+function apply(c){c=c.trim().toUpperCase();const x=CODES[c];if(x){S.code=c;S.ok=totals().sub>=x.min;S.msg=totals().sub<x.min?`Code enregistré, valable dès ${f(x.min)}.`:`Code ${c} activé (${x.t}).`}else{S.ok=false;S.msg="Ce code n'existe pas."}draw()}
+function summary(){const t=totals();return`<div class="sum glass"><div><span>Sous-total</span><span>${f(t.sub)}</span></div>${t.bundle?`<div class="green"><span>Remise 2 paires</span><span>- ${f(t.bundle)}</span></div>`:""}${t.code?`<div class="green"><span>Code ${S.code}</span><span>- ${f(t.code)}</span></div>`:""}<div><span>Livraison</span><span>${t.ship?f(t.ship):"Offerte"}</span></div><div class="tot"><span>Total</span><span>${f(t.total)}</span></div></div>`}
+function cart(){const t=totals();if(!S.cart.length)return`<div class="screen"><div class="wrap"><h1>Mon panier</h1><p class="mut">Ton panier est vide.</p><button class="btn" onclick="go('home')">Voir la boutique</button></div></div>`;
+const up=SN.find(p=>!S.cart.some(l=>l.id==p.id));
+return`<div class="screen"><div class="wrap"><h1>Mon panier</h1>
+${S.cart.map((l,i)=>{const p=get(l.id),v=p.v[l.vi];return`<div class="line"><div class="th" style="${bg(v)}">${shoe(v)}</div><div class="t"><b>${p.n}</b><div class="mut">${v.name} · ${l.size}</div>${f(linePrice(l)*l.q)}</div><div class="qty"><button aria-label="Moins" onclick="qty(${i},-1)">−</button>${l.q}<button aria-label="Plus" onclick="qty(${i},1)">+</button></div></div>`}).join("")}
+${up?`<div class="h3">${"Tu aimeras aussi"}</div><button class="ex glass" onclick="go('item','${up.id}')"><span style="flex:none;width:76px;border-radius:16px;${bg(up)}">${shoe(up)}</span><span>${up.n}<small>${f(up.p)}</small></span><u>›</u></button>`:""}
+<div class="h3">Complète avec une montre</div>${watchUp()}<div class="h3">Suppléments</div>${EX.map(e=>{const q=S.extra[e.k]||0;return q?`<div class="ex glass on"><em>${e.i}</em><span>${e.n}<small>${f(e.p*q)}</small></span><div class="qty"><button onclick="ext('${e.k}',-1)">−</button>${q}<button onclick="ext('${e.k}',1)">+</button></div></div>`:exRow(e,false,`ext('${e.k}',1)`,"+")}).join("")}
+${summary()}<button class="btn" onclick="S.step=1;go('checkout')">Passer au paiement</button></div></div>`}
+const opt=(on,a,b,act)=>`<button class="opt glass ${on?"on":""}" onclick="${act}"><span>${a}</span><b>${b}</b></button>`;
+function momo(){const m=S.pendingMtn;if(!m)return '<p class="mut">Les coordonnées MTN apparaîtront après la création de la commande.</p>';const number=String(m.recipient_number||"");return `<div class="momo"><div class="lg">MTN Mobile Money</div><div class="num">${esc(number)}</div><small>${esc(m.recipient_name||"")}</small><small style="margin-top:8px">Montant à envoyer : <b>${f(m.total)}</b></small><button class="copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(number)}').catch(()=>{});this.textContent='Numéro copié'">Copier le numéro</button></div><p style="font-size:12px;margin-bottom:8px">Après le transfert, ajoute la capture ou la référence de transaction.</p><label class="up">${S.proof?esc(S.proof):"📷 Ajouter la capture d’écran"}<input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="proof(this)"></label><input class="field" id="ref" placeholder="Référence de la transaction" value="${esc(S.ref)}" oninput="S.ref=this.value">`}
+function proof(input){const file=input.files&&input.files[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){S.msg="Image JPG, PNG ou WEBP de 5 Mo maximum.";draw();return}S.proofFile=file;S.proof=file.name;S.msg="";draw()}
+function checkout(){
+if(S.done)return `<div class="screen"><div class="wrap" style="text-align:center;padding-top:40px"><div style="font-size:60px">✅</div><h1>Merci ${esc(S.done.nom)} !</h1><p style="margin:12px 0">Commande <b>${esc(S.done.order_number||"")}</b> · ${f(S.done.total)}</p><p class="mut">Statut : ${esc(S.done.payment_status||"enregistrée")}. ${S.done.payment_status==="pending_verification"?"Le paiement MTN attend la vérification.":"La commande est enregistrée."}</p><button class="btn" onclick="S.done=null;go('accueil')">Retour à l’accueil</button></div></div>`;
+if(!S.cart.length)return cart();
+const inp=(k,ph,type)=>`<input class="field ${S.bad==k?"bad":""}" type="${type}" placeholder="${ph}" value="${esc(S.form[k])}" oninput="S.form.${k}=this.value">`;
+const zone=SHIP[S.ship];
+return `<div class="screen"><div class="wrap"><h1>Paiement</h1><div class="steps">${["Coordonnées","Livraison","Paiement"].map((s,i)=>`<span class="${i<S.step?"on":""}">${s}</span>`).join("")}</div>
+${S.step===1?inp("nom","Nom complet","text")+inp("tel","Téléphone","tel"):S.step===2?SHIP.map((z,i)=>opt(S.ship===i,z.name,z.fee===0?"Gratuit":f(z.fee),`set({ship:${i},msg:""})`)).join("")+(zone&&!zone.is_pickup?inp("adr","Quartier et repère","text"):""):(S.pendingMtn?`<div class="opt glass on"><span>MTN Mobile Money</span><b>${esc(S.pendingMtn.order_number)}</b></div>`:PAY.map((p,i)=>opt(S.pay===i,p,S.pay===i?"✓":"",`set({pay:${i},msg:"",pendingMtn:null,proofFile:null,proof:"",ref:""})`)).join(""))+(S.pay===0?momo():"")+summary()}
+<div class="err">${S.msg}</div><button class="btn" onclick="next()" ${S.submitting?"disabled":""}>${S.step<3?"Continuer":(S.pay===0?(S.pendingMtn?"Envoyer la preuve MTN":"Créer la commande et afficher les coordonnées MTN"):"Confirmer la commande")}</button><button class="btn" style="background:none;color:var(--ink)" onclick="S.step>1?set({step:S.step-1,msg:''}):go('cart')"${S.pendingMtn?"disabled":""}>Retour</button></div></div>`
+}
+async function next(){
+if(S.submitting)return;
+const F=S.form,zone=SHIP[S.ship];
+if(S.step===1&&(!F.nom.trim()||F.tel.replace(/[^0-9]/g,"").length<8))return set({bad:F.nom.trim()?"tel":"nom",msg:"Indique ton nom et un numéro valide."});
+if(S.step===2&&(!zone||(!zone.is_pickup&&!F.adr.trim())))return set({bad:"adr",msg:"Choisis une zone et indique ton quartier."});
+if(S.step<3){set({step:S.step+1,msg:"",bad:""});return scrollTo(0,0)}
+if(!BACKEND||!zone)return set({msg:"Le service de commande n’est pas disponible."});
+const customer={name:F.nom.trim(),phone:F.tel.trim(),city:"Cotonou",district:zone.is_pickup?"Retrait sur place":F.adr.trim(),address:zone.is_pickup?"Retrait sur place":F.adr.trim()};
+if(S.pay===0&&S.pendingMtn&&!S.proofFile&&!S.ref.trim())return set({bad:"ref",msg:"Ajoute une capture ou une référence de transaction."});
+S.submitting=true;try{let result;if(S.pay===0){if(!S.pendingMtn){result=await BACKEND.createOrder({customer,zoneId:zone.id,items:S.cart,paymentMethod:"mtn"});S.pendingMtn=result;S.submitting=false;S.msg="Commande "+result.order_number+" créée. Effectue le transfert puis envoie la preuve.";draw();return}result=await BACKEND.submitMtnProof({orderNumber:S.pendingMtn.order_number,paymentToken:S.pendingMtn.payment_token,proofFile:S.proofFile,transactionRef:S.ref.trim()});result={...S.pendingMtn,...result}}else{result=await BACKEND.createOrder({customer,zoneId:zone.id,items:S.cart,paymentMethod:"cash"})}
+S.submitting=false;S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.total||totals().total),order_number:result.order_number,payment_status:result.payment_status};S.cart=[];S.extra={};S.code="";S.proof="";S.proofFile=null;S.ref="";S.pendingMtn=null;S.step=1;draw("in-r");scrollTo(0,0)
+}catch(error){S.submitting=false;S.msg=error?.message||"La commande n’a pas pu être enregistrée.";draw()}}
+// GOOGLE_ICON : chemin du fichier officiel fourni par Google.
+const GOOGLE_ICON="";
+function login(){return `<div class="screen"><div class="wrap login"><h1>Commande sans compte</h1><p class="mut">Tu peux commander directement. L’administration est séparée du storefront.</p><button class="btn" onclick="go('home')">Voir le catalogue</button></div></div>`}
+function popup(){if(!S.pop)return"";let h="";
+if(S.pop=="welcome")h=`<h2>Bienvenue chez Sweety 🎉</h2><p>Découvre les articles actuellement disponibles.</p><button class="btn" onclick="S.pop=null;go('home')">J'en profite</button>`;
+if(S.pop=="guide")h=`<h2>Guide des pointures</h2><p>Longueur du pied, à titre indicatif.</p><table>${[[39,"24,5"],[40,"25"],[41,"26"],[42,"26,5"],[43,"27,5"],[44,"28"],[45,"29"]].map(([a,b])=>`<tr><td>${a}</td><td>${b} cm</td></tr>`).join("")}</table>`;
+if(S.pop.startsWith("pol")){const[t,x]=POL[+S.pop.slice(3)];h=`<h2>${t}</h2><p>${x}</p>`}
+if(S.pop=="added"){const e=EX.find(e=>!S.extra[e.k]);h=`<h2>Ajouté au panier ✓</h2><p>${totals().n<2?"Ton article a bien été ajouté au panier.":"Ton article a bien été ajouté au panier."}</p>${isW(get(S.id))?"":watchUp()}${e?exRow(e,false,`ext('${e.k}',1)`,"+"):""}<button class="btn" onclick="go('cart')">Voir le panier</button>`}
+return`<div class="veil" onclick="if(event.target==this)set({pop:null})"><div class="pop" role="dialog" aria-modal="true">${h}<button class="btn" style="background:none;color:var(--ink)" onclick="set({pop:null})">Fermer</button></div></div>`}
+const I={accueil:'<path d="M3 11 12 3l9 8M5 10v10h14V10"/>',home:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',favs:'<path d="M12 20S3 14.5 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 14.5 12 20 12 20Z"/>',cart:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>'};
+const TABS=[["accueil","Accueil"],["home","Boutique"],["favs","Favoris"]];
+$("#app").innerHTML=`<header class="hd"><button class="logo2 glass" onclick="go('accueil')"><u>S</u>Sweety</button><span style="display:flex;gap:8px"><button class="acc glass" aria-label="Mon compte" onclick="go('login')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg></button><button class="bag glass" id="bag" aria-label="Panier" onclick="go('cart')"></button></span></header><main></main><div id="extra"></div><nav class="nav"><div class="slide"></div>${TABS.map(([k,t])=>`<button data-k="${k}" aria-label="${t}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${I[k]}</svg></button>`).join("")}</nav><div id="pop"></div>`;
+function draw(anim){const views={accueil:home,home:shop,favs,item,cart,checkout,login};let h=views[S.v](),buy="";
+const i=h.indexOf('<div class="buy');if(i>-1){buy=h.slice(i);h=h.slice(0,i)}
+$("main").innerHTML=h;$("main").className=anim||"";$("#extra").innerHTML=buy;
+$("#bag").innerHTML=`<svg viewBox="0 0 24 24">${I.cart}</svg>${count()?`<i>${count()}</i>`:""}`;
+const tab={accueil:0,home:1,item:1,favs:2}[S.v];$(".slide").style.opacity=tab==null?0:1;if(tab!=null)$(".slide").style.transform=`translateX(${tab*66}px)`;
+document.querySelectorAll(".nav button").forEach((b,k)=>b.classList.toggle("on",k===tab));$(".nav").style.display=S.v=="checkout"?"none":"flex";
+const key=S.pop||"";if($("#pop").dataset.k!==key||key=="added"){$("#pop").innerHTML=popup();$("#pop").dataset.k=key}ring()}
+let ang=0;
+function tilt(e,el){const t=el.querySelector(".stage");if(!e)return t.style.transform="";const r=el.getBoundingClientRect();t.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*36}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*20}deg)`}
+function ring(){const b=document.querySelector(".ring-box");if(!b)return;const el=b.querySelector(".ring"),c=[...el.children];
+const set=()=>c.forEach((k,i)=>{k.style.transform=`rotateY(${ang+i*60}deg) translateZ(175px)`});set();el.style.transform="translateZ(-175px)";
+c.forEach(k=>{k.style.backfaceVisibility="hidden"});let x0=null,moved=0,last=0;
+b.onpointerdown=e=>{x0=last=e.clientX;moved=0};
+b.onpointermove=e=>{if(x0===null)return;ang+=(e.clientX-last)*.5;moved+=Math.abs(e.clientX-last);last=e.clientX;set()};
+b.onpointerup=b.onpointercancel=e=>{const k=e.target.closest("[data-id]");const tap=e.type=="pointerup"&&moved<8;x0=null;if(tap&&k)go("item",k.dataset.id)}}
+let BACKEND=null,STORE=null;
+async function boot(){
+const root=$("#app");
+root.innerHTML='<div class="screen"><p class="mut">Chargement du catalogue Sweety…</p></div>';
+try{
+const mod=await import("../sweety-backend.js");
+BACKEND=await mod.createSweetyBackend();
+STORE=await BACKEND.loadStoreData();
+P.push(...STORE.products.map(p=>({...p,cat:/montre/i.test(p.k||"")?"Montre":(p.cat||"Sneakers")})));
+SN.push(...P.filter(p=>!isW(p)));
+WA.push(...P.filter(isW));
+SHIP=STORE.zones.map(z=>({id:z.id,name:z.name,fee:Number(z.fee||0),is_pickup:Boolean(z.is_pickup)}));
+if(!P.length)throw new Error("Aucun produit actif n\'est disponible.");
+S.id=P[0].id;
+S.uni=isW(P[0])?"Montres":"Sneakers";
+draw();
+}catch(err){root.innerHTML='<div class="screen"><div class="wrap"><h1>Catalogue temporairement indisponible</h1><p class="mut">'+esc(err?.message||"Impossible de joindre Supabase.")+'</p><button class="btn" onclick="location.reload()">Réessayer</button></div></div>';}
+}
+boot();

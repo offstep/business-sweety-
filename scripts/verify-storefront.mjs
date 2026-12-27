@@ -43,4 +43,17 @@ if (!html.includes('.variant-picker') || !html.includes('.product-thumbs') || !h
 if (!html.includes('data-a="cart"') || !html.includes('data-a="favs"') || !html.includes('id="pd"') || !html.includes('id="cd"')) throw new Error('Les points d’entrée du commerce sont absents.');
 if (!html.includes('prefers-reduced-motion:reduce')) throw new Error('Le respect de prefers-reduced-motion est absent.');
 if (html.includes('/* Sweety Business — identité premium espresso / crème */')) throw new Error('L’ancien bloc de thème contradictoire n’a pas été remplacé.');
+// Le nouveau storefront statique reste isolé et doit être syntaxiquement valide.
+for (const path of ['public/sweety-new/app.js', 'public/sweety-backend.js']) {
+  const syntax = spawnSync(process.execPath, ['--check', path], { encoding: 'utf8' });
+  if (syntax.status !== 0) {
+    process.stderr.write(syntax.stderr || syntax.stdout);
+    process.exit(syntax.status || 1);
+  }
+}
+const prototypeHtml = fs.readFileSync('public/sweety-new/index.html', 'utf8');
+const prototypeApp = fs.readFileSync('public/sweety-new/app.js', 'utf8');
+const backendAdapter = fs.readFileSync('public/sweety-backend.js', 'utf8');
+if (!prototypeHtml.includes('../storefront-config.js') || !prototypeApp.includes('createSweetyBackend') || !backendAdapter.includes('orders-create')) throw new Error('Le nouveau storefront n’est pas raccordé à la configuration et à l’adaptateur Supabase.');
+if (prototypeApp.includes('01 XX XX XX XX') || prototypeApp.includes('Abomey-Calavi",2500')) throw new Error('Une coordonnée ou un tarif fictif subsiste dans le nouveau storefront.');
 console.log('✔ Boutique Supabase : module JS valide, configuration publique présente, aucune clé secrète ni donnée de démonstration.');
