@@ -15,6 +15,7 @@ const reset = $("#auth-reset");
 const google = $("#auth-google");
 const divider = $("#auth-divider");
 const returnButton = $("#auth-return");
+const logoutButton = $("#auth-logout");
 const state = { mode: new URLSearchParams(location.search).has("recovery") ? "recovery" : "login", busy: false, user: null };
 
 function say(text, error = false) {
@@ -40,6 +41,7 @@ function render() {
   google.hidden = loggedIn || recovery || signup;
   divider.hidden = loggedIn || recovery || signup;
   returnButton.hidden = !loggedIn;
+  logoutButton.hidden = !loggedIn;
   if (loggedIn) {
     say("Connecté avec " + (state.user.email || "ton compte") + ".");
     form.hidden = true;
@@ -136,5 +138,6 @@ if (!config?.url || !config?.publishableKey) {
       busy(false);
     }
   });
+  logoutButton.addEventListener("click", async () => { busy(true); try { const { error } = await supabase.auth.signOut(); if (error) throw error; state.user = null; say("Tu es déconnecté."); } catch (error) { say(error?.message || "Déconnexion impossible.", true); } finally { busy(false); render(); } });
   returnButton.addEventListener("click", () => { location.href = "index.html"; });
 }
