@@ -145,7 +145,7 @@ S.submitting=false;S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.to
 }catch(error){S.submitting=false;S.msg=error?.message||"La commande n’a pas pu être enregistrée.";draw()}}
 // GOOGLE_ICON : chemin du fichier officiel fourni par Google.
 const GOOGLE_ICON="";
-function login(){return `<div class="screen"><div class="wrap login"><h1>Commande sans compte</h1><p class="mut">Tu peux commander directement, sans créer de compte.</p><button class="btn" onclick="go('home')">Voir le catalogue</button></div></div>`}
+function login(){return '<div class="screen"><iframe class="login-frame" src="login.html" title="Connexion et espace client" loading="eager"></iframe></div>'}
 function popup(){if(!S.pop)return"";let h="";
 if(S.pop=="welcome")h=`<h2>Bienvenue chez Sweety</h2><p>Découvre les articles actuellement disponibles.</p><button class="btn" onclick="S.pop=null;go('home')">J'en profite</button>`;
 if(S.pop=="guide")h=`<h2>Guide des pointures</h2><p>Longueur du pied, à titre indicatif.</p><table>${[[39,"24,5"],[40,"25"],[41,"26"],[42,"26,5"],[43,"27,5"],[44,"28"],[45,"29"]].map(([a,b])=>`<tr><td>${a}</td><td>${b} cm</td></tr>`).join("")}</table>`;
