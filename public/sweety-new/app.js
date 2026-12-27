@@ -80,8 +80,7 @@ function item(){const p=get(S.id),v=p.v[S.vi];if(isW(p))return watch();return`<d
 
 <div class="h3">Ajoute une montre à ton look</div>${watchUp()}<div class="h3">Tu aimeras aussi</div><div class="grid">${SN.filter(q=>q.id!=p.id).sort((a,b)=>(b.cat==p.cat)-(a.cat==p.cat)).slice(0,2).map(card).join("")}</div></div></div>
 <div class="buy glass"><div>Total<b>${f(unit(p))}</b></div><button class="pill" id="add" onclick="add()">Ajouter au panier</button></div>`}
-function add(){if(!S.size){S.msg="Choisis d'abord ta pointure.";draw();return $(".sizes").scrollIntoView({block:"center",behavior:"smooth"})}
-const l=S.cart.find(l=>l.id==S.id&&l.vi==S.vi&&l.size==S.size);l?l.q++:S.cart.push({id:S.id,vi:S.vi,size:S.size,q:1});S.ex.forEach(k=>S.extra[k]=(S.extra[k]||0)+1);S.ex=new Set();set({pop:"added"})}
+function add(){const p=get(S.id),requiresSize=(p.optionContract||[]).some(option=>option.kind==="size");if(requiresSize&&!S.size){S.msg="Choisis d'abord une pointure disponible.";draw();return}const l=S.cart.find(l=>l.id===S.id&&l.vi===S.vi&&String(l.size||"")===String(S.size||""));l?l.q++:S.cart.push({id:S.id,vi:S.vi,size:S.size,q:1});S.ex.forEach(k=>S.extra[k]=(S.extra[k]||0)+1);S.ex=new Set();set({pop:"added"})}
 function qty(i,d){S.msg="";S.cart[i].q+=d;if(S.cart[i].q<1)S.cart.splice(i,1);if(!S.cart.length)S.extra={};draw()}
 function ext(k,d){S.extra[k]=Math.max(0,(S.extra[k]||0)+d);draw()}
 function apply(c){c=c.trim().toUpperCase();const x=CODES[c];if(x){S.code=c;S.ok=totals().sub>=x.min;S.msg=totals().sub<x.min?`Code enregistré, valable dès ${f(x.min)}.`:`Code ${c} activé (${x.t}).`}else{S.ok=false;S.msg="Ce code n'existe pas."}draw()}
