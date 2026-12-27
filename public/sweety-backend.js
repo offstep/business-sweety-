@@ -13,7 +13,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
 
   let storeCache = null;
   async function loadStoreData() {
-    const [products, categories, images, optionTypes, optionValues, zones, settings, supplements, promotions, promotionProducts, availability] = await Promise.all([
+    const [products, categories, images, optionTypes, optionValues, zones, settings, supplements, promotions, promotionProducts, availability, supplementOptions, visuals] = await Promise.all([
       sb.from("products").select("id,category_id,name,description,price,stock,cover_image_url,is_active,is_popular,created_at").eq("is_active", true).order("created_at", { ascending: false }),
       sb.from("categories").select("id,name,position").eq("is_active", true).order("position"),
       sb.from("product_images").select("id,product_id,url,alt,position").order("position"),
@@ -21,19 +21,22 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
       sb.from("option_values").select("id,option_type_id,label,color_hex,image_id,image_ids,is_available,position").eq("is_available", true).order("position"),
       sb.from("delivery_zones").select("id,name,fee,is_pickup,is_active").eq("is_active", true).order("name"),
       sb.from("settings").select("shop_name,currency,phone,address,pickup_address,delivery_estimate").eq("id", 1).maybeSingle(),
-      sb.from("supplements").select("id,product_id,name,price,is_required,is_active").eq("is_active", true),
+      sb.from("supplements").select("id,product_id,name,description,price,image_url,is_required,is_active").eq("is_active", true),
       sb.from("promotions").select("id,name,type,threshold_kind,threshold,discount_percent,applies_to_all,starts_at,ends_at,is_active").eq("is_active", true),
       sb.from("promotion_products").select("promotion_id,product_id"),
       sb.from("product_variant_size_availability").select("product_id,color_value_id,size_value_id,is_available"),
+      sb.from("supplement_option_types").select("id,supplement_id,name,values"),
+      sb.from("storefront_visuals").select("config").eq("id", "home").maybeSingle(),
     ]);
-    for (const result of [products,categories,images,optionTypes,optionValues,zones,settings,supplements,promotions,promotionProducts,availability]) {
+    for (const result of [products,categories,images,optionTypes,optionValues,zones,settings,supplements,promotions,promotionProducts,availability,supplementOptions]) {
       if (result.error) throw result.error;
     }
     const categoryById = new Map((categories.data || []).map((c) => [c.id, c]));
     const imagesByProduct = groupBy(images.data || [], "product_id");
     const typesByProduct = groupBy(optionTypes.data || [], "product_id");
     const valuesByType = groupBy(optionValues.data || [], "option_type_id");
-    const supplementsByProduct = groupBy(supplements.data || [], "product_id");
+    const optionsBySupplement = groupBy(supplementOptions.data || [], "supplement_id");
+    const supplementsByProduct = groupBy((supplements.data || []).map((s) => ({ ...s, optionTypes: optionsBySupplement.get(s.id) || [] })), "product_id");
 
     const catalog = (products.data || []).map((product) => {
       const category = categoryById.get(product.category_id);
@@ -71,7 +74,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
           }
           optionContract.push({ id: type.id, name: type.name, kind: "color", values });
         } else {
-          optionContract.push({ id: type.id, name: type.name, kind: "unsupported", values });
+          optionContract.push({ id: type.id, name: type.name, kind: "choice", values });
         }
       }
       if (!variants.length) {
@@ -96,6 +99,8 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
       && (!promotion.ends_at || new Date(promotion.ends_at).getTime() >= now)
     );
     storeCache = {
+      // La vitrine reste facultative : une erreur ici ne bloque pas le catalogue.
+      visuals: visuals.data?.config || {},
       products: catalog,
       categories: categories.data || [],
       zones: zones.data || [],
@@ -128,13 +133,18 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
           if (!selected) throw new Error("Choisis une couleur disponible pour " + product.n + ".");
           options[option.name] = selected.label;
         } else {
-          throw new Error("Le produit " + product.n + " possède une option (« " + option.name + " ») que ce frontend ne sait pas encore sélectionner. Il ne peut pas être commandé avant adaptation.");
+          const selected = option.values.find((value) => String(value.label) === String((line.opts || {})[option.name]));
+          if (!selected) throw new Error("Choisis « " + option.name + " » pour " + product.n + ".");
+          options[option.name] = selected.label;
         }
       }
-      if ((product.supplements || []).some((supplement) => supplement.is_required)) {
-        throw new Error("Un supplément obligatoire de " + product.n + " n'est pas encore configurable dans ce frontend.");
+      const chosen = line.sups || [];
+      for (const supplement of product.supplements || []) {
+        if (supplement.is_required && !chosen.some((item) => item.id === supplement.id)) {
+          throw new Error("« " + supplement.name + " » est obligatoire pour " + product.n + ".");
+        }
       }
-      return { product_id: product.id, qty: line.q, options, supplements: [] };
+      return { product_id: product.id, qty: line.q, options, supplements: chosen.map((item) => ({ id: item.id, options: item.options })) };
     });
   }
 

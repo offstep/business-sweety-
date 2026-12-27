@@ -12,7 +12,8 @@ return `<svg viewBox="0 0 300 180" role="img" aria-label="${x.n}">
 
 const P=[],SN=[],WA=[];
 const isW=p=>p.cat==="Montre";
-const linePrice=l=>get(l.id).p+(l.add||0);
+const supsOf=p=>p.supplements||[];
+const linePrice=l=>get(l.id).p+(l.sups||[]).reduce((t,x)=>t+Number(supsOf(get(l.id)).find(s=>s.id===x.id)?.price||0),0);
 const POL=[["Conditions générales de vente","[À remplacer] Qui vend, comment commander, prix et paiement."],["Conditions de livraison","[À remplacer] Zones, délais et frais de livraison."],["Retours et échanges","[À remplacer] Délai, état de l'article, remboursement ou échange."],["Politique de confidentialité","[À remplacer] Données collectées, usage, durée de conservation et contact."],["Mentions légales","[À remplacer] Nom de l'entreprise, numéro d'enregistrement, adresse."]];
 const EX=[];
 const CODES={};
@@ -21,12 +22,12 @@ const f=n=>Math.round(n).toLocaleString("fr-FR")+" FCFA";
 const bg=x=>`background:linear-gradient(160deg,${x.bg[0]},${x.bg[1]})`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const get=id=>P.find(p=>p.id==id);
-const S={v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null,submitting:false};
+const S={opts:{},sopts:{},v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null,submitting:false};
 function totals(){const sub=S.cart.reduce((sum,line)=>sum+linePrice(line)*line.q,0);const zone=SHIP[S.ship];const quote=zone&&BACKEND?BACKEND.getShippingQuote(zone.id,S.cart):null;const ship=quote?quote.fee:(zone?zone.fee:0);return{n:S.cart.reduce((sum,line)=>sum+(isW(get(line.id))?0:line.q),0),sub,bundle:0,code:0,net:sub,ship,total:sub+ship}}
-const count=()=>S.cart.reduce((t,l)=>t+l.q,0)+Object.values(S.extra).reduce((a,b)=>a+b,0);
+const count=()=>S.cart.reduce((t,l)=>t+l.q,0);
 const $=q=>document.querySelector(q);
 const ORDER={accueil:0,home:1,favs:2,item:3,cart:4,checkout:5,login:6};
-function go(v,id){const d=ORDER[v]>=ORDER[S.v]?"in-r":"in-l";if(id!==undefined&&id!==null){const product=get(id);if(!product){S.msg="Ce produit n'est plus disponible.";S.v="home";draw(d);return}S.id=product.id;S.uni=isW(product)?"Montres":"Sneakers";S.strap=0;S.grav="";S.vi=0;S.size=null;S.ex=new Set()}S.v=v;S.pop=null;S.msg="";draw(d);scrollTo(0,0)}
+function go(v,id){const d=ORDER[v]>=ORDER[S.v]?"in-r":"in-l";if(id!==undefined&&id!==null){const product=get(id);if(!product){S.msg="Ce produit n'est plus disponible.";S.v="home";draw(d);return}S.id=product.id;S.uni=isW(product)?"Montres":"Sneakers";S.strap=0;S.grav="";S.vi=0;S.size=null;S.ex=new Set();S.opts={};S.sopts={}}S.v=v;S.pop=null;S.msg="";draw(d);scrollTo(0,0)}
 function set(o){Object.assign(S,o);draw()}
 function fav(id){S.fav.has(id)?S.fav.delete(id):S.fav.add(id);draw()}
 const price=p=>`${f(p.p)}${p.old?`<s>${f(p.old)}</s>`:""}`;
@@ -34,15 +35,20 @@ const card=p=>`<div class="pc glass" onclick="go('item','${p.id}')">${p.old?`<sp
 function catalog(){const W=S.uni=="Montres";let l=(W?WA:SN).filter(p=>(W||S.filter=="Tout"||(S.filter=="Promos"?p.old:p.cat==S.filter))&&p.n.toLowerCase().includes(S.q.toLowerCase()));
 if(S.sort!="0")l=[...l].sort((a,b)=>S.sort=="1"?a.p-b.p:b.p-a.p);
 return`<div class="bar"><span>${l.length} modèle${l.length>1?"s":""}</span><span><button onclick="set({one:!S.one})">${S.one?"▦ Grille":"☰ Grand"}</button></span></div><div class="grid ${S.one?"one":""}">${l.map(card).join("")}</div>${l.length?"":'<p class="mut">Aucun modèle trouvé.</p>'}`}
+function slides(){const all=(STORE?.visuals?.hero_slides||[]).filter(s=>s.image),x=P[0];
+if(!all.length)return `<div class="stage">${shoe(x)}<div class="floor"></div></div><div class="pane glass"><div><b>${x.n}</b><br>${price(x)}</div><button class="pill" onclick="go('item','${x.id}')">Découvrir</button></div>`;
+return `<div class="slides">${all.map(s=>{const p=s.productId&&get(s.productId);return `<div class="slide-v">${shoe({img:s.image,n:s.title||"Bannière"})}<div class="pane glass"><div><b>${esc(s.title||p?.n||"Sweety")}</b><br>${esc(s.subtitle||"")}</div><button class="pill" onclick="${p?`go('item','${p.id}')`:"go('home')"}">Découvrir</button></div></div>`}).join("")}</div>`}
+function inspirations(){const all=(STORE?.visuals?.gallery||[]).filter(g=>g.src||g.video);if(!all.length)return"";
+return `<section class="sec"><h2>Inspirations</h2><div class="looks">${all.map(g=>{const p=g.productId&&get(g.productId);return `<article class="lk" style="background:#24403a">${g.src?`<div class="full">${shoe({img:g.src,n:g.title||"Inspiration"})}</div>`:`<video class="full" src="${esc(g.video)}" muted loop autoplay playsinline></video>`}<h3>${esc(g.title||"")}</h3>${p?`<div class="foot glass"><div><b>${p.n}</b><br>${f(p.p)}</div><button class="pill" onclick="go('item','${p.id}')">Voir</button></div>`:""}</article>`}).join("")}</div></section>`}
 function home(){
 const x=P[0];if(!x)return `<div class="screen"><p class="mut">Catalogue indisponible.</p></div>`;
 const categories=[...new Set(SN.map(p=>p.cat).filter(Boolean))];
-return `<div class="screen home" style="padding-bottom:0"><div class="banner"><div class="word">SWEETY</div><h1>Marche<br>avec style.</h1><div class="stage">${shoe(x)}<div class="floor"></div></div><div class="pane glass"><div><b>${esc(x.n)}</b><br>${price(x)}</div><button class="pill" onclick="go('item','${x.id}')">Découvrir</button></div></div>
+return `<div class="screen home" style="padding-bottom:0"><div class="banner"><div class="word">SWEETY</div><h1>Marche<br>avec style.</h1>${slides()}</div>
 <div class="tape"><span>${"CATALOGUE DISPONIBLE EN TEMPS RÉEL ✦ COMMANDE SANS COMPTE ✦ ".repeat(4)}</span></div>
 <section class="sec"><h2>Catégories</h2><div class="tri">${categories.map(c=>{const p=SN.find(v=>v.cat===c);return p?`<button class="glass" onclick="S.uni='Sneakers';S.filter='${esc(c)}';go('home')">${shoe(p)}${esc(c)}</button>`:""}).join("")}</div></section>
 <section class="sec"><h2>Nos collections</h2><div class="unis">${SN.length?`<button class="glass" onclick="S.uni='Sneakers';S.filter='Tout';go('home')">${shoe(SN[0])}Sneakers ›</button>`:""}${WA.length?`<button class="glass" onclick="S.uni='Montres';S.filter='Tout';go('home')">${shoe(WA[0])}Montres ›</button>`:""}</div></section>
-<section class="sec"><h2>La collection</h2><div class="ring-box"><div class="ring">${SN.slice(0,6).map(p=>`<button class="glass" data-id="${p.id}">${shoe(p)}<b>${esc(p.n)}</b><br>${f(p.p)}</button>`).join("")}</div></div></section>
-<section class="sec"><h2>Promotions actives</h2>${(STORE?.promotions||[]).length?STORE.promotions.map(p=>`<div class="step glass"><b>${esc(p.name)}</b><span>${esc(p.type)}</span></div>`).join(""):'<p class="mut">Aucune promotion active pour le moment.</p>'}</section>
+<section class="sec"><h2>La collection</h2><div class="ring-box"><div class="ring">${SN.slice(0,6).map(p=>`<button class="glass" data-id="${p.id}">${shoe(p)}<b>${p.n}</b><br>${f(p.p)}</button>`).join("")}</div></div></section>
+${(STORE?.promotions||[]).length?`<section class="sec"><h2>Offres en cours</h2>${STORE.promotions.map(p=>`<div class="step glass"><u>%</u><b>${esc(p.name)}</b></div>`).join("")}</section>`:""}${inspirations()}
 <section class="sec"><h2>Livraison et retrait</h2><div class="adv">${SHIP.map(z=>`<div class="glass"><em>${z.is_pickup?"🏬":"🚚"}</em><b>${esc(z.name)}</b>${z.fee===0?"Gratuit":f(z.fee)}</div>`).join("")}</div></section>
 <section class="sec"><h2>Comment commander</h2>${[["Choisis ton article","Consulte les produits et leurs options disponibles."],["Valide ta commande","Renseigne tes coordonnées et ta zone."],["Reçois-la","Livraison ou retrait selon les zones disponibles."]].map(([t,d],i)=>`<div class="step glass"><u>${i+1}</u><div><b>${t}</b><br><span>${d}</span></div></div>`).join("")}</section>
 <div class="end"><h2 style="font-weight:500">Trouve ton prochain modèle</h2><button class="pill" style="background:var(--cream);color:var(--ink);margin-top:14px" onclick="go('home')">Voir le catalogue</button></div>${foot()}</div>`
@@ -53,42 +59,45 @@ ${U=="Sneakers"?`<div class="promo"><b>Nos produits</b>Découvre les articles di
 <div class="bar"><span>Trier</span><select aria-label="Trier" onchange="set({sort:this.value})">${["Sélection","Prix croissant","Prix décroissant"].map((t,i)=>`<option value="${i}" ${S.sort==i?"selected":""}>${t}</option>`).join("")}</select></div><div id="list">${catalog()}</div>`}</div>${foot()}</div>`}
 const foot=()=>`<footer><b style="font-size:17px">Sweety</b><div class="fl">${["CGV","Livraison","Retours","Confidentialité","Mentions légales"].map((t,i)=>`<button onclick="set({pop:'pol${i}'})">${t}</button>`).join("")}</div><p>Téléphone ${esc(STORE?.settings?.phone||"")}<br>${esc(STORE?.settings?.address||"")}</p><p style="opacity:.5">© 2026 Sweety</p></footer>`;
 const watchUp=()=>{const w=WA.find(w=>!S.cart.some(l=>l.id==w.id));return w?`<button class="ex glass" onclick="go('item','${w.id}')"><span style="flex:none;width:76px;border-radius:16px;${bg(w)}">${shoe(w)}</span><span>${w.n}<small>${f(w.p)}</small></span><u>›</u></button>`:""};
-function watch(){const p=get(S.id),v=p.v[S.vi];return`<div class="screen"><div class="gal" style="background:radial-gradient(80% 60% at 50% 45%,#2c6b54,#0c1a15);height:400px" onpointermove="tilt(event,this)" onpointerleave="tilt(null,this)"><button class="rnd" style="left:14px" aria-label="Retour" onclick="go('home')">‹</button><button class="rnd" style="right:14px" aria-label="Favori" onclick="fav('${p.id}')">${S.fav.has(p.id)?"♥":"♡"}</button><div class="stage">${shoe(v)}</div></div>
-<div class="wrap" style="padding-bottom:60px"><h1 style="margin-top:18px">${p.n}</h1><div style="font-size:18px">${f(p.p)}</div>
-<div class="h3">Cadran : ${v.name}</div><div class="vars">${p.v.map((w,i)=>`<button class="glass ${S.vi==i?"on":""}" onclick="set({vi:${i}})"><span style="${bg(w)}">${shoe(w)}</span>${w.name}</button>`).join("")}</div>
-<div class="h3">Bracelet</div>${STRAP.map(([n,x],i)=>opt(S.strap==i,n,x?"+ "+f(x):"Inclus",`set({strap:${i}})`)).join("")}
-<div class="err" role="alert">${S.msg}</div><div class="h3">Gravure au dos (+ ${f(GRAV)})</div><input class="field" maxlength="20" placeholder="Prénom, date… (facultatif)" value="${esc(S.grav)}" oninput="S.grav=this.value;$('#tot').textContent=f(unit(get(S.id)))">
-<div class="h3">Caractéristiques</div><table><tr><td>Boîtier</td><td>[à préciser]</td></tr><tr><td>Mouvement</td><td>[à préciser]</td></tr><tr><td>Étanchéité</td><td>[à préciser]</td></tr><tr><td>Garantie</td><td>[à préciser]</td></tr></table>
-<p style="font-size:13px;line-height:1.6">${p.d}</p>
-<div class="h3">Autres montres</div><div class="grid">${WA.filter(w=>w.id!=p.id).map(card).join("")}</div>
-<div class="h3">Complète avec une paire</div><div class="grid">${SN.slice(0,2).map(card).join("")}</div></div></div>
-<div class="buy glass"><div>Total<b id="tot">${f(unit(p))}</b></div><button class="pill" onclick="addWatch()">Ajouter au panier</button></div>`}
-function addWatch(){const g=S.grav.trim(),l={id:S.id,vi:S.vi,size:"Bracelet "+STRAP[S.strap][0]+(g?" · Gravure « "+esc(g)+" »":""),add:STRAP[S.strap][1]+(g?GRAV:0),q:1},o=S.cart.find(o=>o.id==l.id&&o.vi==l.vi&&o.size==l.size);o?o.q++:S.cart.push(l);set({pop:"added"})}
 function favs(){const l=P.filter(p=>S.fav.has(p.id));return`<div class="screen"><div class="wrap"><h1>Mes favoris</h1><div class="grid" style="margin-top:14px">${l.map(card).join("")}</div>${l.length?"":`<p class="mut">Touche ♡ sur une paire pour la garder ici.</p><button class="btn" onclick="go('home')">Voir la boutique</button>`}</div></div>`}
 const exRow=(e,on,act,label)=>`<button class="ex glass ${on?"on":""}" onclick="${act}"><em>${e.i}</em><span>${e.n}<small>+ ${f(e.p)}</small></span><u>${label}</u></button>`;
-const unit=p=>isW(p)?p.p+STRAP[S.strap][1]+(S.grav.trim()?GRAV:0):p.p+EX.filter(e=>S.ex.has(e.k)).reduce((t,e)=>t+e.p,0);
-function item(){const p=get(S.id);if(!p)return `<div class="screen"><div class="wrap"><h1>Produit introuvable</h1><p class="mut">Ce produit n'est plus disponible dans le catalogue.</p><button class="btn" onclick="go('home')">Retour au catalogue</button></div></div>`;if(!Array.isArray(p.v)||!p.v.length)return `<div class="screen"><div class="wrap"><h1>Fiche indisponible</h1><p class="mut">Les options de ce produit ne sont pas encore chargées.</p><button class="btn" onclick="go('home')">Retour au catalogue</button></div></div>`;const v=p.v[S.vi]||p.v[0];if(isW(p))return watch();return`<div class="screen"><div class="gal" style="${bg(v)}" onpointermove="tilt(event,this)" onpointerleave="tilt(null,this)"><button class="rnd" style="left:14px" aria-label="Retour" onclick="go('home')">‹</button><button class="rnd" style="right:14px" aria-label="Favori" onclick="fav('${p.id}')">${S.fav.has(p.id)?"♥":"♡"}</button><div class="stage">${shoe(v)}</div></div>
+const extraTypes=p=>(p.optionContract||[]).filter(o=>o.kind==="choice"||o.kind==="size");
+const unit=p=>p.p+supsOf(p).filter(s=>s.is_required||S.ex.has(s.id)).reduce((t,s)=>t+Number(s.price||0),0);
+function pick(type,i){const p=get(S.id),o=extraTypes(p)[type],label=String(o.values[i].label);if(o.kind==="size")S.size=label;else S.opts[o.name]=label;set({msg:""})}
+function toggleSup(i){const s=supsOf(get(S.id))[i];S.ex.has(s.id)?S.ex.delete(s.id):S.ex.add(s.id);set({msg:""})}
+function supOpt(i,k,value){const s=supsOf(get(S.id))[i];(S.sopts[s.id]=S.sopts[s.id]||{})[s.optionTypes[k].name]=value;S.msg=""}
+function optionBlock(p,v,o,t){const size=o.kind==="size",current=size?S.size:S.opts[o.name];
+const chips=o.values.map((x,i)=>({x,i})).filter(({x})=>!size||!Array.isArray(v.sizes)||v.sizes.includes(String(x.label)));
+return `<div class="h3">${esc(o.name)}${size?`<button onclick="set({pop:'guide'})">Guide des pointures</button>`:""}</div><div class="sizes">${chips.map(({x,i})=>`<button class="size ${String(current)===String(x.label)?"on":""}" onclick="pick(${t},${i})">${esc(x.label)}</button>`).join("")}</div>`}
+function supBlock(p){const l=supsOf(p);return l.length?`<div class="h3">Suppléments</div>`+l.map((s,i)=>{const on=s.is_required||S.ex.has(s.id);return `<button class="ex glass ${on?"on":""}" ${s.is_required?"":`onclick="toggleSup(${i})"`}>${s.image_url?`<span style="flex:none;width:56px">${shoe({img:s.image_url,n:s.name})}</span>`:""}<span>${esc(s.name)}<small>+ ${f(s.price)}${s.is_required?" · obligatoire":""}</small></span><u>${on?"✓":"+"}</u></button>${on?(s.optionTypes||[]).map((o,k)=>`<select class="field" aria-label="${esc(o.name)}" onchange="supOpt(${i},${k},this.value)"><option value="">${esc(o.name)}…</option>${(o.values||[]).map(x=>`<option ${(S.sopts[s.id]||{})[o.name]===x?"selected":""}>${esc(x)}</option>`).join("")}</select>`).join(""):""}`}).join(""):""}
+function item(){const p=get(S.id);if(!p||!Array.isArray(p.v)||!p.v.length)return `<div class="screen"><div class="wrap"><h1>Produit introuvable</h1><p class="mut">Ce produit n'est plus disponible dans le catalogue.</p><button class="btn" onclick="go('home')">Retour au catalogue</button></div></div>`;const v=p.v[S.vi]||p.v[0],W=isW(p);
+const others=(W?WA:SN).filter(q=>q.id!=p.id).sort((a,b)=>(b.cat==p.cat)-(a.cat==p.cat)).slice(0,2),match=(W?SN:WA).slice(0,2);
+return`<div class="screen"><div class="gal" style="${W?"background:radial-gradient(80% 60% at 50% 45%,#2c6b54,#0c1a15);height:400px":bg(v)}" onpointermove="tilt(event,this)" onpointerleave="tilt(null,this)"><button class="rnd" style="left:14px" aria-label="Retour" onclick="go('home')">‹</button><button class="rnd" style="right:14px" aria-label="Favori" onclick="fav('${p.id}')">${S.fav.has(p.id)?"♥":"♡"}</button><div class="stage">${shoe(v)}</div></div>
 <div class="wrap" style="padding-bottom:60px"><h1 style="margin-top:18px">${p.n}</h1><div style="font-size:18px">${price(p)}</div>
-<div class="h3">Couleur : ${v.name}</div><div class="vars">${p.v.map((w,i)=>`<button class="glass ${S.vi==i?"on":""}" onclick="set({vi:${i}})"><span style="${bg(w)}">${shoe(w)}</span>${w.name}</button>`).join("")}</div>
-<div class="h3">Pointure <button onclick="set({pop:'guide'})">Guide des pointures</button></div><div class="sizes">${(Array.isArray(v.sizes)?v.sizes:(p.sizes||[]).map(x=>String(x.label))).map(n=>`<button class="size ${String(S.size)===String(n)?"on":""}" onclick="set({size:${JSON.stringify(String(n))},msg:''})">${esc(n)}</button>`).join("")}</div><div class="err" role="alert">${S.msg}</div>
+<div class="h3">${W?"Cadran":"Couleur"} : ${v.name}</div><div class="vars">${p.v.map((w,i)=>`<button class="glass ${S.vi==i?"on":""}" onclick="set({vi:${i},size:null,msg:''})"><span style="${bg(w)}">${shoe(w)}</span>${w.name}</button>`).join("")}</div>
+${extraTypes(p).map((o,t)=>optionBlock(p,v,o,t)).join("")}<div class="err" role="alert">${S.msg}</div>
 <div class="h3">Description</div><p style="font-size:13px;line-height:1.6;margin-bottom:12px">${p.d}</p>
-<details class="glass"><summary>Entretien</summary><p>Brosse douce, chiffon humide, séchage à l'ombre. Pas de machine.</p></details>
-<details class="glass"><summary>Livraison et retrait</summary><p>Les frais et zones affichés sont ceux actuellement configurés dans le système.</p></details>
-<div class="h3">Ajoute des suppléments</div>${EX.map(e=>exRow(e,S.ex.has(e.k),`S.ex.has('${e.k}')?S.ex.delete('${e.k}'):S.ex.add('${e.k}');draw()`,S.ex.has(e.k)?"✓":"+")).join("")}
-
-<div class="h3">Ajoute une montre à ton look</div>${watchUp()}<div class="h3">Tu aimeras aussi</div><div class="grid">${SN.filter(q=>q.id!=p.id).sort((a,b)=>(b.cat==p.cat)-(a.cat==p.cat)).slice(0,2).map(card).join("")}</div></div></div>
+<details class="glass"><summary>Livraison et retrait</summary><p>${SHIP.map(z=>`${esc(z.name)} : ${z.fee?f(z.fee):"gratuit"}`).join("<br>")}</p></details>
+${supBlock(p)}
+${match.length?`<div class="h3">${W?"Complète avec une paire":"Ajoute une montre à ton look"}</div><div class="grid">${match.map(card).join("")}</div>`:""}
+${others.length?`<div class="h3">Tu aimeras aussi</div><div class="grid">${others.map(card).join("")}</div>`:""}</div></div>
 <div class="buy glass"><div>Total<b>${f(unit(p))}</b></div><button class="pill" id="add" onclick="add()">Ajouter au panier</button></div>`}
-function add(){const p=get(S.id),requiresSize=(p.optionContract||[]).some(option=>option.kind==="size");if(requiresSize&&!S.size){S.msg="Choisis d'abord une pointure disponible.";draw();return}const l=S.cart.find(l=>l.id===S.id&&l.vi===S.vi&&String(l.size||"")===String(S.size||""));l?l.q++:S.cart.push({id:S.id,vi:S.vi,size:S.size,q:1});S.ex.forEach(k=>S.extra[k]=(S.extra[k]||0)+1);S.ex=new Set();set({pop:"added"})}
+function fail(msg){S.msg=esc(msg);draw();$(".err")?.scrollIntoView({block:"center"})}
+function add(){const p=get(S.id),v=p.v[S.vi]||p.v[0];
+for(const o of extraTypes(p)){if(!(o.kind==="size"?S.size:S.opts[o.name]))return fail("Choisis « "+o.name+" ».")}
+const sups=[];for(const s of supsOf(p)){if(!s.is_required&&!S.ex.has(s.id))continue;const options={...(S.sopts[s.id]||{})};for(const o of s.optionTypes||[])if(!options[o.name])return fail("Choisis « "+o.name+" » pour "+s.name+".");sups.push({id:s.id,name:s.name,options})}
+const opts={...S.opts},key=JSON.stringify([S.id,S.vi,S.size,opts,sups]),line=S.cart.find(l=>l.key===key);
+line?line.q++:S.cart.push({key,id:S.id,vi:S.vi,size:S.size,opts,sups,q:1});S.ex=new Set();S.msg="";set({pop:"added"})}
+const lineText=(l,v)=>esc([v.name,l.size,...Object.values(l.opts||{}),...(l.sups||[]).map(s=>"+ "+s.name)].filter(Boolean).join(" · "));
 function qty(i,d){S.msg="";S.cart[i].q+=d;if(S.cart[i].q<1)S.cart.splice(i,1);if(!S.cart.length)S.extra={};draw()}
-function ext(k,d){S.extra[k]=Math.max(0,(S.extra[k]||0)+d);draw()}
 function apply(c){c=c.trim().toUpperCase();const x=CODES[c];if(x){S.code=c;S.ok=totals().sub>=x.min;S.msg=totals().sub<x.min?`Code enregistré, valable dès ${f(x.min)}.`:`Code ${c} activé (${x.t}).`}else{S.ok=false;S.msg="Ce code n'existe pas."}draw()}
 function summary(){const t=totals();return`<div class="sum glass"><div><span>Sous-total</span><span>${f(t.sub)}</span></div>${t.bundle?`<div class="green"><span>Remise 2 paires</span><span>- ${f(t.bundle)}</span></div>`:""}${t.code?`<div class="green"><span>Code ${S.code}</span><span>- ${f(t.code)}</span></div>`:""}<div><span>Livraison</span><span>${t.ship?f(t.ship):"Offerte"}</span></div><div class="tot"><span>Total</span><span>${f(t.total)}</span></div></div>`}
 function cart(){const t=totals();if(!S.cart.length)return`<div class="screen"><div class="wrap"><h1>Mon panier</h1><p class="mut">Ton panier est vide.</p><button class="btn" onclick="go('home')">Voir la boutique</button></div></div>`;
 const up=SN.find(p=>!S.cart.some(l=>l.id==p.id));
 return`<div class="screen"><div class="wrap"><h1>Mon panier</h1>
-${S.cart.map((l,i)=>{const p=get(l.id),v=p.v[l.vi];return`<div class="line"><div class="th" style="${bg(v)}">${shoe(v)}</div><div class="t"><b>${p.n}</b><div class="mut">${v.name} · ${l.size}</div>${f(linePrice(l)*l.q)}</div><div class="qty"><button aria-label="Moins" onclick="qty(${i},-1)">−</button>${l.q}<button aria-label="Plus" onclick="qty(${i},1)">+</button></div></div>`}).join("")}
+${S.cart.map((l,i)=>{const p=get(l.id),v=p.v[l.vi];return`<div class="line"><div class="th" style="${bg(v)}">${shoe(v)}</div><div class="t"><b>${p.n}</b><div class="mut">${lineText(l,v)}</div>${f(linePrice(l)*l.q)}</div><div class="qty"><button aria-label="Moins" onclick="qty(${i},-1)">−</button>${l.q}<button aria-label="Plus" onclick="qty(${i},1)">+</button></div></div>`}).join("")}
 ${up?`<div class="h3">${"Tu aimeras aussi"}</div><button class="ex glass" onclick="go('item','${up.id}')"><span style="flex:none;width:76px;border-radius:16px;${bg(up)}">${shoe(up)}</span><span>${up.n}<small>${f(up.p)}</small></span><u>›</u></button>`:""}
-<div class="h3">Complète avec une montre</div>${watchUp()}<div class="h3">Suppléments</div>${EX.map(e=>{const q=S.extra[e.k]||0;return q?`<div class="ex glass on"><em>${e.i}</em><span>${e.n}<small>${f(e.p*q)}</small></span><div class="qty"><button onclick="ext('${e.k}',-1)">−</button>${q}<button onclick="ext('${e.k}',1)">+</button></div></div>`:exRow(e,false,`ext('${e.k}',1)`,"+")}).join("")}
+${watchUp()?`<div class="h3">Complète avec une montre</div>${watchUp()}`:""}
 ${summary()}<button class="btn" onclick="S.step=1;go('checkout')">Passer au paiement</button></div></div>`}
 const opt=(on,a,b,act)=>`<button class="opt glass ${on?"on":""}" onclick="${act}"><span>${a}</span><b>${b}</b></button>`;
 function momo(){const m=S.pendingMtn;if(!m)return '<p class="mut">Les coordonnées MTN apparaîtront après la création de la commande.</p>';const number=String(m.recipient_number||"");return `<div class="momo"><div class="lg">MTN Mobile Money</div><div class="num">${esc(number)}</div><small>${esc(m.recipient_name||"")}</small><small style="margin-top:8px">Montant à envoyer : <b>${f(m.total)}</b></small><button class="copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(number)}').catch(()=>{});this.textContent='Numéro copié'">Copier le numéro</button></div><p style="font-size:12px;margin-bottom:8px">Après le transfert, ajoute la capture ou la référence de transaction.</p><label class="up">${S.proof?esc(S.proof):"📷 Ajouter la capture d’écran"}<input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="proof(this)"></label><input class="field" id="ref" placeholder="Référence de la transaction" value="${esc(S.ref)}" oninput="S.ref=this.value">`}
@@ -99,7 +108,7 @@ if(!S.cart.length)return cart();
 const inp=(k,ph,type)=>`<input class="field ${S.bad==k?"bad":""}" type="${type}" placeholder="${ph}" value="${esc(S.form[k])}" oninput="S.form.${k}=this.value">`;
 const zone=SHIP[S.ship];
 return `<div class="screen"><div class="wrap"><h1>Paiement</h1><div class="steps">${["Coordonnées","Livraison","Paiement"].map((s,i)=>`<span class="${i<S.step?"on":""}">${s}</span>`).join("")}</div>
-${S.step===1?inp("nom","Nom complet","text")+inp("tel","Téléphone","tel"):S.step===2?SHIP.map((z,i)=>opt(S.ship===i,z.name,z.fee===0?"Gratuit":f(z.fee),`set({ship:${i},msg:""})`)).join("")+(zone&&!zone.is_pickup?inp("adr","Quartier et repère","text"):""):(S.pendingMtn?`<div class="opt glass on"><span>MTN Mobile Money</span><b>${esc(S.pendingMtn.order_number)}</b></div>`:PAY.map((p,i)=>opt(S.pay===i,p,S.pay===i?"✓":"",`set({pay:${i},msg:"",pendingMtn:null,proofFile:null,proof:"",ref:""})`)).join(""))+(S.pay===0?momo():"")+summary()}
+${S.step===1?inp("nom","Nom complet","text")+inp("tel","Téléphone","tel"):S.step===2?SHIP.map((z,i)=>opt(S.ship===i,z.name,z.fee===0?"Gratuit":f(z.fee),`set({ship:${i},msg:""})`)).join("")+(zone&&!zone.is_pickup?inp("adr","Quartier et repère","text"):""):(S.pendingMtn?`<div class="opt glass on"><span>MTN Mobile Money</span><b>${esc(S.pendingMtn.order_number)}</b></div>`:PAY.map((p,i)=>opt(S.pay===i,p,S.pay===i?"✓":"",`set({pay:${i},msg:"",pendingMtn:null,proofFile:null,proof:"",ref:""})`)).join(""))+(S.pay===0?momo():"")+'<div class="soon">🔒 Les paiements en ligne seront bientôt disponibles.</div>'+summary()}
 <div class="err">${S.msg}</div><button class="btn" onclick="next()" ${S.submitting?"disabled":""}>${S.step<3?"Continuer":(S.pay===0?(S.pendingMtn?"Envoyer la preuve MTN":"Créer la commande et afficher les coordonnées MTN"):"Confirmer la commande")}</button><button class="btn" style="background:none;color:var(--ink)" onclick="S.step>1?set({step:S.step-1,msg:''}):go('cart')"${S.pendingMtn?"disabled":""}>Retour</button></div></div>`
 }
 async function next(){
@@ -121,7 +130,7 @@ function popup(){if(!S.pop)return"";let h="";
 if(S.pop=="welcome")h=`<h2>Bienvenue chez Sweety 🎉</h2><p>Découvre les articles actuellement disponibles.</p><button class="btn" onclick="S.pop=null;go('home')">J'en profite</button>`;
 if(S.pop=="guide")h=`<h2>Guide des pointures</h2><p>Longueur du pied, à titre indicatif.</p><table>${[[39,"24,5"],[40,"25"],[41,"26"],[42,"26,5"],[43,"27,5"],[44,"28"],[45,"29"]].map(([a,b])=>`<tr><td>${a}</td><td>${b} cm</td></tr>`).join("")}</table>`;
 if(S.pop.startsWith("pol")){const[t,x]=POL[+S.pop.slice(3)];h=`<h2>${t}</h2><p>${x}</p>`}
-if(S.pop=="added"){const e=EX.find(e=>!S.extra[e.k]);h=`<h2>Ajouté au panier ✓</h2><p>${totals().n<2?"Ton article a bien été ajouté au panier.":"Ton article a bien été ajouté au panier."}</p>${isW(get(S.id))?"":watchUp()}${e?exRow(e,false,`ext('${e.k}',1)`,"+"):""}<button class="btn" onclick="go('cart')">Voir le panier</button>`}
+if(S.pop=="added"){h=`<h2>Ajouté au panier ✓</h2><p>Ton article a bien été ajouté au panier.</p>${isW(get(S.id))?"":watchUp()}<button class="btn" onclick="go('cart')">Voir le panier</button>`}
 return`<div class="veil" onclick="if(event.target==this)set({pop:null})"><div class="pop" role="dialog" aria-modal="true">${h}<button class="btn" style="background:none;color:var(--ink)" onclick="set({pop:null})">Fermer</button></div></div>`}
 const I={accueil:'<path d="M3 11 12 3l9 8M5 10v10h14V10"/>',home:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',favs:'<path d="M12 20S3 14.5 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 14.5 12 20 12 20Z"/>',cart:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>'};
 const TABS=[["accueil","Accueil"],["home","Boutique"],["favs","Favoris"]];
@@ -150,7 +159,7 @@ try{
 const mod=await import("../sweety-backend.js");
 BACKEND=await mod.createSweetyBackend();
 STORE=await BACKEND.loadStoreData();
-P.push(...STORE.products.map(p=>({...p,cat:/montre/i.test(p.k||"")?"Montre":(p.cat||"Sneakers")})));
+P.push(...STORE.products.map(p=>({...p,n:esc(p.n),d:esc(p.d),c:p.v[0].c,bg:p.v[0].bg,v:p.v.map(v=>({...v,name:esc(v.name),n:esc(v.n)})),cat:/montre/i.test(p.k||"")?"Montre":(p.cat||"Sneakers")})));
 SN.push(...P.filter(p=>!isW(p)));
 WA.push(...P.filter(isW));
 SHIP=STORE.zones.map(z=>({id:z.id,name:z.name,fee:Number(z.fee||0),is_pickup:Boolean(z.is_pickup)}));
@@ -163,5 +172,5 @@ draw();
 
 // Les actions sont appelées depuis les attributs onclick du HTML original.
 // Les exposer explicitement évite qu'un changement de contexte de script les rende invisibles.
-Object.assign(window, { go, set, fav, add, addWatch, qty, ext, next, draw, tilt });
+Object.assign(window, { go, set, fav, add, pick, toggleSup, supOpt, qty, next, draw, tilt });
 boot();

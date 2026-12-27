@@ -172,3 +172,15 @@ footer .fl{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margi
 .gal .stage>.pimg{width:66%;margin-top:20px}.lk .a>.pimg{width:70%;margin:0 auto}.lk .a{transform:none}.lk .b>.pimg{height:100%;aspect-ratio:auto}
 .seg.tabs{display:flex;overflow-x:auto;scrollbar-width:none}.seg.tabs button{flex:1 0 auto;padding:10px 13px}
 .lk .full{position:absolute;inset:0;display:block}.lk .full>.pimg{height:100%;aspect-ratio:auto;border-radius:0}.lk h3{z-index:1;text-shadow:0 1px 8px #000b;pointer-events:none}.lk .foot{z-index:1}
+
+/* Cadres photo : dimensions fixées par le cadre, l'image ne déborde plus */
+.pc .ph{display:block;aspect-ratio:1}.pc .ph>.pimg{height:100%;aspect-ratio:auto}
+.vars button span{display:block;height:auto;aspect-ratio:1}.vars span>.pimg{height:100%;aspect-ratio:auto}
+.line .th{width:80px;height:80px}.line .th>.pimg{height:100%;aspect-ratio:auto}
+.stage>.pimg,.gal .stage>.pimg{width:auto;height:100%;max-width:80%;margin:0}
+.gal .stage{height:100%;padding:12px 0 24px;display:flex;justify-content:center}
+.ring .pimg{height:112px;aspect-ratio:auto}.look .pimg{height:110px;aspect-ratio:auto}
+.slides{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide-v{flex:0 0 100%;position:relative;scroll-snap-align:center}.slide-v>.pimg{position:absolute;inset:0;height:100%;aspect-ratio:auto;border-radius:0}
+.banner .slides~h1{display:none}.banner:has(.slides) .word,.banner:has(.slides) h1{display:none}
+video.full{width:100%;height:100%;object-fit:cover}

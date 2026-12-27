@@ -160,7 +160,7 @@ export default function Showcase() {
         ))}
       </section>
       <section className="showcase-section">
-        <div className="showcase-section-title"><div><h2>Galerie d’images & vidéos</h2><p className="muted">Ajoute des visuels complémentaires qui apparaîtront dans la galerie de la page d’accueil.</p></div><button className="btn btn--ghost" type="button" onClick={() => setGallery((v) => [...v, blankGallery()])}>＋ Ajouter un média</button></div>
+        <div className="showcase-section-title"><div><h2>Inspirations</h2><p className="muted">Ajoute une image ou une vidéo, attache un produit, puis publie. Elle apparaît dans la section Inspirations de l’accueil.</p></div><button className="btn btn--ghost" type="button" onClick={() => setGallery((v) => [...v, blankGallery()])}>＋ Ajouter un média</button></div>
         {gallery.length === 0 && <p className="showcase-empty">Aucun média complémentaire. Tu peux ajouter des photos ou des vidéos.</p>}
         <div className="showcase-gallery-admin">
           {gallery.map((item, index) => (
