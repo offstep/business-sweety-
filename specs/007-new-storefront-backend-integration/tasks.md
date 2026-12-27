@@ -8,5 +8,5 @@
 - [ ] T006 Brancher création de commande invité et actions de paiement.
 - [ ] T007 Brancher soumission sécurisée de preuve MTN.
 - [ ] T008 Supprimer les comptes/roles/admin fictifs du storefront.
-- [ ] T009 Tester les parcours et erreurs sur une origine CORS autorisée, puis finaliser la PR.
+- [ ] T009 Tester les parcours et erreurs sur l'origine frontend réellement utilisée et déjà autorisée par CORS, puis finaliser la PR.
 - [ ] T010 Validation visuelle et métier par le propriétaire avant fusion/déploiement.
