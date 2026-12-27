@@ -28,15 +28,20 @@
 - Soumission de preuve MTN via `mtn-payment-proof`.
 - La fonction serveur reste l'autorité pour recalculer prix, promotions, frais et total.
 
-## Tâches restantes avant activation
-- Remplacer les données fictives du prototype par les données Supabase.
-- Adapter les identifiants numériques du prototype aux UUID Supabase dans toutes les vues et handlers.
-- Remplacer le checkout simulé par les appels backend ; gérer la réponse MTN et la preuve de paiement en deux étapes.
-- Utiliser les zones actives réelles ; ne jamais réintroduire les tarifs fictifs du ZIP.
-- Supprimer l'administration/les rôles simulés du storefront public et conserver l'administration React existante.
-- Vérifier les options/suppléments non supportés : bloquer proprement la commande plutôt que perdre des choix.
-- Exécuter les tests de build, smoke et parcours de commande avant de changer le routage public.
-- Vérifier l'origine finale avant tout ajustement CORS.
+## Progression du raccordement
+- Le prototype lit maintenant le catalogue, les catégories, les variantes, les images, les options, les promotions et les zones actives depuis Supabase via `public/sweety-backend.js`.
+- Les UUID sont conservés dans les handlers du catalogue et du panier ; les pointures affichées proviennent des options disponibles.
+- Les frais affichés sont calculés depuis les zones actives ; le serveur reste l'autorité sur le total final et les promotions.
+- Le checkout invité crée les commandes via `orders-create` ; le parcours MTN récupère le bénéficiaire serveur puis transmet la preuve via `mtn-payment-proof` avec le jeton de commande.
+- Le formulaire ne demande pas d'e-mail. Les erreurs backend ne produisent pas de faux succès.
+- L'entrée de l'espace équipe de démonstration et sa route d'affichage ont été retirées du storefront ; le nettoyage du code mort de démonstration reste à faire.
+
+## Restant avant activation
+- Nettoyer intégralement les fonctions mortes de compte/équipe/admin et les éléments accessoires du prototype qui ne correspondent pas au modèle de données réel.
+- Tester les parcours réels sur l'origine frontend confirmée et autorisée par CORS (catalogue, zone, commande espèces, commande MTN, preuve, erreurs).
+- Refaire le build après les derniers commits : le contrôle GitHub Actions a réussi sur le commit `712f109`, mais les retouches UI ultérieures ne disposent pas encore d'un nouveau run.
+- Faire valider visuellement et commercialement le storefront par le propriétaire avant toute activation.
+- Confirmer l'origine réelle avant toute modification CORS.
 
 ## Règles métier préservées
 - Zones existantes inchangées : Cotonou et retrait sur place.
