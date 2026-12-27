@@ -17,6 +17,13 @@ La branche contient la spécification Spec Kit 007 et l'adaptateur Supabase publ
 - getShippingEligibility et getShippingQuote exposent l'éligibilité à la livraison gratuite sans inventer de seuil.
 - Création de commande invité et soumission de preuve MTN via les fonctions Edge existantes.
 
+## Audit local du frontend (non encore commité)
+- Correction locale du choix de paiement : les deux moyens affichés sont MTN Mobile Money et paiement en espèces.
+- Correction locale de la navigation produit pour les identifiants UUID Supabase.
+- Ajout d'un fallback visuel lorsqu'un produit n'a pas d'image ni de palette de couleurs.
+- Tests smoke locaux réussis : rendu initial, navigation UUID, commande espèces, création de commande MTN et soumission de preuve simulée.
+- Ces corrections restent dans la copie de travail du ZIP ; les fichiers frontend ne sont pas encore intégrés dans cette branche. Aucun test navigateur réel ni commande sur Supabase de production n'a été exécuté.
+
 ## Reste à faire
 - Intégrer les fichiers du frontend raccordé dans le dépôt et vérifier la preview.
 - Tester les options des produits ; ceux avec options non prises en charge doivent rester bloqués proprement.
