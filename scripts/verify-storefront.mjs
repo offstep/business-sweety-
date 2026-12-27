@@ -8,7 +8,9 @@ const cssPath = 'public/sweety-new/styles.css';
 const appPath = 'public/sweety-new/app.js';
 const backendPath = 'public/sweety-backend.js';
 const configPath = 'public/storefront-config.js';
-for (const path of [htmlPath, cssPath, appPath, backendPath, configPath]) {
+const loginHtmlPath = 'public/sweety-new/login.html';
+const loginJsPath = 'public/sweety-new/login.js';
+for (const path of [htmlPath, cssPath, appPath, backendPath, configPath, loginHtmlPath, loginJsPath]) {
   if (!fs.existsSync(path)) throw new Error(`Fichier storefront manquant : ${path}`);
 }
 const html = fs.readFileSync(htmlPath, 'utf8');
@@ -16,6 +18,8 @@ const css = fs.readFileSync(cssPath, 'utf8');
 const app = fs.readFileSync(appPath, 'utf8');
 const backend = fs.readFileSync(backendPath, 'utf8');
 const config = fs.readFileSync(configPath, 'utf8');
+const loginHtml = fs.readFileSync(loginHtmlPath, 'utf8');
+const loginJs = fs.readFileSync(loginJsPath, 'utf8');
 
 if (!html.includes('<div id="app"></div>') || !html.includes('href="styles.css"') || !html.includes('src="app.js"')) {
   throw new Error('Le HTML original fourni dans le ZIP doit rester le point d’entrée du storefront.');
@@ -32,12 +36,16 @@ if (!app.includes('function item()') || !app.includes('function go(v,id)') || !a
 }
 if (!app.includes('orders-create') && !backend.includes('orders-create')) throw new Error('Le parcours de commande Supabase est absent.');
 if (!backend.includes('mtn-payment-proof')) throw new Error('Le parcours de preuve MTN est absent.');
+if (!app.includes('login.html') || !loginHtml.includes('id="auth-form"') || !loginHtml.includes('src="login.js"')) throw new Error('La page de connexion client n’est pas raccordée au storefront.');
+for (const method of ['signInWithPassword', 'signUp', 'resetPasswordForEmail', 'updateUser', 'signInWithOAuth', 'signOut']) {
+  if (!loginJs.includes(method)) throw new Error('Fonction Supabase Auth manquante : ' + method);
+}
 if (/01 XX XX XX XX|Abomey-Calavi",2500/.test(app)) throw new Error('Un numéro ou tarif fictif du prototype subsiste.');
 if (/service_role|sb_secret_|SUPABASE_SERVICE_ROLE/i.test(config)) throw new Error('Une clé Supabase secrète est exposée dans le front.');
 if (!config.includes('https://prwxezelazbaiifpntne.supabase.co') || !config.includes('sb_publishable_')) {
   throw new Error('Configuration publique Supabase manquante ou incorrecte.');
 }
-for (const path of [appPath, backendPath]) {
+for (const path of [appPath, backendPath, loginJsPath]) {
   const syntax = spawnSync(process.execPath, ['--check', path], { encoding: 'utf8' });
   if (syntax.status !== 0) {
     process.stderr.write(syntax.stderr || syntax.stdout);
