@@ -19,13 +19,13 @@
 4. Brancher les zones réelles et les parcours de commande.
 5. Brancher la soumission des preuves MTN.
 6. Désactiver les faux comptes et l'administration de démonstration.
-7. Exécuter les tests de contrat, vérifier les erreurs et ouvrir une PR de prévisualisation.
+7. Exécuter les tests de contrat, vérifier les erreurs et ouvrir une PR de revue.
 
 ## Risques
 - Certains produits ont des types d'options obligatoires non représentés par le prototype.
 - Les tarifs du ZIP ne correspondent pas aux zones de production.
 - Le ZIP propose des fonctions accessoires (montres, gravure, suppléments) qui ne sont pas nécessairement modélisées dans le catalogue actuel.
-- L'origine de preview peut être rejetée par les règles CORS actuelles.
+- Toute origine frontend qui n'est pas déjà autorisée peut être rejetée par les règles CORS actuelles. Le fournisseur d'hébergement n'est pas défini par ce plan.
 
 ## Rollback
 Les modifications sont confinées à une branche dédiée. Aucun schéma ni enregistrement de production n'est modifié. Le retour arrière consiste à fermer la PR et conserver le frontend courant.
