@@ -22,7 +22,7 @@ const f=n=>Math.round(n).toLocaleString("fr-FR")+" FCFA";
 const bg=x=>`background:linear-gradient(160deg,${x.bg[0]},${x.bg[1]})`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const get=id=>P.find(p=>p.id==id);
-const S={opts:{},sopts:{},v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null,submitting:false};
+const S={opts:{},sopts:{},v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null,submitting:false,authUser:null,authMode:"login",authBusy:false,authMessage:"",authError:false};
 function totals(){const sub=S.cart.reduce((sum,line)=>sum+linePrice(line)*line.q,0);const zone=SHIP[S.ship];const quote=zone&&BACKEND?BACKEND.getShippingQuote(zone.id,S.cart):null;const ship=quote?quote.fee:(zone?zone.fee:0);return{n:S.cart.reduce((sum,line)=>sum+(isW(get(line.id))?0:line.q),0),sub,bundle:0,code:0,net:sub,ship,total:sub+ship}}
 const count=()=>S.cart.reduce((t,l)=>t+l.q,0);
 const $=q=>document.querySelector(q);
@@ -145,7 +145,7 @@ S.submitting=false;S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.to
 }catch(error){S.submitting=false;S.msg=error?.message||"La commande n’a pas pu être enregistrée.";draw()}}
 // GOOGLE_ICON : chemin du fichier officiel fourni par Google.
 const GOOGLE_ICON="";
-function login(){return `<div class="screen"><div class="wrap login"><h1>Commande sans compte</h1><p class="mut">Tu peux commander directement, sans créer de compte.</p><button class="btn" onclick="go('home')">Voir le catalogue</button></div></div>`}
+function login(){return '<div class="screen"><iframe class="login-frame" src="login.html" title="Connexion et espace client" loading="eager"></iframe></div>'}
 function popup(){if(!S.pop)return"";let h="";
 if(S.pop=="welcome")h=`<h2>Bienvenue chez Sweety</h2><p>Découvre les articles actuellement disponibles.</p><button class="btn" onclick="S.pop=null;go('home')">J'en profite</button>`;
 if(S.pop=="guide")h=`<h2>Guide des pointures</h2><p>Longueur du pied, à titre indicatif.</p><table>${[[39,"24,5"],[40,"25"],[41,"26"],[42,"26,5"],[43,"27,5"],[44,"28"],[45,"29"]].map(([a,b])=>`<tr><td>${a}</td><td>${b} cm</td></tr>`).join("")}</table>`;
