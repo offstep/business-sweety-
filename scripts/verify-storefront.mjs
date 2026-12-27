@@ -53,6 +53,7 @@ for (const path of ['public/sweety-new/app.js', 'public/sweety-backend.js']) {
 }
 const prototypeHtml = fs.readFileSync('public/sweety-new/index.html', 'utf8');
 const prototypeApp = fs.readFileSync('public/sweety-new/app.js', 'utf8');
-if (!prototypeHtml.includes('../storefront-config.js') || !prototypeApp.includes('createSweetyBackend') || !prototypeApp.includes('orders-create')) throw new Error('Le nouveau storefront n’est pas raccordé à la configuration et à l’adaptateur Supabase.');
+const backendAdapter = fs.readFileSync('public/sweety-backend.js', 'utf8');
+if (!prototypeHtml.includes('../storefront-config.js') || !prototypeApp.includes('createSweetyBackend') || !backendAdapter.includes('orders-create')) throw new Error('Le nouveau storefront n’est pas raccordé à la configuration et à l’adaptateur Supabase.');
 if (prototypeApp.includes('01 XX XX XX XX') || prototypeApp.includes('Abomey-Calavi",2500')) throw new Error('Une coordonnée ou un tarif fictif subsiste dans le nouveau storefront.');
 console.log('✔ Boutique Supabase : module JS valide, configuration publique présente, aucune clé secrète ni donnée de démonstration.');
