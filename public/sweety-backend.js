@@ -38,6 +38,8 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
     const catalog = (products.data || []).map((product) => {
       const category = categoryById.get(product.category_id);
       const types = typesByProduct.get(product.id) || [];
+      const productAvailability = (availability.data || []).filter((row) => row.product_id === product.id);
+      const sizeType = types.find((type) => /pointure|taille|size/.test(type.name.toLocaleLowerCase("fr")));
       const variants = [];
       let sizes = [];
       const optionContract = [];
@@ -49,6 +51,13 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
           optionContract.push({ id: type.id, name: type.name, kind: "size", values });
         } else if (/couleur|color/.test(normalizedName) || type.kind === "color") {
           for (const value of values) {
+            const matchingAvailability = productAvailability.filter((row) => row.color_value_id === value.id);
+            const availableSizeIds = matchingAvailability.length
+              ? matchingAvailability.filter((row) => row.is_available).map((row) => row.size_value_id)
+              : null;
+            const variantSizes = sizeType
+              ? (valuesByType.get(sizeType.id) || []).filter((size) => size.is_available !== false && (!availableSizeIds || availableSizeIds.includes(size.id))).map((size) => String(size.label))
+              : [];
             const image = (imagesByProduct.get(product.id) || []).find((item) => item.id === value.image_id)
               || (imagesByProduct.get(product.id) || []).find((item) => (value.image_ids || []).includes(item.id));
             variants.push({
@@ -56,6 +65,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
               c: [value.color_hex || "#c9c4ba", "#3f574d", "#f3ead9"],
               bg: [value.color_hex || "#c9c4ba", "#3f574d"],
               img: image?.url || product.cover_image_url || "",
+              sizes: variantSizes,
               cat: category?.name || "Sneakers",
             });
           }
@@ -68,7 +78,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
         variants.push({
           id: "default", valueId: null, name: "Standard", n: product.name,
           c: ["#c9c4ba", "#3f574d", "#f3ead9"], bg: ["#c9c4ba", "#3f574d"],
-          img: product.cover_image_url || "", cat: category?.name || "Sneakers",
+          img: product.cover_image_url || "", sizes: sizes.map((value) => String(value.label)), cat: category?.name || "Sneakers",
         });
       }
       const cover = product.cover_image_url || (imagesByProduct.get(product.id) || [])[0]?.url || "";
@@ -109,6 +119,9 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
         if (option.kind === "size") {
           const selected = option.values.find((value) => String(value.label) === String(line.size));
           if (!selected) throw new Error("Choisis une pointure disponible pour " + product.n + ".");
+          if (Array.isArray(variant.sizes) && variant.sizes.length && !variant.sizes.includes(String(selected.label))) {
+            throw new Error("Cette pointure n'est pas disponible dans cette couleur pour " + product.n + ".");
+          }
           options[option.name] = selected.label;
         } else if (option.kind === "color") {
           const selected = option.values.find((value) => value.id === variant.valueId);
