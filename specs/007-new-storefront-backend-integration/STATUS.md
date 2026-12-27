@@ -39,7 +39,7 @@
 ## Restant avant activation
 - Nettoyer intégralement les fonctions mortes de compte/équipe/admin et les éléments accessoires du prototype qui ne correspondent pas au modèle de données réel.
 - Tester les parcours réels sur l'origine frontend confirmée et autorisée par CORS (catalogue, zone, commande espèces, commande MTN, preuve, erreurs).
-- Le dernier contrôle CI a détecté le placeholder MTN inutilisé resté dans le fichier ; ce placeholder et le code mort admin ont été supprimés. Un nouveau contrôle CI est requis sur le dernier commit.
+- GitHub Actions #183 : succès sur le commit `ff85545` (tests 3/3, contrôles du projet, `node --check` du storefront et de l'adaptateur, build Vite et archivage de l'aperçu sans déploiement).
 - Faire valider visuellement et commercialement le storefront par le propriétaire avant toute activation.
 - Confirmer l'origine réelle avant toute modification CORS.
 
