@@ -6,7 +6,7 @@
 - [x] T004 Mettre à jour les rubriques publiques Livraison, Préparation & service, Paiement et Retours.
 - [x] T005 Ajouter un style lisible aux textes de politique.
 - [x] T006 Invalider le cache de la vitrine embarquée.
-- [ ] T007 Ajouter des assertions automatisées sur les politiques publiques.
+- [x] T007 Ajouter des assertions automatisées sur les politiques publiques.
 - [ ] T008 Exécuter les vérifications de syntaxe et le build.
 - [ ] T009 Ouvrir une PR et attendre les contrôles.
 - [ ] T010 Obtenir l'approbation avant fusion et déploiement.
