@@ -59,7 +59,7 @@ function ring3d(){const l=chosen("ring_products",SN.slice(0,6)).slice(0,8);retur
 function home(){
 const x=P[0];if(!x)return `<div class="screen"><p class="mut">Catalogue indisponible.</p></div>`;
 const cats=categoryList(),popular=P.filter(p=>p.isPopular),star=popular[0]||P[1],promos=STORE?.promotions||[];
-return `<div class="screen home" style="padding-bottom:0"><div class="banner"><h1>Marche<br>avec style.</h1>${slides()}</div>
+return `<div class="screen home" style="padding-bottom:0"><div class="banner">${slides()}</div>
 <div class="tape"><span>${"NOUVEAUTÉS SWEETY ✦ COMMANDE SANS COMPTE ✦ PAIEMENT MTN OU ESPÈCES ✦ ".repeat(3)}</span></div>
 ${cats.length?`<section class="sec">${head("Catégories","Choisis ton univers")}<div class="cg">${cats.map((c,i)=>`<button class="cc" onclick="pickCat(${i})">${cover(c.items[0])}<span><b>${esc(c.name)}</b><small>${c.items.length} article${c.items.length>1?"s":""}</small></span><i>→</i></button>`).join("")}</div></section>`:""}
 <section class="sec">${head("Le catalogue","Notre sélection","seeAll()")}<div class="grid">${chosen("home_products",P.slice(0,6)).slice(0,6).map(card).join("")}</div><button class="btn" onclick="seeAll()">Voir tout le catalogue</button></section>
