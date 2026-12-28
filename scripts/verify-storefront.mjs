@@ -54,4 +54,28 @@ for (const path of [appPath, backendPath, loginJsPath]) {
 }
 const frame = fs.readFileSync('src/components/StorefrontFrame.jsx', 'utf8');
 if (!frame.includes('sweety-new/index.html')) throw new Error('La vitrine publique ne sert pas le HTML original du ZIP.');
+
+const policies = [
+  'Yango ou Gozem',
+  '3 jours suivant la réception',
+  'essayée à l\'intérieur',
+  'portée à l\'extérieur',
+  'capture d\'écran',
+  'paiement en attente',
+  'tentative de fraude délibérée',
+  'cadeau',
+  'sachet transparent'
+];
+for (const phrase of policies) {
+  if (!app.toLowerCase().includes(phrase.toLowerCase())) {
+    throw new Error('Politique publique manquante : ' + phrase);
+  }
+}
+if (!app.includes('"Préparation & service"') || !app.includes('"Paiement"')) {
+  throw new Error('Les rubriques de préparation/service et de paiement doivent être accessibles depuis le footer.');
+}
+if (app.includes('7 jours suivant la réception')) {
+  throw new Error('L’ancien délai de retour de 7 jours ne doit plus apparaître.');
+}
+
 console.log('✔ HTML/CSS originaux conservés ; catalogue, fiches produits et commandes raccordés à Supabase ; syntaxe JS valide.');
