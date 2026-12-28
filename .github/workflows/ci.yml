@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
+      - run: node scripts/verify-storefront.mjs
       - run: npm run build
         env:
           VITE_BASE: /business-sweety-/
