@@ -261,3 +261,5 @@ body{min-height:100dvh;padding-bottom:calc(116px + env(safe-area-inset-bottom,0p
 /* L'écran d'authentification est isolé dans son propre document pour préserver le storefront historique. */
 .login-frame{display:block;width:100%;height:780px;min-height:680px;border:0;background:transparent;overflow:hidden}
 @media(max-width:600px){.login-frame{height:760px;min-height:700px}}
+
+.policy-copy{font-size:13px;line-height:1.65;color:var(--ink)}.policy-copy p{margin:0 0 12px}.policy-copy p:last-child{margin-bottom:0}.policy-copy strong{font-weight:700}
