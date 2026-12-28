@@ -129,7 +129,7 @@ export default function ContentStudio() {
   return <div className="admin-studio admin-page-builder">
     <div className="admin-studio-heading">
       <div><span className="admin-studio-kicker">SWEETY / STUDIO</span><h1>Constructeur de page</h1><p>Organise les blocs qui composent la page d’accueil de la boutique.</p></div>
-      <a className="admin-studio-preview" href="/" target="_blank" rel="noopener noreferrer">Voir la boutique ↗</a>
+      <a className="admin-studio-preview" href="https://sweetybusiness.com/" target="_blank" rel="noopener noreferrer">Voir la boutique ↗</a>
     </div>
     <section className="admin-studio-intro"><div className="admin-studio-intro-mark">✳</div><div><span>{sections.filter((item) => item.is_visible).length} BLOCS VISIBLES · {sections.length} AU TOTAL</span><h2>La page d’accueil, bloc par bloc.</h2><p>Ajoute une section, modifie son contenu, change son ordre ou masque-la. Les blocs visibles sont chargés sur la boutique publique.</p></div></section>
     {error ? <p className="error" role="alert">{error}</p> : null}

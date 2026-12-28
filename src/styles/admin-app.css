@@ -1,0 +1,46 @@
+/* Interface d'administration Sweety : page séparée, couleurs émeraude et crème */
+:root{--blue:#1f6f54;--blue-press:#175640;--ink:#16140f;--ink-muted:#76726a;--muted:#76726a;--bg:#fff;--bg-soft:#f1eee6;--card:#fff;--surface:#fff;--surface-muted:#f1eee6;--line:#e7e2d7;--red:#c62828}
+body{background:#f8f6f0}
+body:before{display:none}
+.admin.admin-shell-v2{background:#f8f6f0}
+.ad-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ad-logo{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#2e8b6a,#0f3d2e);color:#fff;font-weight:800;font-size:19px}
+.admin .btn{background:var(--blue);min-height:46px}
+.admin .btn:disabled{opacity:.55}
+.admin .btn--ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.admin .float-card,.admin .float-section{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -24px #0f3d2e}
+.admin .admin-sidebar{background:#0f3d2e;border:0;color:#fff}
+.admin .admin-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-bottom:22px}
+.admin .admin-brand span:last-child{display:grid}
+.admin .admin-brand small{opacity:.65;font-size:11px}
+.admin .admin-nav-group>p{color:#ffffff80;text-transform:uppercase}
+.admin.admin-shell-v2 .admin-nav-group a{color:#ffffffc7;font-size:13px}
+.admin.admin-shell-v2 .admin-nav-group a:hover{background:#ffffff14;color:#fff}
+.admin.admin-shell-v2 .admin-nav-group a.active{background:#f8f6f0;color:#0f3d2e;box-shadow:none}
+.admin .admin-sidebar-bottom{border-color:#ffffff24}
+.admin .admin-sidebar-bottom a,.admin .admin-logout{color:#ffffffc7}
+.admin .admin-topbar{background:#f8f6f0ee;backdrop-filter:blur(12px);position:sticky;top:0;z-index:20;height:66px;justify-content:flex-start;border-color:var(--line)}
+.admin .admin-topbar .ad-logo{display:none}
+.admin .admin-topbar strong{font-size:17px}
+.admin .admin-topbar-store{margin-left:auto;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;text-decoration:none}
+.admin .admin-main-v2{padding:18px clamp(14px,4vw,48px) 60px;min-width:0}
+.ad-tabs{display:none}
+.admin.ad-gate{min-height:100dvh;max-width:none;width:100%;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 0,#2e8b6a,#0f3d2e 70%)}
+.admin .ad-card{width:100%;max-width:380px;display:grid;gap:14px;padding:30px 22px;border-radius:28px;background:#f8f6f0;box-shadow:0 30px 70px -30px #000;text-align:center}
+.admin .ad-card h1{margin:0}
+.admin .ad-card p{margin:0}
+.admin .ad-card .ad-logo{justify-self:center;width:58px;height:58px;font-size:28px;border-radius:18px}
+.admin .ad-card label{text-align:left}
+.admin .ad-card a{color:var(--blue);font-size:13px;font-weight:700}
+@media(max-width:680px){
+  .admin .admin-topbar{padding:0 14px}
+  .admin .admin-topbar .ad-logo{display:grid;width:34px;height:34px}
+  .admin .admin-main-v2{padding-bottom:110px}
+  .admin .admin-sidebar{z-index:60}
+  .admin .admin-sidebar-scrim{z-index:55}
+  .ad-tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;display:grid;grid-template-columns:repeat(5,1fr);padding:7px;border-radius:24px;background:#0f3d2ef2;box-shadow:0 16px 36px -16px #000}
+  .ad-tabs a,.ad-tabs button{display:grid;justify-items:center;gap:3px;padding:7px 0;border:0;border-radius:17px;background:none;color:#ffffffb8;font:700 10px var(--font);text-decoration:none;cursor:pointer}
+  .ad-tabs a.active{background:#f8f6f0;color:#0f3d2e}
+  .admin .admin-toast{bottom:96px}
+}
+.admin .admin-brand small{color:#fff;letter-spacing:0;opacity:.75}
