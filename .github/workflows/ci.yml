@@ -9,6 +9,7 @@ on:
       - phase-2/storefront-core
       - phase-2/sweety-biz-html
       - fix/3d-icons-product-images
+      - 'feat/**'
 permissions:
   contents: read
 jobs:
@@ -20,6 +21,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
+      - run: node scripts/verify-storefront.mjs
       - run: npm run build
         env:
           VITE_BASE: /business-sweety-/
