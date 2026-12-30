@@ -22,7 +22,7 @@ const config = fs.readFileSync(configPath, 'utf8');
 const loginHtml = fs.readFileSync(loginHtmlPath, 'utf8');
 const loginJs = fs.readFileSync(loginJsPath, 'utf8');
 
-if (!html.includes('<div id="app"></div>') || !html.includes('href="styles.css"') || !html.includes('src="app.js"')) {
+if (!html.includes('<div id="app"></div>') || !html.includes('href="styles.css"') || !/src="app\\.js(?:\\?[^\"]*)?"/.test(html)) {
   throw new Error('Le HTML original fourni dans le ZIP doit rester le point d’entrée du storefront.');
 }
 if (!html.includes('../storefront-config.js')) throw new Error('La configuration publique Supabase doit être chargée par le HTML original.');
