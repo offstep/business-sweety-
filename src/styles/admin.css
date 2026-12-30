@@ -577,3 +577,21 @@
 .studio-footnote{margin-top:14px;color:var(--muted,#777);font-size:12px}
 @media(max-width:900px){.studio-section-card{grid-template-columns:44px minmax(0,1fr)}.studio-section-actions{grid-column:2;justify-content:flex-start}.admin-page-builder .studio-add-block{grid-template-columns:1fr}.admin-page-builder .studio-add-block form{grid-template-columns:1fr 1fr}.admin-page-builder .studio-add-block form button{grid-column:1/-1}}
 @media(max-width:520px){.studio-preview>img,.studio-preview-placeholder{width:68px;height:58px;flex-basis:68px}.studio-section-card{gap:10px;padding:11px}.admin-page-builder .studio-add-block form{grid-template-columns:1fr}.admin-page-builder .studio-add-block form button{grid-column:auto}.studio-section-actions{gap:5px}.studio-section-actions .btn{font-size:11px;padding:7px 9px}}
+
+/* Gestion visuelle des images de catégories */
+.admin .cat-image-editor{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.admin .cat-image-editor .cat-img{width:76px;flex:0 0 76px}
+.admin .cat-image-editor__caption{font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--muted,#777);text-align:center}
+.admin .cat-image-picker{display:flex;align-items:flex-end;gap:8px;flex:1 1 240px;min-width:200px}
+.admin .cat-image-picker .media-asset-field{flex:1;min-width:0;padding:8px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--surface,#fff)}
+.admin .cat-image-picker .media-asset-field label{font-size:11px}
+.admin .cat-image-picker .media-asset-preview{max-height:64px;max-width:100%;object-fit:contain}
+.admin .link-img{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px dashed var(--line,#bbb);border-radius:10px;font-size:12px;font-weight:750;white-space:nowrap;text-decoration:none!important;cursor:pointer}
+.admin .link-img:hover{background:var(--surface,#f7f7f7)}
+@media(max-width:600px){
+ .admin .cat-row{align-items:flex-start}
+ .admin .cat-image-editor{flex-basis:76px}
+ .admin .cat-image-editor .cat-img{width:64px;flex-basis:64px}
+ .admin .cat-image-picker{align-items:stretch;flex-direction:column;min-width:0}
+ .admin .cat-image-picker .btn,.admin .link-img{width:100%;min-height:44px}
+}
