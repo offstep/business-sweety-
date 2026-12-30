@@ -30,7 +30,7 @@ const f=n=>Math.round(n).toLocaleString("fr-FR")+" FCFA";
 const bg=x=>`background:linear-gradient(160deg,${x.bg[0]},${x.bg[1]})`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const get=id=>P.find(p=>p.id==id);
-const S={opts:{},sopts:{},v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null,submitting:false,authUser:null,authMode:"login",authBusy:false,authMessage:"",authError:false};
+const S={opts:{},sopts:{},v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"Sneakers",strap:0,grav:"",proof:"",proofFile:null,ref:"",filter:"Tout",q:"",sort:"0",one:false,fav:new Set(),cart:[],extra:{},code:"",msg:"",step:1,ship:0,pay:0,form:{nom:"",tel:"",adr:""},pop:null,done:null,pendingMtn:null,submitting:false,authUser:null,profile:{name:"",phone:"",city:"Cotonou",district:"",address:"",landmark:""},profileLoading:false,profileSaving:false,profileMessage:"",authMode:"login",authBusy:false,authMessage:"",authError:false};
 function totals(){const sub=S.cart.reduce((sum,line)=>sum+linePrice(line)*line.q,0);const zone=SHIP[S.ship];const quote=zone&&BACKEND?BACKEND.getShippingQuote(zone.id,S.cart):null;const ship=quote?quote.fee:(zone?zone.fee:0);return{n:S.cart.reduce((sum,line)=>sum+(isW(get(line.id))?0:line.q),0),sub,bundle:0,code:0,net:sub,ship,total:sub+ship}}
 const count=()=>S.cart.reduce((t,l)=>t+l.q,0);
 const $=q=>document.querySelector(q);
@@ -155,9 +155,33 @@ S.submitting=false;S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.to
 const GOOGLE_ICON="";
 function login(){return '<div class="screen"><iframe class="login-frame" src="login.html" title="Connexion et espace client" loading="eager"></iframe></div>'}
 function account(){
-if(!S.authUser)return '<div class="screen"><div class="wrap"><h1>Mon compte</h1><p class="mut">Vérification de ta session…</p><button class="btn" onclick="go(\'login\')">Se connecter</button></div></div>';
-const email=esc(S.authUser.email||"Compte client");
-return '<div class="screen"><div class="wrap" style="max-width:560px;padding-top:28px;padding-bottom:48px"><h1>Mon compte</h1><section class="account-card client-account glass" style="padding:24px;border-radius:24px;margin:18px 0"><div class="orb">S</div><span class="account-kicker">SWEETY BUSINESS · ESPACE CLIENT</span><h2 style="text-align:center;margin:12px 0 6px">Bienvenue chez Sweety</h2><p style="text-align:center;color:#777;overflow-wrap:anywhere">' + email + '</p><p style="text-align:center;font-size:13px;line-height:1.6">Tu es connecté à ton espace client.</p></section><button class="btn" onclick="go(\'home\')">Continuer mes achats</button><button class="btn secondary" style="margin-top:10px" onclick="logout()">Se déconnecter</button></div></div>';
+if(!S.authUser)return '<div class="screen"><div class="wrap"><h1>Mon compte</h1><p class="mut">Vérification de ta session…</p><button class="btn" onclick="go(\\'login\\')">Se connecter</button></div></div>';
+const email=esc(S.authUser.email||"Compte client"),p=S.profile||{};
+const field=(key,label,placeholder,type="text",required=true)=>'<label for="profile-'+key+'">'+label+'</label><input id="profile-'+key+'" name="'+key+'" type="'+type+'" placeholder="'+placeholder+'" value="'+esc(p[key]||"")+'" '+(required?'required':'')+' autocomplete="'+({name:"name",phone:"tel",city:"address-level2",district:"address-level3",address:"street-address",landmark:"off"}[key]||"off")+'">';
+return '<div class="screen"><div class="wrap" style="max-width:560px;padding-top:28px;padding-bottom:48px"><h1>Mon compte</h1><section class="account-card client-account glass" style="padding:24px;border-radius:24px;margin:18px 0"><div class="orb">S</div><span class="account-kicker">SWEETY BUSINESS · ESPACE CLIENT</span><h2 style="text-align:center;margin:12px 0 6px">Bienvenue chez Sweety</h2><p style="text-align:center;color:#777;overflow-wrap:anywhere">'+email+'</p><p style="text-align:center;font-size:13px;line-height:1.6">Enregistre tes coordonnées pour retrouver tes informations lors de tes prochaines commandes.</p></section><section class="client-account glass" style="padding:22px;border-radius:24px;margin:18px 0"><h2>Mes coordonnées</h2><form class="account-form" onsubmit="saveCustomerProfile(event)">'+field("name","Nom complet","Ex. Aïcha Soglo")+field("phone","Téléphone / WhatsApp","+229 01 00 00 00","tel")+field("city","Ville","Ex. Cotonou")+field("district","Quartier","Ex. Fidjrossè")+field("address","Adresse de livraison","Rue, maison, immeuble")+field("landmark","Repère / instructions","À côté de…","text",false)+'<p class="account-foot">Ces informations restent privées et sont accessibles uniquement depuis ton compte.</p><p class="ok" role="status">'+esc(S.profileMessage||"")+'</p><button class="btn" type="submit" '+(S.profileSaving||S.profileLoading?'disabled':'')+'>'+(S.profileSaving?"Enregistrement…":"Enregistrer mes coordonnées")+'</button></form></section><button class="btn" onclick="go(\\'home\\')">Continuer mes achats</button><button class="btn secondary" style="margin-top:10px" onclick="logout()">Se déconnecter</button></div></div>';
+}
+async function loadCustomerProfile(){
+if(!S.authUser||!BACKEND?.getCustomerProfile)return;
+S.profileLoading=true;
+try{
+const profile=await BACKEND.getCustomerProfile(S.authUser.id);
+if(profile){S.profile={name:profile.name||"",phone:profile.phone||"",city:profile.city||"Cotonou",district:profile.district||"",address:profile.address||"",landmark:profile.landmark||""};S.form.nom=S.profile.name;S.form.tel=S.profile.phone;S.form.adr=[S.profile.district,S.profile.address,S.profile.landmark].filter(Boolean).join(", ");}
+}catch(error){console.warn("Chargement du profil client impossible:",error);}
+finally{S.profileLoading=false;if(S.v==="account")draw();}
+}
+async function saveCustomerProfile(event){
+event?.preventDefault();
+if(S.profileSaving||!BACKEND?.saveCustomerProfile)return;
+const form=event.currentTarget,values={};
+for(const key of ["name","phone","city","district","address","landmark"])values[key]=String(form.elements[key]?.value||"").trim();
+if(!values.name||values.phone.replace(/[^0-9]/g,"").length<8||!values.city||!values.district||!values.address){S.profileMessage="Complète ton nom, un numéro valide et ton adresse de livraison.";draw();return;}
+S.profileSaving=true;S.profileMessage="";draw();
+try{
+S.profile=await BACKEND.saveCustomerProfile(S.authUser.id,values);
+S.form.nom=S.profile.name;S.form.tel=S.profile.phone;S.form.adr=[S.profile.district,S.profile.address,S.profile.landmark].filter(Boolean).join(", ");
+S.profileMessage="Tes coordonnées ont bien été enregistrées.";
+}catch(error){S.profileMessage=error?.message||"Impossible d’enregistrer tes coordonnées.";}
+finally{S.profileSaving=false;draw();}
 }
 async function logout(){
 if(!BACKEND?.sb)return;
@@ -198,9 +222,11 @@ const mod=await import("../sweety-backend.js");
 BACKEND=await mod.createSweetyBackend();
 const {data:authData}=await BACKEND.sb.auth.getSession();
 S.authUser=authData.session?.user||null;
-BACKEND.sb.auth.onAuthStateChange((event,session)=>{
+if(S.authUser)await loadCustomerProfile();
+BACKEND.sb.auth.onAuthStateChange(async (event,session)=>{
 S.authUser=session?.user||null;
 if(!S.authUser&&S.v==="account"){S.v="home";draw();}
+else if(S.authUser){await loadCustomerProfile();if(S.v==="account")draw();}
 });
 if(new URLSearchParams(location.search).get("account")==="1"&&S.authUser){S.v="account";}
 STORE=await BACKEND.loadStoreData();
@@ -217,12 +243,12 @@ draw();
 
 // Les actions sont appelées depuis les attributs onclick du HTML original.
 // Les exposer explicitement évite qu'un changement de contexte de script les rende invisibles.
-Object.assign(window, { go, set, fav, add, pick, removeLine, dots, pickCat, seeAll, toggleSup, supOpt, qty, next, draw, tilt, logout });
+Object.assign(window, { go, set, fav, add, pick, removeLine, dots, pickCat, seeAll, toggleSup, supOpt, qty, next, draw, tilt, logout, saveCustomerProfile });
 window.addEventListener("message", async (event)=>{
 const frame=document.querySelector("main iframe.login-frame");
 if(event.origin!==window.location.origin||!frame||event.source!==frame.contentWindow||event.data?.type!=="sweety:auth-state"||event.data?.authenticated!==true)return;
 if(!BACKEND?.sb)return;
-try{const {data,error}=await BACKEND.sb.auth.getSession();if(error||!data.session?.user)return;S.authUser=data.session.user;go("account");}
+try{const {data,error}=await BACKEND.sb.auth.getSession();if(error||!data.session?.user)return;S.authUser=data.session.user;await loadCustomerProfile();go("account");}
 catch(error){console.error("Impossible de vérifier la session client:",error);}
 });
 boot();
