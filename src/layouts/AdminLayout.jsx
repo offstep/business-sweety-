@@ -17,6 +17,7 @@ const PATHS = {
   window: 'M4 5h16v14H4zM4 9h16',
   bell: 'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',
   gear: 'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+  truck: 'M3 6h11v11H3zM14 10h4l3 3v4h-7zM7 20a2 2 0 100-4 2 2 0 000 4zM18 20a2 2 0 100-4 2 2 0 000 4z',
   team: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 14a6 6 0 014 7',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
 };
@@ -26,7 +27,7 @@ const GROUPS = [
   { title: 'Pilotage', links: [['/admin/dashboard', 'Vue d’ensemble', 'home']] },
   { title: 'Boutique', links: [['/admin', 'Produits', 'box'], ['/admin/categories', 'Catégories', 'grid'], ['/admin/ventes', 'Commandes', 'orders']] },
   { title: 'Apparence', links: [['/admin/vitrine', 'Accueil & bannières', 'image'], ['/admin/studio', 'Centre de création', 'star'], ['/admin/medias', 'Médiathèque', 'image'], ['/admin/contenu', 'Pages & contenu', 'page'], ['/admin/publicites', 'Campagnes', 'send'], ['/admin/popups', 'Popups', 'window'], ['/admin/notifications', 'Notifications', 'bell']] },
-  { title: 'Configuration', links: [['/admin/reglages', 'Réglages', 'gear'], ['/admin/administrateurs', 'Équipe', 'team']] },
+  { title: 'Configuration', links: [['/admin/livraison', 'Zones de livraison', 'truck'], ['/admin/reglages', 'Réglages', 'gear'], ['/admin/administrateurs', 'Équipe', 'team']] },
 ];
 const TABS = [['/admin/dashboard', 'Accueil', 'home'], ['/admin', 'Produits', 'box'], ['/admin/ventes', 'Commandes', 'orders'], ['/admin/vitrine', 'Vitrine', 'image']];
 const STORE = 'https://sweetybusiness.com/';
