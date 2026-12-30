@@ -85,7 +85,10 @@ export default function Categories() {
       <div className="cat-list">
         {list.map((c, i) => (
           <div key={c.id} className="float-card cat-row">
-            <span className="cat-img"><Img src={c.image_url} ratio="img-frame--square" alt={c.name} /></span>
+            <div className="cat-image-editor">
+              <span className="cat-img"><Img src={c.image_url} ratio="img-frame--square" alt={c.name} /></span>
+              <div className="cat-image-editor__caption">Image de catégorie</div>
+            </div>
             <div className="cat-main">
               <form className="form-inline" onSubmit={rename(c)}>
                 <input name="name" defaultValue={c.name} aria-label="Nom" required />
@@ -95,7 +98,7 @@ export default function Categories() {
                 <label className="check"><input type="checkbox" checked={!!c.is_active} onChange={() => toggle(c)} /> Visible</label>
                 <button className="link-danger" style={{ color: 'inherit' }} onClick={() => move(i, -1)} disabled={i === 0} aria-label="Monter">↑</button>
                 <button className="link-danger" style={{ color: 'inherit' }} onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Descendre">↓</button>
-                <form className="cat-image-picker" onSubmit={saveImage(c)}><MediaAssetField name="image_url" label="Réutiliser une image" defaultValue={c.image_url || ''} /><button className="btn btn--ghost sm" type="submit">Appliquer</button></form><label className="link-img">Importer une image<input type="file" accept="image/*" onChange={newImage(c)} hidden /></label>
+                <form className="cat-image-picker" onSubmit={saveImage(c)}><MediaAssetField name="image_url" label="Choisir dans la médiathèque" defaultValue={c.image_url || ''} /><button className="btn btn--ghost sm" type="submit">Utiliser cette image</button></form><label className="link-img"> <span>＋ Importer une nouvelle image</span><input type="file" accept="image/*" onChange={newImage(c)} hidden /></label>
                 <button className="link-danger" onClick={() => remove(c)}>Supprimer</button>
               </div>
             </div>
