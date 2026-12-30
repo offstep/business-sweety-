@@ -276,3 +276,23 @@ body{min-height:100dvh;padding-bottom:calc(116px + env(safe-area-inset-bottom,0p
 .scratch-surface{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 112px;width:112px;min-width:0;height:40px;min-height:40px;border-radius:9px;overflow:hidden;background:repeating-linear-gradient(135deg,#b9b9b5 0 6px,#d9d8d1 6px 12px,#a8aaa5 12px 18px);color:#28332d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
 .scratch-surface:before{content:"";position:absolute;inset:3px;border:1px dashed rgba(42,49,43,.4);border-radius:7px;pointer-events:none}.scratch-surface button{position:relative;z-index:1;width:100%;height:100%;padding:0;background:transparent;color:#333b35;font-size:10px;font-weight:900;letter-spacing:.07em;white-space:nowrap;cursor:pointer}.scratch-surface.revealed{background:linear-gradient(145deg,#f2dfad,#c8a65e);color:#173b2d}.scratch-reward{position:relative;z-index:1;font-size:11px;font-weight:950;letter-spacing:.015em;white-space:nowrap}
 @media(max-width:380px){.scratch-card{height:54px;gap:6px;padding:6px 8px}.scratch-copy{gap:5px}.scratch-copy b{font-size:12px}.scratch-copy small{font-size:8px}.scratch-surface{flex-basis:96px;width:96px;height:38px;min-height:38px}.scratch-surface button{font-size:9px}.scratch-reward{font-size:10px}}
+
+
+/* Correctif mobile : navigation relevée et fenêtre d'ajout au panier dégagée. */
+@media(max-width:600px){
+  body{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+  .nav{
+    bottom:calc(62px + env(safe-area-inset-bottom,0px));
+    z-index:1200;
+    transform:translate3d(-50%,0,0);
+  }
+  .veil{
+    z-index:1300;
+    align-items:flex-end;
+  }
+  .veil .pop{
+    margin-bottom:calc(76px + env(safe-area-inset-bottom,0px));
+    max-height:calc(85vh - 76px);
+    max-height:calc(85dvh - 76px);
+  }
+}
