@@ -296,3 +296,12 @@ body{min-height:100dvh;padding-bottom:calc(116px + env(safe-area-inset-bottom,0p
     max-height:calc(85dvh - 76px);
   }
 }
+
+
+/* Recommandations complémentaires dans le panier : défilement horizontal. */
+.cart-upsell{margin:22px 0 18px;min-width:0}
+.cart-upsell>.mut{font-size:12px;margin:-4px 0 12px}
+.upsell-track{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin-right:-4px;scrollbar-width:thin}
+.upsell-track>.pc{flex:0 0 158px;width:158px;min-width:158px;scroll-snap-align:start;cursor:pointer}
+.upsell-track .ph{min-height:118px}
+@media(max-width:380px){.upsell-track>.pc{flex-basis:145px;width:145px;min-width:145px}}
