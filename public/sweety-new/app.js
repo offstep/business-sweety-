@@ -208,7 +208,7 @@ const i=h.indexOf('<div class="buy');if(i>-1){buy=h.slice(i);h=h.slice(0,i)}
 $("main").innerHTML=h;$("main").className=anim||"";$("#extra").innerHTML=buy;
 $("#bag").innerHTML=`<svg viewBox="0 0 24 24">${I.cart}</svg>${count()?`<i>${count()}</i>`:""}`;
 const tab={accueil:0,home:1,item:1,favs:2}[S.v];$(".slide").style.opacity=tab==null?0:1;if(tab!=null)$(".slide").style.transform=`translateX(${tab*66}px)`;
-document.querySelectorAll(".nav button").forEach((b,k)=>b.classList.toggle("on",k===tab));$(".nav").style.display=S.v=="checkout"?"none":"flex";
+document.querySelectorAll(".nav button").forEach((b,k)=>b.classList.toggle("on",k===tab));$(".nav").style.display=(S.v==="checkout"||!!S.pop)?"none":"flex";
 const key=S.pop||"";if($("#pop").dataset.k!==key||key=="added"){$("#pop").innerHTML=popup();$("#pop").dataset.k=key}ring()}
 let ang=0;
 function tilt(e,el){const t=el.querySelector(".stage");if(!e)return t.style.transform="";const r=el.getBoundingClientRect();t.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*36}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*20}deg)`}
