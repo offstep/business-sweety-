@@ -10,7 +10,7 @@ const backendPath = 'public/sweety-backend.js';
 const configPath = 'public/storefront-config.js';
 const loginHtmlPath = 'public/sweety-new/login.html';
 const loginJsPath = 'public/sweety-new/login.js';
-const profileMigrationPath = 'supabase/migrations/20261230130000_add_customer_delivery_profiles.sql';
+const profileMigrationPath = 'supabase/migrations/20261230170852_add_customer_delivery_profiles.sql';
 for (const path of [htmlPath, cssPath, appPath, backendPath, configPath, loginHtmlPath, loginJsPath, profileMigrationPath]) {
   if (!fs.existsSync(path)) throw new Error(`Fichier storefront manquant : ${path}`);
 }
