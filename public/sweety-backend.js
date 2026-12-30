@@ -89,6 +89,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
         id: product.id, n: product.name, k: category?.name || "Produit",
         cat: category?.name || "Sneakers", p: Number(product.price), d: product.description || "",
         stock: Number(product.stock || 0), old: null, v: variants, sizes, optionContract,
+        images: (imagesByProduct.get(product.id) || []).map((image) => image.url).filter(Boolean),
         supplements: supplementsByProduct.get(product.id) || [], img: cover,
         isPopular: Boolean(product.is_popular),
       };
