@@ -10,7 +10,8 @@ const backendPath = 'public/sweety-backend.js';
 const configPath = 'public/storefront-config.js';
 const loginHtmlPath = 'public/sweety-new/login.html';
 const loginJsPath = 'public/sweety-new/login.js';
-for (const path of [htmlPath, cssPath, appPath, backendPath, configPath, loginHtmlPath, loginJsPath]) {
+const profileMigrationPath = 'supabase/migrations/20261230170852_add_customer_delivery_profiles.sql';
+for (const path of [htmlPath, cssPath, appPath, backendPath, configPath, loginHtmlPath, loginJsPath, profileMigrationPath]) {
   if (!fs.existsSync(path)) throw new Error(`Fichier storefront manquant : ${path}`);
 }
 const html = fs.readFileSync(htmlPath, 'utf8');
@@ -21,7 +22,7 @@ const config = fs.readFileSync(configPath, 'utf8');
 const loginHtml = fs.readFileSync(loginHtmlPath, 'utf8');
 const loginJs = fs.readFileSync(loginJsPath, 'utf8');
 
-if (!html.includes('<div id="app"></div>') || !html.includes('href="styles.css"') || !html.includes('src="app.js"')) {
+if (!html.includes('<div id="app"></div>') || !html.includes('href="styles.css"') || !/src="app\.js(?:\?[^"]*)?"/.test(html)) {
   throw new Error('Le HTML original fourni dans le ZIP doit rester le point d’entrée du storefront.');
 }
 if (!html.includes('../storefront-config.js')) throw new Error('La configuration publique Supabase doit être chargée par le HTML original.');
@@ -36,6 +37,10 @@ if (!app.includes('function item()') || !app.includes('function go(v,id)') || !a
 }
 if (!app.includes('orders-create') && !backend.includes('orders-create')) throw new Error('Le parcours de commande Supabase est absent.');
 if (!backend.includes('mtn-payment-proof')) throw new Error('Le parcours de preuve MTN est absent.');
+if (!app.includes('function account()') || !app.includes('saveCustomerProfile(event)')) throw new Error('Le formulaire de coordonnées client est absent.');
+if (!backend.includes('getCustomerProfile') || !backend.includes('saveCustomerProfile')) throw new Error('La persistance Supabase du profil client est absente.');
+const profileMigration = fs.readFileSync(profileMigrationPath, 'utf8');
+if (!profileMigration.includes('enable row level security') || !profileMigration.includes('auth.uid() = user_id')) throw new Error('Les règles RLS du profil client sont absentes.');
 if (!app.includes('login.html') || !loginHtml.includes('id="auth-form"') || !loginHtml.includes('src="login.js"')) throw new Error('La page de connexion client n’est pas raccordée au storefront.');
 for (const method of ['signInWithPassword', 'signUp', 'resetPasswordForEmail', 'updateUser', 'signInWithOAuth', 'signOut']) {
   if (!loginJs.includes(method)) throw new Error('Fonction Supabase Auth manquante : ' + method);
