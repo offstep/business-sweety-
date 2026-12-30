@@ -314,3 +314,35 @@ body{min-height:100dvh;padding-bottom:calc(116px + env(safe-area-inset-bottom,0p
 .product-dots{position:absolute;z-index:4;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:center;gap:7px;pointer-events:auto}
 .product-dots button{width:7px;height:7px;padding:0;border-radius:50%;background:#fff9;box-shadow:0 1px 5px #0005}
 .product-dots button.on{width:22px;border-radius:8px;background:#fff}
+
+/* Fiche produit dédiée aux montres */
+.watch-gal{margin-bottom:0;border-radius:0 0 34px 34px;isolation:isolate}
+.watch-gal .stage{padding:28px 0 34px}
+.watch-gal .stage>.pimg{width:100%;height:100%;max-width:100%;border-radius:0;box-shadow:none;background:transparent}
+.watch-gal .stage>.pimg .fond{opacity:.28;filter:blur(28px) saturate(1.15)!important;transform:scale(1.12)!important}
+.watch-gal .stage>.pimg .photo{object-fit:contain!important;padding:30px 18px;filter:drop-shadow(0 28px 24px #0008)!important}
+.watch-hero-tag{position:absolute;z-index:3;top:82px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#f3ead9;font-size:9px;font-weight:700;letter-spacing:2.2px;opacity:.88}
+.watch-hero-tag i{font-style:normal;color:#c9a46a}
+.watch-photo-count{position:absolute;z-index:4;bottom:22px;left:50%;transform:translateX(-50%);padding:6px 11px;border-radius:20px;background:#07110dcc;color:#fff;font-size:10px;letter-spacing:1px;backdrop-filter:blur(8px)}
+.watch-thumbs{position:relative;z-index:5;display:flex;justify-content:center;gap:9px;overflow-x:auto;padding:15px 18px 5px;scrollbar-width:none}
+.watch-thumbs::-webkit-scrollbar{display:none}
+.watch-thumbs button{flex:0 0 58px;width:58px;height:58px;padding:3px;border-radius:14px;overflow:hidden;background:#e9e5dc;border:1px solid #0001;opacity:.66}
+.watch-thumbs button.on{opacity:1;border:2px solid #315f4d;box-shadow:0 4px 12px #315f4d22}
+.watch-thumbs img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+.watch-wrap{padding-top:12px}
+.watch-title-block{padding:5px 2px 15px}
+.watch-overline{display:block;margin-top:15px;color:#6b806f;font-size:9px;font-weight:800;letter-spacing:2.5px}
+.watch-title-block h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-.5px;line-height:1.12}
+.watch-price{font-size:21px!important;font-weight:750;margin-top:7px}
+.watch-variant-panel{padding:16px 14px;margin:10px 0 18px;border-radius:20px;background:linear-gradient(145deg,#f1f0e9,#fff);border:1px solid #e5e3d9}
+.watch-variant-panel .h3{margin-top:0}
+.watch-variant-panel .vars{flex-wrap:wrap}
+.watch-variant-panel .vars button{width:94px;background:#fff}
+.watch-wrap>.h3{margin-top:24px}
+.watch-wrap details.glass{margin-top:18px}
+@media(max-width:600px){
+ .watch-gal{height:390px!important}
+ .watch-gal .stage>.pimg .photo{padding:32px 16px}
+ .watch-hero-tag{top:76px}
+ .watch-thumbs{padding-top:12px}
+}
