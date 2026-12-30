@@ -68,7 +68,7 @@ if (!config?.url || !config?.publishableKey) {
   });
   const { data } = await supabase.auth.getSession();
   state.user = data.session?.user || null;
-  notifyParent(data.session);
+  if (state.mode !== "recovery") notifyParent(data.session);
   supabase.auth.onAuthStateChange((event, session) => {
     state.user = session?.user || null;
     if (event === "PASSWORD_RECOVERY") state.mode = "recovery";
