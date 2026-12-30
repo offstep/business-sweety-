@@ -213,7 +213,36 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
     return data;
   }
 
-  return { sb, loadStoreData, buildOrderItems, getShippingEligibility, getShippingQuote, createOrder, submitMtnProof };
+  async function getCustomerProfile(userId) {
+    if (!userId) throw new Error("Session client introuvable.");
+    const { data, error } = await sb.from("customer_profiles")
+      .select("user_id,name,phone,city,district,address,landmark")
+      .eq("user_id", userId).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async function saveCustomerProfile(userId, profile) {
+    if (!userId) throw new Error("Session client introuvable.");
+    const payload = {
+      user_id: userId,
+      name: String(profile.name || "").trim(),
+      phone: String(profile.phone || "").trim(),
+      city: String(profile.city || "").trim(),
+      district: String(profile.district || "").trim(),
+      address: String(profile.address || "").trim(),
+      landmark: String(profile.landmark || "").trim(),
+      updated_at: new Date().toISOString(),
+    };
+    const { data, error } = await sb.from("customer_profiles")
+      .upsert(payload, { onConflict: "user_id" })
+      .select("user_id,name,phone,city,district,address,landmark")
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  return { sb, loadStoreData, buildOrderItems, getShippingEligibility, getShippingQuote, createOrder, submitMtnProof, getCustomerProfile, saveCustomerProfile };
 }
 
 function groupBy(rows, key) {
