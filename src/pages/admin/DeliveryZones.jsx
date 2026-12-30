@@ -48,8 +48,9 @@ export default function DeliveryZones() {
     const { error } = await request;
     setBusy(false);
     if (error) return setMessage({ type: 'err', text: error.message });
-    setMessage({ type: 'ok', text: editing ? 'Zone mise à jour.' : 'Zone ajoutée.' });
+    const successText = editing ? 'Zone mise à jour.' : 'Zone ajoutée.';
     resetForm();
+    setMessage({ type: 'ok', text: successText });
     await load();
   }
   async function toggleActive(zone) {
