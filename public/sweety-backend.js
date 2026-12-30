@@ -175,7 +175,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
     return { zone, fee: freeShipping ? 0 : Number(zone.fee || 0), freeShipping };
   }
 
-  async function createOrder({ customer, zoneId, items, paymentMethod, proofFile, transactionRef }) {
+  async function createOrder({ customer, zoneId, items, paymentMethod, proofFile, transactionRef, code }) {
     const orderItems = buildOrderItems(items);
     const zone = (await sb.from("delivery_zones").select("id,is_pickup,is_active").eq("id", zoneId).eq("is_active", true).maybeSingle());
     if (zone.error) throw zone.error;
@@ -184,7 +184,7 @@ export async function createSweetyBackend(config = window.SWEETY_SUPABASE_CONFIG
       ? "create_mtn_manual"
       : zone.data.is_pickup ? "create_cash_pickup" : "create_cod";
     const { data, error } = await sb.functions.invoke("orders-create", {
-      body: { action, customer, zone_id: zoneId, items: orderItems },
+      body: { action, customer, zone_id: zoneId, items: orderItems, code: String(code || "").trim().toUpperCase() },
     });
     if (error) throw error;
     if (data?.error) throw new Error(data.error);
