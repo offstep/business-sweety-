@@ -34,7 +34,7 @@ const S={opts:{},sopts:{},v:"accueil",id:null,vi:0,size:null,ex:new Set(),uni:"S
 function totals(){const sub=S.cart.reduce((sum,line)=>sum+linePrice(line)*line.q,0);const zone=SHIP[S.ship];const quote=zone&&BACKEND?BACKEND.getShippingQuote(zone.id,S.cart):null;const ship=quote?quote.fee:(zone?zone.fee:0);return{n:S.cart.reduce((sum,line)=>sum+(isW(get(line.id))?0:line.q),0),sub,bundle:0,code:0,net:sub,ship,total:sub+ship}}
 const count=()=>S.cart.reduce((t,l)=>t+l.q,0);
 const $=q=>document.querySelector(q);
-const ORDER={accueil:0,home:1,favs:2,item:3,cart:4,checkout:5,login:6};
+const ORDER={accueil:0,home:1,favs:2,item:3,cart:4,checkout:5,login:6,account:7};
 function go(v,id){const d=ORDER[v]>=ORDER[S.v]?"in-r":"in-l";if(id!==undefined&&id!==null){const product=get(id);if(!product){S.msg="Ce produit n'est plus disponible.";S.v="home";draw(d);return}S.id=product.id;S.uni=isW(product)?"Montres":"Sneakers";S.strap=0;S.grav="";S.vi=0;S.size=null;S.ex=new Set();S.opts={};S.sopts={}}S.v=v;S.pop=null;S.msg="";draw(d);scrollTo(0,0)}
 function set(o){Object.assign(S,o);draw()}
 function fav(id){S.fav.has(id)?S.fav.delete(id):S.fav.add(id);draw()}
@@ -154,6 +154,16 @@ S.submitting=false;S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.to
 // GOOGLE_ICON : chemin du fichier officiel fourni par Google.
 const GOOGLE_ICON="";
 function login(){return '<div class="screen"><iframe class="login-frame" src="login.html" title="Connexion et espace client" loading="eager"></iframe></div>'}
+function account(){
+if(!S.authUser)return '<div class="screen"><div class="wrap"><h1>Mon compte</h1><p class="mut">Vérification de ta session…</p><button class="btn" onclick="go(\'login\')">Se connecter</button></div></div>';
+const email=esc(S.authUser.email||"Compte client");
+return '<div class="screen"><div class="wrap" style="max-width:560px;padding-top:28px;padding-bottom:48px"><h1>Mon compte</h1><section class="account-card client-account glass" style="padding:24px;border-radius:24px;margin:18px 0"><div class="orb">S</div><span class="account-kicker">SWEETY BUSINESS · ESPACE CLIENT</span><h2 style="text-align:center;margin:12px 0 6px">Bienvenue chez Sweety</h2><p style="text-align:center;color:#777;overflow-wrap:anywhere">' + email + '</p><p style="text-align:center;font-size:13px;line-height:1.6">Tu es connecté à ton espace client.</p></section><button class="btn" onclick="go(\'home\')">Continuer mes achats</button><button class="btn secondary" style="margin-top:10px" onclick="logout()">Se déconnecter</button></div></div>';
+}
+async function logout(){
+if(!BACKEND?.sb)return;
+try{const {error}=await BACKEND.sb.auth.signOut();if(error)throw error;S.authUser=null;go("home");}
+catch(error){S.msg=error?.message||"Déconnexion impossible.";draw();}
+}
 function popup(){if(!S.pop)return"";let h="";
 if(S.pop=="welcome")h=`<h2>Bienvenue chez Sweety</h2><p>Découvre les articles actuellement disponibles.</p><button class="btn" onclick="S.pop=null;go('home')">J'en profite</button>`;
 if(S.pop=="guide")h=`<h2>Guide des pointures</h2><p>Longueur du pied, à titre indicatif.</p><table>${[[39,"24,5"],[40,"25"],[41,"26"],[42,"26,5"],[43,"27,5"],[44,"28"],[45,"29"]].map(([a,b])=>`<tr><td>${a}</td><td>${b} cm</td></tr>`).join("")}</table>`;
@@ -162,8 +172,8 @@ if(S.pop=="added"){h=`<h2>Ajouté au panier</h2><p>Ton article a bien été ajou
 return`<div class="veil" onclick="if(event.target==this)set({pop:null})"><div class="pop" role="dialog" aria-modal="true">${h}<button class="btn" style="background:none;color:var(--ink)" onclick="set({pop:null})">Fermer</button></div></div>`}
 const I={accueil:'<path d="M3 11 12 3l9 8M5 10v10h14V10"/>',home:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',favs:'<path d="M12 20S3 14.5 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 14.5 12 20 12 20Z"/>',cart:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>'};
 const TABS=[["accueil","Accueil"],["home","Boutique"],["favs","Favoris"]];
-$("#app").innerHTML=`<header class="hd"><button class="logo2 glass" onclick="go('accueil')"><u>S</u>Sweety</button><span style="display:flex;gap:8px"><button class="acc glass" aria-label="Mon compte" onclick="go('login')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg></button><button class="bag glass" id="bag" aria-label="Panier" onclick="go('cart')"></button></span></header><main></main><div id="extra"></div><nav class="nav"><div class="slide"></div>${TABS.map(([k,t])=>`<button data-k="${k}" aria-label="${t}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${I[k]}</svg></button>`).join("")}</nav><div id="pop"></div>`;
-function draw(anim){const views={accueil:home,home:shop,favs,item,cart,checkout,login};let h="",buy="";try{h=views[S.v]?views[S.v]():'<div class="screen"><p class="mut">Page introuvable.</p><button class="btn" onclick="go(\'home\')">Retour</button></div>';}catch(error){console.error("Sweety storefront render error:",error);h='<div class="screen"><div class="wrap"><h1>Impossible d’afficher cette page</h1><p class="mut">Réessaie depuis le catalogue.</p><button class="btn" onclick="go(\'home\')">Retour au catalogue</button></div></div>'}
+$("#app").innerHTML=`<header class="hd"><button class="logo2 glass" onclick="go('accueil')"><u>S</u>Sweety</button><span style="display:flex;gap:8px"><button class="acc glass" aria-label="Mon compte" onclick="go(S.authUser?'account':'login')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg></button><button class="bag glass" id="bag" aria-label="Panier" onclick="go('cart')"></button></span></header><main></main><div id="extra"></div><nav class="nav"><div class="slide"></div>${TABS.map(([k,t])=>`<button data-k="${k}" aria-label="${t}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${I[k]}</svg></button>`).join("")}</nav><div id="pop"></div>`;
+function draw(anim){const views={accueil:home,home:shop,favs,item,cart,checkout,login,account};let h="",buy="";try{h=views[S.v]?views[S.v]():'<div class="screen"><p class="mut">Page introuvable.</p><button class="btn" onclick="go(\'home\')">Retour</button></div>';}catch(error){console.error("Sweety storefront render error:",error);h='<div class="screen"><div class="wrap"><h1>Impossible d’afficher cette page</h1><p class="mut">Réessaie depuis le catalogue.</p><button class="btn" onclick="go(\'home\')">Retour au catalogue</button></div></div>'}
 const i=h.indexOf('<div class="buy');if(i>-1){buy=h.slice(i);h=h.slice(0,i)}
 $("main").innerHTML=h;$("main").className=anim||"";$("#extra").innerHTML=buy;
 $("#bag").innerHTML=`<svg viewBox="0 0 24 24">${I.cart}</svg>${count()?`<i>${count()}</i>`:""}`;
@@ -186,6 +196,13 @@ if(main)main.innerHTML='<div class="screen"><p class="mut">Chargement du catalog
 try{
 const mod=await import("../sweety-backend.js");
 BACKEND=await mod.createSweetyBackend();
+const {data:authData}=await BACKEND.sb.auth.getSession();
+S.authUser=authData.session?.user||null;
+BACKEND.sb.auth.onAuthStateChange((event,session)=>{
+S.authUser=session?.user||null;
+if(!S.authUser&&S.v==="account"){S.v="home";draw();}
+});
+if(new URLSearchParams(location.search).get("account")==="1"&&S.authUser){S.v="account";}
 STORE=await BACKEND.loadStoreData();
 P.push(...STORE.products.map(p=>({...p,n:esc(p.n),d:esc(p.d),c:p.v[0].c,bg:p.v[0].bg,v:p.v.map(v=>({...v,name:esc(v.name),n:esc(v.n)})),cat:/montre/i.test(p.k||"")?"Montre":(p.cat||"Sneakers")})));
 SN.push(...P.filter(p=>!isW(p)));
@@ -200,5 +217,12 @@ draw();
 
 // Les actions sont appelées depuis les attributs onclick du HTML original.
 // Les exposer explicitement évite qu'un changement de contexte de script les rende invisibles.
-Object.assign(window, { go, set, fav, add, pick, removeLine, dots, pickCat, seeAll, toggleSup, supOpt, qty, next, draw, tilt });
+Object.assign(window, { go, set, fav, add, pick, removeLine, dots, pickCat, seeAll, toggleSup, supOpt, qty, next, draw, tilt, logout });
+window.addEventListener("message", async (event)=>{
+const frame=document.querySelector("main iframe.login-frame");
+if(event.origin!==window.location.origin||!frame||event.source!==frame.contentWindow||event.data?.type!=="sweety:auth-state"||event.data?.authenticated!==true)return;
+if(!BACKEND?.sb)return;
+try{const {data,error}=await BACKEND.sb.auth.getSession();if(error||!data.session?.user)return;S.authUser=data.session.user;go("account");}
+catch(error){console.error("Impossible de vérifier la session client:",error);}
+});
 boot();

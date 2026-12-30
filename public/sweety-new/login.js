@@ -18,6 +18,10 @@ const returnButton = $("#auth-return");
 const logoutButton = $("#auth-logout");
 const state = { mode: new URLSearchParams(location.search).has("recovery") ? "recovery" : "login", busy: false, user: null };
 
+function notifyParent(session) {
+  if (!session?.user || window.parent === window) return;
+  window.parent.postMessage({ type: "sweety:auth-state", authenticated: true }, window.location.origin);
+}
 function say(text, error = false) {
   message.className = error ? "err" : "ok";
   message.textContent = text;
@@ -64,9 +68,11 @@ if (!config?.url || !config?.publishableKey) {
   });
   const { data } = await supabase.auth.getSession();
   state.user = data.session?.user || null;
+  if (state.mode !== "recovery") notifyParent(data.session);
   supabase.auth.onAuthStateChange((event, session) => {
     state.user = session?.user || null;
     if (event === "PASSWORD_RECOVERY") state.mode = "recovery";
+    if (event === "SIGNED_IN") notifyParent(session);
     render();
   });
   render();
@@ -88,6 +94,7 @@ if (!config?.url || !config?.publishableKey) {
         });
         if (error) throw error;
         state.user = result.session?.user || null;
+        notifyParent(result.session);
         say(result.session ? "Compte créé. Tu es connecté." : "Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse.");
       } else if (state.mode === "recovery") {
         const { data: result, error } = await supabase.auth.updateUser({ password });
@@ -99,6 +106,7 @@ if (!config?.url || !config?.publishableKey) {
         const { data: result, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         state.user = result.user || result.session?.user || null;
+        notifyParent(result.session);
         say("Connexion réussie.");
       }
     } catch (error) {
@@ -139,5 +147,5 @@ if (!config?.url || !config?.publishableKey) {
     }
   });
   logoutButton.addEventListener("click", async () => { busy(true); try { const { error } = await supabase.auth.signOut(); if (error) throw error; state.user = null; say("Tu es déconnecté."); } catch (error) { say(error?.message || "Déconnexion impossible.", true); } finally { busy(false); render(); } });
-  returnButton.addEventListener("click", () => { location.href = "index.html"; });
+  returnButton.addEventListener("click", () => { location.href = "index.html?account=1"; });
 }
