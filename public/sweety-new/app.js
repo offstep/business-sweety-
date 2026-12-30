@@ -146,7 +146,7 @@ if(S.step===1&&(!F.nom.trim()||F.tel.replace(/[^0-9]/g,"").length<8))return set(
 if(S.step===2&&(!zone||(!zone.is_pickup&&!F.adr.trim())))return set({bad:"adr",msg:"Choisis une zone et indique ton quartier."});
 if(S.step<3){set({step:S.step+1,msg:"",bad:""});return scrollTo(0,0)}
 if(!BACKEND||!zone)return set({msg:"Le service de commande n’est pas disponible."});
-const customer={name:F.nom.trim(),phone:F.tel.trim(),city:"Cotonou",district:zone.is_pickup?"Retrait sur place":F.adr.trim(),address:zone.is_pickup?"Retrait sur place":F.adr.trim()};
+const customer={name:F.nom.trim(),phone:F.tel.trim(),city:(S.profile?.city||"Cotonou"),district:zone.is_pickup?"Retrait sur place":F.adr.trim(),address:zone.is_pickup?"Retrait sur place":F.adr.trim()};
 if(S.pay===0&&S.pendingMtn&&!S.proofFile&&!S.ref.trim())return set({bad:"ref",msg:"Ajoute une capture ou une référence de transaction."});
 S.submitting=true;try{let result;if(S.pay===0){if(!S.pendingMtn){result=await BACKEND.createOrder({customer,zoneId:zone.id,items:S.cart,paymentMethod:"mtn"});S.pendingMtn=result;S.submitting=false;S.msg="Commande "+result.order_number+" créée. Effectue le transfert puis envoie la preuve.";draw();return}result=await BACKEND.submitMtnProof({orderNumber:S.pendingMtn.order_number,paymentToken:S.pendingMtn.payment_token,proofFile:S.proofFile,transactionRef:S.ref.trim()});result={...S.pendingMtn,...result}}else{result=await BACKEND.createOrder({customer,zoneId:zone.id,items:S.cart,paymentMethod:"cash"})}
 S.submitting=false;S.done={nom:F.nom,total:Number(result.total||S.pendingMtn?.total||totals().total),order_number:result.order_number,payment_status:result.payment_status};S.cart=[];S.extra={};S.code="";S.proof="";S.proofFile=null;S.ref="";S.pendingMtn=null;S.step=1;draw("in-r");scrollTo(0,0)
@@ -173,7 +173,7 @@ async function saveCustomerProfile(event){
 event?.preventDefault();
 if(S.profileSaving||!BACKEND?.saveCustomerProfile)return;
 const form=event.currentTarget,values={};
-for(const key of ["name","phone","city","district","address","landmark"])values[key]=String(form.elements[key]?.value||"").trim();
+for(const key of ["name","phone","city","district","address","landmark"])values[key]=String(form.elements.namedItem(key)?.value||"").trim();
 if(!values.name||values.phone.replace(/[^0-9]/g,"").length<8||!values.city||!values.district||!values.address){S.profileMessage="Complète ton nom, un numéro valide et ton adresse de livraison.";draw();return;}
 S.profileSaving=true;S.profileMessage="";draw();
 try{
