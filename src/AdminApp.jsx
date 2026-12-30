@@ -6,6 +6,7 @@ const ProductsList = lazy(() => import('./pages/admin/ProductsList.jsx'));
 const ProductEdit = lazy(() => import('./pages/admin/ProductEdit.jsx'));
 const Categories = lazy(() => import('./pages/admin/Categories.jsx'));
 const Settings = lazy(() => import('./pages/admin/Settings.jsx'));
+const DeliveryZones = lazy(() => import('./pages/admin/DeliveryZones.jsx'));
 const Admins = lazy(() => import('./pages/admin/Admins.jsx'));
 const Sales = lazy(() => import('./pages/admin/Sales.jsx').then(m => ({ default: m.Orders })));
 const Content = lazy(() => import('./pages/admin/Content.jsx').then(m => ({ default: m.Home })));
@@ -39,6 +40,7 @@ export default function AdminApp() {
             <Route path="notifications" element={<Notifications />} />
             <Route path="categories" element={<Categories />} />
             <Route path="reglages" element={<Settings />} />
+            <Route path="livraison" element={<DeliveryZones />} />
             <Route path="administrateurs" element={<Admins />} />
           </Route>
           <Route path="*" element={<Navigate to="/admin" replace />} />
