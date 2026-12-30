@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
 
     const admin = getAdmin();
     const {data: created,error:createError} = await admin.rpc("create_order",{
-      p:{customer:body.customer,zone_id:body.zone_id||null,items:body.items}
+      p:{customer:body.customer,zone_id:body.zone_id||null,items:body.items,code:String(body.code||"").trim().toUpperCase()}
     });
     if (createError) throw createError;
     const orderNumber = String(created?.order_number || "");
